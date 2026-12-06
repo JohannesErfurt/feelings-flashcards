@@ -29,23 +29,25 @@ def uebersetze_fehler(exc: Exception, bereich: str, settings: Settings) -> Verte
     if name in {"DefaultCredentialsError", "RefreshError"} or "default credentials" in klein:
         return VertexCheckError(f"{bereich}: {ANMELDUNG_HINWEIS}")
 
-    if bereich == "Text":
+    if bereich == "Text" and ist_claude(settings.text_model):
         if name in {"NotFoundError", "PermissionDeniedError"} or "not found" in klein:
             return VertexCheckError(
                 f"Text: Claude ist im Projekt '{settings.project_id}' nicht aktiviert oder das "
                 f"Modell '{settings.text_model}' ist hier nicht verfügbar "
                 f"(Region '{settings.location}').\n"
                 "Aktiviere das Claude-Modell im Model Garden der Google Cloud Console "
-                "(Vertex AI → Model Garden → Claude → Aktivieren) und prüfe "
+                "(Vertex AI > Model Garden > Claude > Aktivieren) und prüfe "
                 "VERTEX_AI_TEXT_MODEL. Bis dahin greifen die Standardtexte."
             )
     elif name in {"NotFound", "PermissionDenied", "ClientError"} and (
         "404" in text or "403" in text or "not found" in klein or "permission" in klein
     ):
+        modell = settings.image_model if bereich == "Bild" else settings.text_model
+        variable = "VERTEX_AI_IMAGE_MODEL" if bereich == "Bild" else "VERTEX_AI_TEXT_MODEL"
         return VertexCheckError(
-            f"Bild: Das Modell '{settings.image_model}' wurde nicht gefunden oder der Zugriff "
-            f"ist verweigert (Projekt '{settings.project_id}', Region '{settings.location}').\n"
-            "Prüfe VERTEX_AI_IMAGE_MODEL, die Region und ob die Vertex-AI-API aktiviert ist."
+            f"{bereich}: Das Modell '{modell}' wurde nicht gefunden oder der Zugriff ist "
+            f"verweigert (Projekt '{settings.project_id}', Region '{settings.location}').\n"
+            f"Prüfe {variable}, die Region und ob die Vertex-AI-API aktiviert ist."
         )
 
     return VertexCheckError(f"{bereich}: {name}: {text}")
@@ -96,20 +98,35 @@ def teste_bild(settings: Settings, ausgabe: Path) -> Path:
     return ziel
 
 
-def teste_text(settings: Settings) -> str:
-    """Holt eine kurze Testantwort von Claude über Vertex AI."""
-    try:
-        from anthropic import AnthropicVertex
+def ist_claude(modell: str) -> bool:
+    return "claude" in modell.lower()
 
-        client = AnthropicVertex(project_id=settings.project_id, region=settings.location)
-        antwort = client.messages.create(
-            model=settings.text_model,
-            max_tokens=64,
-            messages=[{"role": "user", "content": TESTTEXT_PROMPT}],
-        )
-        text = "".join(b.text for b in antwort.content if getattr(b, "type", "") == "text")
+
+def teste_text(settings: Settings) -> str:
+    """Holt eine kurze Testantwort vom Textmodell (Claude über Anthropic, sonst Gemini)."""
+    try:
+        if ist_claude(settings.text_model):
+            from anthropic import AnthropicVertex
+
+            client = AnthropicVertex(project_id=settings.project_id, region=settings.location)
+            antwort = client.messages.create(
+                model=settings.text_model,
+                max_tokens=64,
+                messages=[{"role": "user", "content": TESTTEXT_PROMPT}],
+            )
+            text = "".join(b.text for b in antwort.content if getattr(b, "type", "") == "text")
+        else:
+            from google import genai
+
+            client = genai.Client(
+                vertexai=True, project=settings.project_id, location=settings.location
+            )
+            antwort = client.models.generate_content(
+                model=settings.text_model, contents=TESTTEXT_PROMPT
+            )
+            text = antwort.text or ""
     except Exception as exc:  # noqa: BLE001 - wird übersetzt weitergereicht
         raise uebersetze_fehler(exc, "Text", settings) from exc
     if not text.strip():
-        raise VertexCheckError("Text: Claude hat eine leere Antwort geliefert.")
+        raise VertexCheckError("Text: Das Modell hat eine leere Antwort geliefert.")
     return text.strip()

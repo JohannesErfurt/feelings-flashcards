@@ -19,7 +19,7 @@ _HINWEISE = {
     "VERTEX_AI_PROJECT_ID": "ID des Google-Cloud-Projekts mit Vertex AI",
     "VERTEX_AI_LOCATION": "Region, z. B. 'global'",
     "VERTEX_AI_IMAGE_MODEL": "Bildmodell auf Vertex AI (wird in Meilenstein M1 festgelegt)",
-    "VERTEX_AI_TEXT_MODEL": "Claude-Modell auf Vertex AI (im Model Garden aktivieren)",
+    "VERTEX_AI_TEXT_MODEL": "Textmodell auf Vertex AI (Gemini oder Claude)",
 }
 
 

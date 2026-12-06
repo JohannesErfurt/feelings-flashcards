@@ -49,9 +49,9 @@ Abhängig von: T0.2
 ### T0.5 Vertex-AI-Zugang prüfen
 Abhängig von: T0.1, `VERTEX_AI_PROJECT_ID` in `.env` eingetragen
 - [x] `settings.py` liest `VERTEX_AI_PROJECT_ID`, `VERTEX_AI_LOCATION`, `VERTEX_AI_IMAGE_MODEL`, `VERTEX_AI_TEXT_MODEL` aus `.env` bzw. Umgebungsvariablen.
-- [ ] `flashcards check-vertex` erzeugt ein Testbild ohne Personenbezug (`output/check/`) und eine kurze Testantwort von Claude über Vertex.
+- [x] `flashcards check-vertex` erzeugt ein Testbild ohne Personenbezug (`output/check/`) und eine kurze Testantwort des Textmodells über Vertex (Claude über `AnthropicVertex`, jedes andere Modell, z. B. Gemini, über `google-genai`). Geprüft am 06.12.2026 mit Gemini-Bild- und -Textmodell.
 - [x] Fehlt eine Variable oder die Anmeldung, nennt die Meldung, was fehlt und wie man es behebt (z. B. `gcloud auth application-default login`).
-- [x] Ist Claude im Projekt nicht aktiviert, sagt die Meldung das ausdrücklich (Hinweis auf den Model Garden). (Meldung per Unit-Test belegt; echter Fall noch ungeprüft)
+- [x] Ist Claude im Projekt nicht aktiviert, sagt die Meldung das ausdrücklich (Hinweis auf den Model Garden). (nur relevant, wenn ein Claude-Modell gewählt ist; Meldung per Unit-Test belegt)
 - [x] Keine Zugangsdaten im Repository (`git grep` auf Schlüsselmuster ohne Treffer).
 
 ### T0.6 Altersstufen

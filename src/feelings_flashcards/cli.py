@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -17,6 +18,10 @@ from .config import (
 )
 from .settings import SettingsError, load_settings
 from .vertex_check import VertexCheckError, teste_bild, teste_text
+
+for _strom in (sys.stdout, sys.stderr):  # Umlaute auch in der Windows-Konsole
+    if hasattr(_strom, "reconfigure"):
+        _strom.reconfigure(encoding="utf-8", errors="replace")
 
 app = typer.Typer(help="Gefühlskarten aus Fotos erzeugen (Vertex AI).", no_args_is_help=True)
 
@@ -51,7 +56,7 @@ def check_config() -> None:
 def check_vertex(
     ausgabe: Annotated[Path, typer.Option(help="Ordner für das Testbild.")] = Path("output/check"),
 ) -> None:
-    """Prüft den Vertex-AI-Zugang: Testbild (ohne Personenbezug) und Testantwort von Claude."""
+    """Prüft den Vertex-AI-Zugang: Testbild (ohne Personenbezug) und Testantwort des Textmodells."""
     try:
         settings = load_settings()
     except SettingsError as exc:

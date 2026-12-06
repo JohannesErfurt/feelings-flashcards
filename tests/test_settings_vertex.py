@@ -49,9 +49,19 @@ def test_claude_nicht_aktiviert_nennt_model_garden():
     class NotFoundError(Exception):
         pass
 
-    fehler = uebersetze_fehler(NotFoundError("404 model not found"), "Text", SETTINGS)
+    claude = Settings("proj", "global", "bild-modell", "claude-sonnet-x")
+    fehler = uebersetze_fehler(NotFoundError("404 model not found"), "Text", claude)
     assert "Model Garden" in str(fehler)
     assert "nicht aktiviert" in str(fehler)
+
+
+def test_gemini_textmodell_nicht_gefunden_nennt_variable():
+    class NotFound(Exception):
+        pass
+
+    fehler = uebersetze_fehler(NotFound("404 not found"), "Text", SETTINGS)
+    assert "VERTEX_AI_TEXT_MODEL" in str(fehler)
+    assert "Model Garden" not in str(fehler)
 
 
 def test_check_vertex_ohne_einstellungen(leere_umgebung):
