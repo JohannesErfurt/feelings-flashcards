@@ -66,24 +66,24 @@ Abhängig von: T0.2
 
 ### T1.1 Schnittstelle `ImageProvider` und Gemini-Implementierung
 Abhängig von: T0.5
-- [ ] `ImageProvider.generate(prompt, reference_images, aspect_ratio, seed=None) -> bytes` als abstrakte Schnittstelle.
-- [ ] `VertexGeminiProvider` nutzt `google-genai` mit `vertexai=True`, Projekt und Region aus den Einstellungen, und übergibt Referenzbilder.
-- [ ] Bei Fehlern 429/5xx bis zu 3 Wiederholungen mit wachsender Wartezeit.
-- [ ] Blockiert der Sicherheitsfilter, wird `ImageBlockedError` mit Begründung des Dienstes ausgelöst.
-- [ ] Jeder Aufruf protokolliert Modell, Dauer und Ergebnis (ok/blockiert/Fehler).
-- [ ] Unit-Tests mit gemocktem Client für Erfolg, Wiederholung und Blockade.
+- [x] `ImageProvider.generate(prompt, reference_images, aspect_ratio, seed=None) -> bytes` als abstrakte Schnittstelle.
+- [x] `VertexGeminiProvider` nutzt `google-genai` mit `vertexai=True`, Projekt und Region aus den Einstellungen, und übergibt Referenzbilder.
+- [x] Bei Fehlern 429/5xx bis zu 3 Wiederholungen mit wachsender Wartezeit.
+- [x] Blockiert der Sicherheitsfilter, wird `ImageBlockedError` mit Begründung des Dienstes ausgelöst.
+- [x] Jeder Aufruf protokolliert Modell, Dauer und Ergebnis (ok/blockiert/Fehler).
+- [x] Unit-Tests mit gemocktem Client für Erfolg, Wiederholung und Blockade.
 
 ### T1.2 Imagen-Implementierung
 Abhängig von: T1.1
-- [ ] `VertexImagenProvider` erfüllt dieselbe Schnittstelle (Subject Customization mit Referenzbild).
-- [ ] `person_generation` ist konfigurierbar; der gesetzte Wert wird protokolliert.
-- [ ] Gleiche Fehlerbehandlung und Tests wie T1.1.
+- [x] `VertexImagenProvider` erfüllt dieselbe Schnittstelle (Subject Customization mit Referenzbild).
+- [x] `person_generation` ist konfigurierbar; der gesetzte Wert wird protokolliert.
+- [x] Gleiche Fehlerbehandlung und Tests wie T1.1.
 
 ### T1.3 Prompt-Bausteine für Referenzfigur und Gefühle
 Abhängig von: T0.4, T0.6
-- [ ] `build_reference_prompt(style, person)` erzeugt einen Prompt für eine Ganzkörperfigur mit neutralem Ausdruck auf einfarbigem Hintergrund; Alter und Geschlecht der Person fließen ein.
-- [ ] `build_emotion_prompt(style, person, emotion)` verlangt ausdrücklich: gleiche Figur, gleiche Kleidung, gleicher Stil wie die Referenz; Gefühl über Mimik und Körperhaltung; kein Text im Bild.
-- [ ] Snapshot-Tests für je einen Stil, eine Person und ein Gefühl.
+- [x] `build_reference_prompt(style, person)` erzeugt einen Prompt für eine Ganzkörperfigur mit neutralem Ausdruck auf einfarbigem Hintergrund; Alter und Geschlecht der Person fließen ein.
+- [x] `build_emotion_prompt(style, person, emotion)` verlangt ausdrücklich: gleiche Figur, gleiche Kleidung, gleicher Stil wie die Referenz; Gefühl über Mimik und Körperhaltung; kein Text im Bild.
+- [x] Snapshot-Tests für je einen Stil, eine Person und ein Gefühl.
 
 ### T1.4 Spike-Skript ausführen
 Abhängig von: T1.1, T1.2, T1.3

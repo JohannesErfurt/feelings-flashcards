@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import os
 import sys
 from pathlib import Path
 from typing import Annotated
@@ -15,8 +17,13 @@ from .config import (
     lade_altersstufen,
     lade_emotion_set,
     lade_print_settings,
+    lade_style,
+    lade_yaml,
 )
+from .providers.vertex_gemini import VertexGeminiProvider
+from .providers.vertex_imagen import VertexImagenProvider
 from .settings import SettingsError, load_settings
+from .spike import SPIKE_GEFUEHLE, SpikeFoto, run_spike
 from .vertex_check import VertexCheckError, teste_bild, teste_text
 
 for _strom in (sys.stdout, sys.stderr):  # Umlaute auch in der Windows-Konsole
@@ -78,6 +85,67 @@ def check_vertex(
         ergebnisse.append(str(exc))
     if ergebnisse:
         _fehler("\n\n".join(ergebnisse))
+
+
+@app.command()
+def spike(
+    konfig: Annotated[Path, typer.Argument(help="YAML mit den Spike-Fotos (examples/spike.yaml).")],
+    stile: Annotated[str, typer.Option(help="Stil-IDs, kommagetrennt.")] = "aquarell,vektor",
+    modelle: Annotated[str, typer.Option(help="gemini, imagen oder beide.")] = "gemini,imagen",
+    ausgabe: Annotated[Path, typer.Option(help="Ausgabeordner.")] = Path("output/spike"),
+) -> None:
+    """M1-Spike: Referenzfigur + 3 Gefühle je Foto, Stil und Modell (kostet API-Aufrufe)."""
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    try:
+        settings = load_settings()
+        daten = lade_yaml(konfig)
+        fotos = [SpikeFoto.model_validate(f) for f in (daten or {}).get("fotos", [])]
+        stil_liste = [lade_style(s.strip()) for s in stile.split(",") if s.strip()]
+        gefuehle = [lade_emotion_set().nach_id(i) for i in SPIKE_GEFUEHLE]
+    except (ConfigError, SettingsError) as exc:
+        _fehler(str(exc))
+    except ValueError as exc:
+        _fehler(f"{konfig.name}: {exc}")
+    if not fotos:
+        _fehler(f"{konfig.name}: Keine Fotos unter 'fotos' angegeben.")
+    for foto in fotos:
+        if not foto.datei.exists():
+            _fehler(f"{konfig.name}: Foto nicht gefunden: {foto.datei}")
+
+    provider_liste = []
+    gewaehlt = {m.strip() for m in modelle.split(",")}
+    if "gemini" in gewaehlt:
+        provider_liste.append(
+            VertexGeminiProvider(settings.image_model, settings.project_id, settings.location)
+        )
+    if "imagen" in gewaehlt:
+        imagen = os.environ.get("VERTEX_AI_IMAGEN_MODEL", "").strip()
+        if not imagen:
+            _fehler(
+                "Für den Imagen-Lauf fehlt VERTEX_AI_IMAGEN_MODEL in der .env "
+                "(optional VERTEX_AI_IMAGEN_LOCATION, Standard us-central1). "
+                "Oder nur Gemini testen: --modelle gemini"
+            )
+        provider_liste.append(
+            VertexImagenProvider(
+                imagen,
+                settings.project_id,
+                os.environ.get("VERTEX_AI_IMAGEN_LOCATION", "us-central1"),
+                person_generation=os.environ.get("VERTEX_AI_PERSON_GENERATION", "ALLOW_ALL"),
+            )
+        )
+    bilder = len(provider_liste) * len(fotos) * len(stil_liste) * (1 + len(gefuehle))
+    typer.echo(f"{bilder} Bilder (+ Zwei-Personen-Lauf) werden erzeugt ...")
+    from .spike import SpikeErgebnis
+
+    ergebnis = SpikeErgebnis()
+    for provider in provider_liste:
+        run_spike(provider, fotos, stil_liste, gefuehle, ausgabe,
+                  zwei_personen_stil=stil_liste[0], ergebnis=ergebnis)  # fmt: skip
+        ergebnis.schreibe_csv(ausgabe / "ergebnisse.csv")  # nach jedem Modell sichern
+    ok = sum(z.ergebnis == "ok" for z in ergebnis.zeilen)
+    typer.echo(f"Fertig: {ok}/{len(ergebnis.zeilen)} ok. Tabelle: {ausgabe / 'ergebnisse.csv'}")
 
 
 if __name__ == "__main__":
