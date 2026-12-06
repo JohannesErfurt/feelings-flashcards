@@ -16,49 +16,49 @@ Abgeleitet aus [PROJEKTPLAN.md](PROJEKTPLAN.md). Stand: 06.12.2026
 
 ### T0.1 Projektgerüst anlegen
 Abhängig von: –
-- [ ] `pyproject.toml` mit Paket `feelings_flashcards` im `src/`-Layout, Python ≥ 3.12, Extras `dev` (pytest, ruff).
-- [ ] `pip install -e ".[dev]"` läuft auf einer frischen virtuellen Umgebung unter Windows ohne Fehler.
-- [ ] `flashcards --help` gibt die Hilfe der CLI (typer) aus.
-- [ ] `pytest` läuft mit mindestens einem Test grün; `ruff check` ohne Befund.
+- [x] `pyproject.toml` mit Paket `feelings_flashcards` im `src/`-Layout, Python ≥ 3.12, Extras `dev` (pytest, ruff).
+- [x] `pip install -e ".[dev]"` läuft auf einer frischen virtuellen Umgebung unter Windows ohne Fehler.
+- [x] `flashcards --help` gibt die Hilfe der CLI (typer) aus.
+- [x] `pytest` läuft mit mindestens einem Test grün; `ruff check` ohne Befund.
 - [x] `.gitignore` enthält `output/`, `.env`, `secrets/`, virtuelle Umgebungen.
 - [x] `.env.example` enthält `VERTEX_AI_PROJECT_ID`, `VERTEX_AI_LOCATION=global`, `VERTEX_AI_IMAGE_MODEL`, `VERTEX_AI_TEXT_MODEL`.
 
 ### T0.2 Konfigurationsmodelle und Loader
 Abhängig von: T0.1
-- [ ] Pydantic-Modelle für `Person`, `Altersstufe`, `Emotion`, `EmotionSet`, `Style`, `Run`, `PrintSettings`.
-- [ ] `Person` hat Pflichtfelder `foto`, `alter` (ganze Zahl ≥ 2), `geschlecht` (`maennlich` / `weiblich` / `divers`); es gibt kein Namensfeld. Personen werden über eine laufende Nummer (Person 1 … 8) identifiziert.
-- [ ] `Run` enthält 1 bis 8 Personen, einen Stil, ein Gefühls-Set und optionale Angaben (Hobbys, Umfeld).
-- [ ] `EmotionSet` muss genau 32 Gefühle mit eindeutigen IDs enthalten, sonst Fehler.
-- [ ] Ungültige Datei führt zu einer Fehlermeldung mit Dateiname und fehlerhaftem Feld, nicht zu einem Stacktrace.
-- [ ] Tests decken je ein gültiges und mindestens vier ungültige Beispiele ab (Alter 1, unbekanntes Geschlecht, 31 Gefühle, 9 Personen).
+- [x] Pydantic-Modelle für `Person`, `Altersstufe`, `Emotion`, `EmotionSet`, `Style`, `Run`, `PrintSettings`.
+- [x] `Person` hat Pflichtfelder `foto`, `alter` (ganze Zahl ≥ 2), `geschlecht` (`maennlich` / `weiblich` / `divers`); es gibt kein Namensfeld. Personen werden über eine laufende Nummer (Person 1 … 8) identifiziert.
+- [x] `Run` enthält 1 bis 8 Personen, einen Stil, ein Gefühls-Set und optionale Angaben (Hobbys, Umfeld).
+- [x] `EmotionSet` muss genau 32 Gefühle mit eindeutigen IDs enthalten, sonst Fehler.
+- [x] Ungültige Datei führt zu einer Fehlermeldung mit Dateiname und fehlerhaftem Feld, nicht zu einem Stacktrace.
+- [x] Tests decken je ein gültiges und mindestens vier ungültige Beispiele ab (Alter 1, unbekanntes Geschlecht, 31 Gefühle, 9 Personen).
 
 ### T0.3 Gefühls-Set mit 32 Gefühlen
 Abhängig von: T0.2
-- [ ] `config/emotions/standard_32.yaml` mit den 32 Gefühlen aus Plan Abschnitt 4.1, in der Reihenfolge der Tabelle zeilenweise gelesen (fröhlich, schüchtern, müde, enttäuscht, traurig, …), damit die reihum-Verteilung jeder Person Gefühle aus allen vier Gruppen gibt.
-- [ ] Jedes Gefühl hat `id`, `adjektiv`, `pose` (englisch, für den Bild-Prompt), `beschreibung_standard` für alle vier Altersstufen und `beispiel_hinweis`.
-- [ ] `pose` beschreibt Mimik **und** Körperhaltung/Gestik; leicht verwechselbare Gruppen (wütend/frustriert/genervt, schüchtern/verlegen, traurig/enttäuscht) unterscheiden sich in mindestens einem körpersprachlichen Merkmal.
-- [ ] Standardtexte halten die Längenregeln ihrer Altersstufe aus T0.6 ein (automatischer Test).
-- [ ] Datei lädt ohne Fehler (Test).
+- [x] `config/emotions/standard_32.yaml` mit den 32 Gefühlen aus Plan Abschnitt 4.1, in der Reihenfolge der Tabelle zeilenweise gelesen (fröhlich, schüchtern, müde, enttäuscht, traurig, …), damit die reihum-Verteilung jeder Person Gefühle aus allen vier Gruppen gibt.
+- [x] Jedes Gefühl hat `id`, `adjektiv`, `pose` (englisch, für den Bild-Prompt), `beschreibung_standard` für alle vier Altersstufen und `beispiel_hinweis`.
+- [x] `pose` beschreibt Mimik **und** Körperhaltung/Gestik; leicht verwechselbare Gruppen (wütend/frustriert/genervt, schüchtern/verlegen, traurig/enttäuscht) unterscheiden sich in mindestens einem körpersprachlichen Merkmal.
+- [x] Standardtexte halten die Längenregeln ihrer Altersstufe aus T0.6 ein (automatischer Test).
+- [x] Datei lädt ohne Fehler (Test).
 
 ### T0.4 Stile anlegen
 Abhängig von: T0.2
-- [ ] Vier Stile: `aquarell`, `vektor`, `comic`, `3d`.
-- [ ] Jeder Stil hat Name, Prompt-Baustein, Negativ-Hinweise und Hintergrundvorgabe (einfarbig hell).
-- [ ] Alle Stile laden ohne Fehler (Test).
+- [x] Vier Stile: `aquarell`, `vektor`, `comic`, `3d`.
+- [x] Jeder Stil hat Name, Prompt-Baustein, Negativ-Hinweise und Hintergrundvorgabe (einfarbig hell).
+- [x] Alle Stile laden ohne Fehler (Test).
 
 ### T0.5 Vertex-AI-Zugang prüfen
 Abhängig von: T0.1, `VERTEX_AI_PROJECT_ID` in `.env` eingetragen
-- [ ] `settings.py` liest `VERTEX_AI_PROJECT_ID`, `VERTEX_AI_LOCATION`, `VERTEX_AI_IMAGE_MODEL`, `VERTEX_AI_TEXT_MODEL` aus `.env` bzw. Umgebungsvariablen.
+- [x] `settings.py` liest `VERTEX_AI_PROJECT_ID`, `VERTEX_AI_LOCATION`, `VERTEX_AI_IMAGE_MODEL`, `VERTEX_AI_TEXT_MODEL` aus `.env` bzw. Umgebungsvariablen.
 - [ ] `flashcards check-vertex` erzeugt ein Testbild ohne Personenbezug (`output/check/`) und eine kurze Testantwort von Claude über Vertex.
-- [ ] Fehlt eine Variable oder die Anmeldung, nennt die Meldung, was fehlt und wie man es behebt (z. B. `gcloud auth application-default login`).
-- [ ] Ist Claude im Projekt nicht aktiviert, sagt die Meldung das ausdrücklich (Hinweis auf den Model Garden).
-- [ ] Keine Zugangsdaten im Repository (`git grep` auf Schlüsselmuster ohne Treffer).
+- [x] Fehlt eine Variable oder die Anmeldung, nennt die Meldung, was fehlt und wie man es behebt (z. B. `gcloud auth application-default login`).
+- [x] Ist Claude im Projekt nicht aktiviert, sagt die Meldung das ausdrücklich (Hinweis auf den Model Garden). (Meldung per Unit-Test belegt; echter Fall noch ungeprüft)
+- [x] Keine Zugangsdaten im Repository (`git grep` auf Schlüsselmuster ohne Treffer).
 
 ### T0.6 Altersstufen
 Abhängig von: T0.2
-- [ ] `config/altersstufen.yaml` mit `kita` (2–5), `grundschule` (6–10), `jugendliche` (11–15), `erwachsene` (ab 16) und je Stufe: Höchstzahl Sätze, Höchstzahl Wörter pro Satz, Erzählperspektive, Schriftgröße Rückseite, Stilhinweise für den Text-Prompt.
-- [ ] `altersstufe_fuer(alter)` liefert die richtige Stufe; Tests für die Grenzen 2, 5, 6, 10, 11, 15, 16 und 80.
-- [ ] Alter unter 2 wird mit verständlicher Meldung abgelehnt.
+- [x] `config/altersstufen.yaml` mit `kita` (2–5), `grundschule` (6–10), `jugendliche` (11–15), `erwachsene` (ab 16) und je Stufe: Höchstzahl Sätze, Höchstzahl Wörter pro Satz, Erzählperspektive, Schriftgröße Rückseite, Stilhinweise für den Text-Prompt.
+- [x] `altersstufe_fuer(alter)` liefert die richtige Stufe; Tests für die Grenzen 2, 5, 6, 10, 11, 15, 16 und 80.
+- [x] Alter unter 2 wird mit verständlicher Meldung abgelehnt.
 
 ---
 

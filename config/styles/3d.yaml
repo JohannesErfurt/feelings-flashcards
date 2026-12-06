@@ -1,0 +1,10 @@
+id: 3d
+name: Weicher 3D-Animationsstil
+prompt: >
+  Soft 3D animated movie character style, rounded friendly proportions, smooth matte
+  materials, soft studio lighting, gentle subsurface skin, big expressive eyes, full body
+  character
+negativ: >
+  photorealistic, photo, uncanny, creepy, harsh shadows, text, letters, watermark, logo,
+  extra limbs, deformed hands, cluttered background
+hintergrund: Plain, solid, very light blue-white background without any scenery or hard shadows.

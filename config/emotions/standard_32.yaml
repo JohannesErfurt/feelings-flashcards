@@ -1,0 +1,408 @@
+# Standard-Set mit 32 Gefühlen. Reihenfolge = Tabelle aus dem Projektplan zeilenweise
+# gelesen, damit die Reihum-Verteilung jeder Person Gefühle aus allen vier Gruppen gibt
+# (Grundgefühle, soziale Gefühle, Zustände, komplexere Gefühle).
+# pose: englisch, für den Bild-Prompt. Mimik UND Körperhaltung/Gestik.
+name: standard_32
+gefuehle:
+  - id: froehlich
+    adjektiv: fröhlich
+    pose: >
+      joyful expression, wide open smile showing teeth, bright eyes, raised cheeks,
+      arms thrown up in the air, one foot lifted as if jumping, relaxed open body
+    beschreibung_standard:
+      kita: "Ich bin fröhlich. Ich möchte hüpfen und lachen."
+      grundschule: "Wenn ich fröhlich bin, kribbelt es in meinem Bauch. Ich lache viel und mag alle um mich herum."
+      jugendliche: "Wenn ich fröhlich bin, fühlt sich alles leichter an. Ich lache viel und habe Lust auf andere Leute. Das Gefühl zeigt mir, was mir guttut."
+      erwachsene: "Fröhlichkeit spüre ich als Leichtigkeit in Brust und Schultern. Ich lächle von selbst und habe mehr Energie für andere. Sie zeigt mir, was mir guttut, und ich darf sie bewusst genießen."
+    beispiel_hinweis: etwas Schönes ist passiert, zum Beispiel ein Geschenk oder ein gemeinsames Spiel
+
+  - id: schuechtern
+    adjektiv: schüchtern
+    pose: >
+      shy expression, eyes looking down and to the side, small closed-lip smile, head
+      tilted down, shoulders pulled in, one hand holding the opposite arm, body turned
+      slightly away
+    beschreibung_standard:
+      kita: "Ich bin schüchtern. Ich verstecke mich ein bisschen."
+      grundschule: "Wenn ich schüchtern bin, traue ich mich nicht zu sprechen. Ich schaue lieber weg und warte ab."
+      jugendliche: "Wenn ich schüchtern bin, werde ich ganz leise. Ich überlege zu lange, was ich sagen soll. Mit der Zeit wird es leichter."
+      erwachsene: "Schüchternheit zeigt sich bei mir als Zurückhaltung und leise Stimme. Ich beobachte erst und möchte nichts Falsches sagen. Es hilft mir, kleine Schritte zu gehen und mir Zeit zu lassen."
+    beispiel_hinweis: neue Leute treffen oder vor anderen etwas sagen sollen
+
+  - id: muede
+    adjektiv: müde
+    pose: >
+      tired expression, heavy half-closed eyelids, mid-yawn with one hand covering the
+      mouth, head tilted to one side, slumped shoulders, sagging posture
+    beschreibung_standard:
+      kita: "Ich bin müde. Meine Augen fallen zu."
+      grundschule: "Wenn ich müde bin, werden meine Beine schwer. Ich möchte mich ausruhen und kuscheln."
+      jugendliche: "Wenn ich müde bin, kann ich mich kaum konzentrieren. Alles dauert länger und ich bin schneller genervt. Dann brauche ich wirklich Schlaf."
+      erwachsene: "Müdigkeit spüre ich als Schwere in den Gliedern und im Kopf. Ich werde unkonzentriert und reagiere gereizter. Mein Körper sagt mir damit, dass ich Ruhe brauche."
+    beispiel_hinweis: nach einem langen Tag oder bei zu wenig Schlaf
+
+  - id: enttaeuscht
+    adjektiv: enttäuscht
+    pose: >
+      disappointed expression, inner eyebrows raised, mouth pulled to one side, gaze fixed
+      on an empty open hand or a broken toy, shoulders sagging, head slowly shaking, a
+      sigh
+    beschreibung_standard:
+      kita: "Ich bin enttäuscht. Ich hatte mich so gefreut."
+      grundschule: "Wenn ich enttäuscht bin, hatte ich etwas anderes erwartet. Dann bin ich traurig und mein Bauch fühlt sich leer an."
+      jugendliche: "Ich bin enttäuscht, wenn etwas anders läuft, als ich gehofft habe. Dann ist die Vorfreude plötzlich weg. Ich brauche einen Moment, um das zu verdauen."
+      erwachsene: "Enttäuschung entsteht, wenn meine Erwartung nicht erfüllt wird. Ich spüre einen Druck in der Brust und ziehe mich zurück. Hilfreich ist, die Erwartung zu prüfen und neu zu planen."
+    beispiel_hinweis: ein Versprechen wird nicht gehalten oder ein Ausflug fällt aus
+
+  - id: traurig
+    adjektiv: traurig
+    pose: >
+      sad expression, tears running down the cheeks, eyebrows tilted upward in the middle,
+      downturned mouth, head bowed, arms wrapped around the own body, slumped posture
+    beschreibung_standard:
+      kita: "Ich bin traurig. Ich möchte getröstet werden."
+      grundschule: "Wenn ich traurig bin, kommen mir die Tränen. Es hilft, wenn mich jemand in den Arm nimmt."
+      jugendliche: "Wenn ich traurig bin, ziehe ich mich gern zurück. Manchmal weine ich oder habe einen Kloß im Hals. Ich möchte dann verstanden werden."
+      erwachsene: "Traurigkeit spüre ich als Schwere und Druck im Hals. Ich bin dann still und brauche Zeit für mich. Reden oder Weinen hilft mir, damit sie wieder abklingen kann."
+    beispiel_hinweis: ein Lieblingsspielzeug geht kaputt oder ein Freund zieht weg
+
+  - id: verlegen
+    adjektiv: verlegen
+    pose: >
+      embarrassed expression, blushing cheeks, awkward lopsided smile, one hand rubbing the
+      back of the neck, eyes glancing sideways, shoulders raised toward the ears, shifting
+      weight from foot to foot
+    beschreibung_standard:
+      kita: "Ich bin verlegen. Meine Wangen werden ganz rot."
+      grundschule: "Wenn ich verlegen bin, werde ich rot und lache komisch. Ich weiß nicht, wohin mit meinen Händen."
+      jugendliche: "Ich bin verlegen, wenn mir etwas peinlich ist oder ich im Mittelpunkt stehe. Dann werde ich rot und lache unsicher. Das geht schnell wieder vorbei."
+      erwachsene: "Verlegenheit zeigt sich bei mir durch Erröten und ein unsicheres Lächeln. Sie kommt, wenn ich unerwartet Aufmerksamkeit oder ein Kompliment bekomme. Ein Lachen über mich selbst nimmt die Anspannung."
+    beispiel_hinweis: ein Kompliment bekommen oder beim Geburtstag besungen werden
+
+  - id: gelangweilt
+    adjektiv: gelangweilt
+    pose: >
+      bored expression, half-lidded eyes, flat mouth, cheek resting on one hand with the
+      elbow on a table, slouching posture, other hand drumming the fingers, staring into
+      space
+    beschreibung_standard:
+      kita: "Ich bin gelangweilt. Mir fällt nichts zum Spielen ein."
+      grundschule: "Wenn ich gelangweilt bin, zieht sich die Zeit in die Länge. Ich seufze und suche mir etwas zu tun."
+      jugendliche: "Wenn ich gelangweilt bin, scrolle ich oft ziellos durchs Handy. Die Zeit vergeht kaum und ich werde unruhig. Dann brauche ich etwas, das mich wirklich interessiert."
+      erwachsene: "Langeweile fühlt sich für mich zäh und leer an. Ich suche Ablenkung, finde aber nichts Passendes. Sie zeigt mir, dass mir gerade eine sinnvolle Aufgabe fehlt."
+    beispiel_hinweis: Warten, Regentag oder ein langer Vortrag
+
+  - id: frustriert
+    adjektiv: frustriert
+    pose: >
+      frustrated expression, eyes squeezed shut, mouth in a tight grimace, both hands
+      pulling at the own hair, body hunched over a task that keeps failing such as a
+      tangled puzzle or a toppled block tower, head thrown back in a groan
+    beschreibung_standard:
+      kita: "Ich bin frustriert. Das klappt einfach nicht!"
+      grundschule: "Wenn ich frustriert bin, klappt etwas trotz Mühe nicht. Ich möchte alles hinwerfen und aufgeben."
+      jugendliche: "Ich bin frustriert, wenn ich mir Mühe gebe und es trotzdem nicht klappt. Dann möchte ich am liebsten alles hinschmeißen. Eine kurze Pause hilft mir, neu anzufangen."
+      erwachsene: "Frustration entsteht, wenn ich ein Ziel trotz Anstrengung nicht erreiche. Ich spüre Anspannung und möchte aufgeben. Ein Schritt zurück oder Hilfe von anderen bringt mich wieder weiter."
+    beispiel_hinweis: ein Turm fällt immer wieder um oder eine Aufgabe will nicht gelingen
+
+  - id: wuetend
+    adjektiv: wütend
+    pose: >
+      angry expression, furrowed eyebrows, clenched teeth, glaring eyes, flushed cheeks,
+      fists clenched, tense shoulders, leaning forward
+    beschreibung_standard:
+      kita: "Ich bin wütend. Mein Bauch wird ganz heiß."
+      grundschule: "Wenn ich wütend bin, wird mir heiß und ich möchte laut werden. Wut zeigt mir, dass etwas nicht fair ist."
+      jugendliche: "Wenn ich wütend bin, spüre ich Hitze und Druck im ganzen Körper. Am liebsten würde ich schreien oder weglaufen. Wut zeigt mir, dass jemand meine Grenze überschritten hat."
+      erwachsene: "Wut spüre ich als Hitze, Anspannung und schnellen Puls. Sie zeigt mir, dass eine Grenze verletzt wurde oder etwas ungerecht ist. Ich atme durch und sage dann ruhig, was ich brauche."
+    beispiel_hinweis: etwas wird kaputt gemacht oder weggenommen
+
+  - id: stolz
+    adjektiv: stolz
+    pose: >
+      proud expression, chin raised, chest puffed out, broad confident smile, one fist
+      raised in triumph, other hand holding up a small trophy or a finished drawing
+    beschreibung_standard:
+      kita: "Ich bin stolz. Das habe ich allein geschafft!"
+      grundschule: "Wenn ich stolz bin, habe ich etwas Schwieriges geschafft. Ich fühle mich groß und stark."
+      jugendliche: "Ich bin stolz, wenn ich etwas geschafft habe, wofür ich lange geübt habe. Das fühlt sich warm und stark an. Ich darf das ruhig zeigen."
+      erwachsene: "Stolz spüre ich als Wärme in der Brust und aufrechte Haltung. Er zeigt mir, dass ich etwas durch eigene Anstrengung erreicht habe. Ich darf das anerkennen, ohne mich über andere zu stellen."
+    beispiel_hinweis: etwas Schwieriges geschafft, zum Beispiel Fahrradfahren oder eine Prüfung
+
+  - id: aufgeregt
+    adjektiv: aufgeregt
+    pose: >
+      excited expression, wide open eyes, big open smile, raised eyebrows, both fists
+      pumped near the chest, bouncing on tiptoes, elbows flapping
+    beschreibung_standard:
+      kita: "Ich bin aufgeregt. Mein Herz hüpft ganz schnell!"
+      grundschule: "Wenn ich aufgeregt bin, klopft mein Herz schnell. Ich kann kaum stillsitzen und freue mich riesig."
+      jugendliche: "Wenn ich aufgeregt bin, kribbelt es in meinem ganzen Körper. Ich kann an nichts anderes denken als an das, was kommt. Es ist eine Mischung aus Vorfreude und Spannung."
+      erwachsene: "Aufregung spüre ich als Kribbeln und beschleunigten Herzschlag. Ich bin voller Energie und kann schlecht stillsitzen. Sie zeigt mir, dass mir etwas wichtig ist und bald passiert."
+    beispiel_hinweis: Vorfreude, zum Beispiel auf Geburtstag, Ausflug oder Urlaub am nächsten Tag
+
+  - id: eifersuechtig
+    adjektiv: eifersüchtig
+    pose: >
+      jealous expression, narrowed eyes glancing sideways, pursed lips, one eyebrow raised,
+      arms tightly crossed, body turned slightly away while watching two others play
+      together
+    beschreibung_standard:
+      kita: "Ich bin eifersüchtig. Ich will auch mitspielen!"
+      grundschule: "Wenn ich eifersüchtig bin, möchte ich haben, was ein anderer hat. Mein Bauch drückt und ich bin mürrisch."
+      jugendliche: "Ich bin eifersüchtig, wenn jemand anderes mehr Aufmerksamkeit bekommt als ich. Dann habe ich Angst, nicht wichtig zu sein. Darüber zu reden hilft mir."
+      erwachsene: "Eifersucht spüre ich als Enge in der Brust und innere Unruhe. Dahinter steckt oft die Angst, jemanden oder etwas zu verlieren. Ich versuche, das offen anzusprechen, statt es zu verstecken."
+    beispiel_hinweis: ein Freund spielt mit jemand anderem oder ein Geschwisterkind bekommt mehr Aufmerksamkeit
+
+  - id: aengstlich
+    adjektiv: ängstlich
+    pose: >
+      fearful expression, wide eyes, eyebrows raised and pulled together, slightly open
+      trembling mouth, shoulders hunched up, both hands pressed against the chest, body
+      leaning backward, knees together
+    beschreibung_standard:
+      kita: "Ich bin ängstlich. Ich möchte festgehalten werden."
+      grundschule: "Wenn ich ängstlich bin, zittern meine Knie. Ich möchte weglaufen oder mich verstecken."
+      jugendliche: "Wenn ich ängstlich bin, rast mein Herz und mir wird flau im Magen. Ich male mir aus, was alles schiefgehen könnte. Mit Unterstützung fällt es mir leichter."
+      erwachsene: "Angst spüre ich als Herzrasen, flache Atmung und Anspannung. Sie will mich vor Gefahr schützen, auch wenn sie manchmal übertreibt. Ich prüfe, was wirklich passieren kann, und suche mir Unterstützung."
+    beispiel_hinweis: Dunkelheit, Gewitter oder ein großer Hund
+
+  - id: einsam
+    adjektiv: einsam
+    pose: >
+      lonely expression, wistful sad eyes, slight frown, sitting alone on the edge of a
+      bench, arms hugging the knees, small closed-in posture, looking toward a distant
+      group of others
+    beschreibung_standard:
+      kita: "Ich bin einsam. Ich habe niemanden zum Spielen."
+      grundschule: "Wenn ich einsam bin, fühle ich mich allein. Ich wünsche mir jemanden, der mit mir spielt."
+      jugendliche: "Wenn ich einsam bin, fühle ich mich ausgeschlossen, auch wenn Leute um mich sind. Ich wünsche mir jemanden, der mich wirklich versteht. Den ersten Schritt zu machen ist schwer, aber es lohnt sich."
+      erwachsene: "Einsamkeit spüre ich als Leere und den Wunsch nach Nähe. Sie kann auch mitten unter Menschen auftreten. Ich melde mich bei jemandem, dem ich vertraue, und suche Kontakt."
+    beispiel_hinweis: neu in der Gruppe, allein auf dem Pausenhof oder nach einem Umzug
+
+  - id: ruhig
+    adjektiv: ruhig
+    pose: >
+      calm expression, soft relaxed smile, gently closed eyes, low relaxed shoulders, sitting
+      cross-legged with hands resting on the knees, taking a slow deep breath
+    beschreibung_standard:
+      kita: "Ich bin ruhig. Ich atme ganz langsam."
+      grundschule: "Wenn ich ruhig bin, ist mein Körper weich und entspannt. Ich atme langsam und fühle mich sicher."
+      jugendliche: "Wenn ich ruhig bin, ist in meinem Kopf nicht viel los. Mein Atem geht langsam und ich bin entspannt. Dieses Gefühl hilft mir, wieder Kraft zu tanken."
+      erwachsene: "Ruhe spüre ich als gleichmäßigen Atem und entspannte Schultern. Ich bin im Moment und nicht von Gedanken getrieben. Ich merke, was mir hilft, dorthin zurückzufinden."
+    beispiel_hinweis: Kuscheln, Vorlesen oder ein ruhiger Spaziergang
+
+  - id: beschaemt
+    adjektiv: beschämt
+    pose: >
+      ashamed expression, face turned down and away, eyes cast to the floor, flushed
+      cheeks, both hands covering part of the face, shoulders collapsed, body shrinking
+      into itself
+    beschreibung_standard:
+      kita: "Ich bin beschämt. Ich möchte mich verstecken."
+      grundschule: "Wenn ich beschämt bin, möchte ich im Boden versinken. Mein Gesicht wird heiß und ich schaue nach unten."
+      jugendliche: "Ich bin beschämt, wenn ich glaube, dass andere mich schlecht finden. Ich möchte mich am liebsten verstecken. Dabei machen alle mal Fehler."
+      erwachsene: "Beschämung spüre ich als Hitze im Gesicht und den Impuls, mich zu verstecken. Sie sagt mir, dass ich mich vor anderen bloßgestellt fühle. Ich erinnere mich daran, dass Fehler menschlich sind."
+    beispiel_hinweis: vor der Klasse einen Fehler machen oder ausgelacht werden
+
+  - id: ueberrascht
+    adjektiv: überrascht
+    pose: >
+      surprised expression, wide open eyes, high raised eyebrows, mouth open in an O shape,
+      both hands raised open beside the face, head pulled back, body jumping back slightly
+    beschreibung_standard:
+      kita: "Ich bin überrascht. Huch, damit habe ich nicht gerechnet!"
+      grundschule: "Wenn ich überrascht bin, reiße ich die Augen auf. Mein Mund geht auf und ich muss kurz staunen."
+      jugendliche: "Wenn ich überrascht bin, brauche ich einen Moment, um zu begreifen, was passiert. Mein Herz macht einen kleinen Sprung. Danach merke ich, ob ich mich freue oder erschrocken bin."
+      erwachsene: "Überraschung trifft mich unerwartet und hält mich für einen Augenblick an. Ich reiße die Augen auf und halte kurz den Atem an. Danach ordne ich ein, ob es etwas Gutes oder Schlechtes ist."
+    beispiel_hinweis: eine Geburtstagsüberraschung oder jemand springt hinter der Tür hervor
+
+  - id: verliebt
+    adjektiv: verliebt
+    pose: >
+      in-love expression, dreamy soft gaze looking upward, gently blushing cheeks, small
+      happy smile, hands clasped near the cheek, head tilted, a few small hearts floating
+      around the head
+    beschreibung_standard:
+      kita: "Ich bin verliebt. Ich mag jemanden ganz doll."
+      grundschule: "Wenn ich verliebt bin, kribbelt es im Bauch. Ich denke ganz oft an diesen einen Menschen."
+      jugendliche: "Wenn ich verliebt bin, schlägt mein Herz schneller. Ich denke ständig an diese Person und werde nervös. Das fühlt sich schön und aufregend zugleich an."
+      erwachsene: "Verliebtheit spüre ich als Kribbeln, Herzklopfen und ständige Gedanken an die Person. Ich bin gleichzeitig glücklich und unsicher. Ich gebe dem Gefühl Raum und bleibe ehrlich zu mir."
+    beispiel_hinweis: jemanden besonders gern haben und ständig an die Person denken
+
+  - id: nervoes
+    adjektiv: nervös
+    pose: >
+      nervous expression, tight uneven smile, eyes darting around, biting the lower lip,
+      hands wringing together or fidgeting with a sleeve, a small sweat drop on the
+      temple, tense shoulders, shifting feet
+    beschreibung_standard:
+      kita: "Ich bin nervös. Mein Bauch kribbelt komisch."
+      grundschule: "Wenn ich nervös bin, schwitzen meine Hände. Ich zappele herum und mein Bauch grummelt."
+      jugendliche: "Wenn ich nervös bin, schwitze ich und kann kaum stillhalten. Vor einer Prüfung oder einem Auftritt geht mir alles durch den Kopf. Tiefes Atmen beruhigt mich ein bisschen."
+      erwachsene: "Nervosität spüre ich als flatternden Magen, feuchte Hände und Anspannung. Sie tritt auf, wenn etwas Wichtiges bevorsteht. Eine gute Vorbereitung und tiefes Atmen helfen mir."
+    beispiel_hinweis: vor einem Test, einem Auftritt oder einem Arzttermin
+
+  - id: schuldig
+    adjektiv: schuldig
+    pose: >
+      guilty expression, downcast eyes, eyebrows tilted up in the middle, lips pressed
+      together, head lowered, hands hidden behind the back, a broken cup or spilled item
+      lying nearby, shoulders sunk
+    beschreibung_standard:
+      kita: "Ich fühle mich schuldig. Das war nicht nett von mir."
+      grundschule: "Wenn ich mich schuldig fühle, habe ich etwas falsch gemacht. Mein Bauch drückt und ich möchte es wiedergutmachen."
+      jugendliche: "Ich fühle mich schuldig, wenn ich jemanden verletzt oder etwas falsch gemacht habe. Es nagt an mir, bis ich es klären kann. Eine ehrliche Entschuldigung hilft."
+      erwachsene: "Schuldgefühle spüre ich als Druck im Magen und ständiges Grübeln über mein Verhalten. Sie zeigen mir, dass mir meine Werte wichtig sind. Ich übernehme Verantwortung, entschuldige mich und mache es wieder gut."
+    beispiel_hinweis: etwas kaputt gemacht oder jemanden verletzt haben und es tut einem leid
+
+  - id: angeekelt
+    adjektiv: angeekelt
+    pose: >
+      disgusted expression, wrinkled nose, raised upper lip, tongue slightly out, squinting
+      eyes, head pulled back, one hand pinching the nose, other hand pushing something away
+    beschreibung_standard:
+      kita: "Ich bin angeekelt. Bäh, das mag ich nicht!"
+      grundschule: "Wenn ich angeekelt bin, rümpfe ich die Nase. Ich will es nicht anfassen und gehe weg."
+      jugendliche: "Wenn ich angeekelt bin, dreht sich mir der Magen um. Ich möchte nichts damit zu tun haben. Es kann von Essen, Gerüchen oder Verhalten kommen."
+      erwachsene: "Ekel spüre ich als Würgereiz, Abwehr und den Impuls, mich abzuwenden. Er schützt mich vor Verdorbenem oder Unangenehmem. Ich halte Abstand und sorge für frische Luft oder einen Neuanfang."
+    beispiel_hinweis: verdorbenes Essen, ein schlimmer Geruch oder Matsch
+
+  - id: dankbar
+    adjektiv: dankbar
+    pose: >
+      grateful expression, warm gentle smile, soft glowing eyes, both hands pressed over
+      the heart, a slight bow of the head, relaxed open posture
+    beschreibung_standard:
+      kita: "Ich bin dankbar. Danke, dass du mir hilfst!"
+      grundschule: "Wenn ich dankbar bin, wird mir ganz warm ums Herz. Ich freue mich, dass jemand an mich gedacht hat."
+      jugendliche: "Wenn ich dankbar bin, merke ich, dass jemand für mich da war. Das gibt mir ein warmes Gefühl. Ich sage dann gern Danke."
+      erwachsene: "Dankbarkeit spüre ich als Wärme in der Brust und innere Ruhe. Sie zeigt mir, was mir geholfen hat und was ich schätze. Ich sage es dem Menschen, damit es ankommt."
+    beispiel_hinweis: jemand hat geholfen oder etwas geschenkt
+
+  - id: gestresst
+    adjektiv: gestresst
+    pose: >
+      stressed expression, tense jaw, wide tired eyes, furrowed brows, one hand pressed
+      on the forehead, other arm full of papers and objects, hunched shoulders, hurried
+      body in motion, small motion lines
+    beschreibung_standard:
+      kita: "Ich bin gestresst. Alles geht so schnell!"
+      grundschule: "Wenn ich gestresst bin, muss ich ganz viel auf einmal tun. Mein Kopf ist voll und ich werde hektisch."
+      jugendliche: "Wenn ich gestresst bin, kommt alles auf einmal: Schule, Termine und Erwartungen. Ich werde hektisch und schlafe schlecht. Dann hilft es, Dinge der Reihe nach zu ordnen."
+      erwachsene: "Stress spüre ich als Anspannung in Nacken und Schultern und als Gedankenrasen. Es ist zu viel Druck oder zu wenig Zeit. Ich setze Prioritäten, mache Pausen und sage auch einmal Nein."
+    beispiel_hinweis: viele Termine, Zeitdruck oder mehrere Aufgaben gleichzeitig
+
+  - id: ueberfordert
+    adjektiv: überfordert
+    pose: >
+      overwhelmed expression, wide frozen eyes, mouth slightly open, both hands on top of
+      the head, standing in front of a towering pile of books or tasks, body stepping
+      back, shoulders raised high
+    beschreibung_standard:
+      kita: "Ich bin überfordert. Das ist mir zu viel."
+      grundschule: "Wenn ich überfordert bin, ist alles zu viel für mich. Ich weiß nicht, womit ich anfangen soll."
+      jugendliche: "Wenn ich überfordert bin, fühle ich mich wie blockiert. Ich weiß nicht, wo ich anfangen soll, und möchte alles liegen lassen. Hilfe zu holen ist dann ein guter Schritt."
+      erwachsene: "Überforderung spüre ich als Lähmung und das Gefühl, den Anforderungen nicht gewachsen zu sein. Ich verliere den Überblick. Ich teile die Aufgabe in kleine Schritte und bitte um Unterstützung."
+    beispiel_hinweis: zu viele Aufgaben, eine laute Umgebung oder eine zu schwierige Aufgabe
+
+  - id: neugierig
+    adjektiv: neugierig
+    pose: >
+      curious expression, wide bright eyes, raised eyebrows, slight smile, head tilted
+      forward and to the side, body leaning in, one finger pointing, other hand holding a
+      magnifying glass
+    beschreibung_standard:
+      kita: "Ich bin neugierig. Was ist da drin?"
+      grundschule: "Wenn ich neugierig bin, will ich alles genau wissen. Ich schaue hin, frage nach und probiere es aus."
+      jugendliche: "Wenn ich neugierig bin, möchte ich mehr darüber herausfinden. Ich stelle Fragen und suche nach Antworten. So entdecke ich oft neue Interessen."
+      erwachsene: "Neugier spüre ich als Interesse und innere Spannung, mehr zu verstehen. Sie lässt mich Fragen stellen und Neues ausprobieren. Ich folge ihr, solange es mir und anderen guttut."
+    beispiel_hinweis: ein geheimnisvolles Paket oder ein neues Tier entdecken
+
+  - id: beleidigt
+    adjektiv: beleidigt
+    pose: >
+      offended sulking expression, puffed cheeks, lips pushed out in a pout, eyes closed or
+      looking away, nose lifted, arms crossed, back half turned away
+    beschreibung_standard:
+      kita: "Ich bin beleidigt. Ich spiele nicht mehr mit."
+      grundschule: "Wenn ich beleidigt bin, hat mich jemand verletzt. Ich schmolle und drehe mich weg."
+      jugendliche: "Ich bin beleidigt, wenn jemand etwas gesagt hat, das mich verletzt. Dann ziehe ich mich zurück und schweige. Ich wünsche mir, dass der andere es merkt."
+      erwachsene: "Beleidigtsein zeigt sich bei mir als Rückzug und Schweigen. Ich fühle mich nicht respektiert oder ungerecht behandelt. Ich sage klar, was mich getroffen hat, statt zu schmollen."
+    beispiel_hinweis: ein unfreundlicher Satz oder nicht mitspielen dürfen
+
+  - id: verwirrt
+    adjektiv: verwirrt
+    pose: >
+      confused expression, one eyebrow raised and the other lowered, squinting eyes, mouth
+      slightly open to one side, head tilted, one hand scratching the head, other hand
+      open palm up in a puzzled shrug
+    beschreibung_standard:
+      kita: "Ich bin verwirrt. Ich verstehe das nicht."
+      grundschule: "Wenn ich verwirrt bin, drehen sich meine Gedanken im Kreis. Ich verstehe nicht, was gemeint ist."
+      jugendliche: "Wenn ich verwirrt bin, passt für mich gerade nichts zusammen. Ich habe zu viele Informationen oder verstehe die Regeln nicht. Nachfragen bringt mich weiter."
+      erwachsene: "Verwirrung spüre ich als Nebel im Kopf und das Gefühl, den Faden verloren zu haben. Meist fehlen mir Informationen oder die Lage ist widersprüchlich. Ich halte inne, ordne und frage nach."
+    beispiel_hinweis: unklare Regeln, widersprüchliche Anweisungen oder ein neues Spiel
+
+  - id: hoffnungsvoll
+    adjektiv: hoffnungsvoll
+    pose: >
+      hopeful expression, eyes looking up toward the light, gentle smile, slightly raised
+      eyebrows, hands clasped in front of the chest with crossed fingers, chin lifted
+    beschreibung_standard:
+      kita: "Ich bin hoffnungsvoll. Bestimmt wird es gut!"
+      grundschule: "Wenn ich hoffnungsvoll bin, glaube ich fest daran, dass es klappt. Ich drücke mir selbst die Daumen."
+      jugendliche: "Wenn ich hoffnungsvoll bin, glaube ich daran, dass etwas gut ausgeht. Auch wenn es gerade schwer ist, sehe ich einen Lichtblick. Das gibt mir Kraft weiterzumachen."
+      erwachsene: "Hoffnung spüre ich als leichte Wärme und den Blick nach vorn. Sie hält mich in schwierigen Zeiten in Bewegung. Ich tue, was ich kann, und vertraue darauf, dass es sich zum Guten wendet."
+    beispiel_hinweis: auf ein Ergebnis warten oder einen Wunsch haben, der bald wahr werden könnte
+
+  - id: mutig
+    adjektiv: mutig
+    pose: >
+      brave expression, determined gaze, firm mouth with a small smile, strong level
+      eyebrows, chest out, standing tall, one fist over the heart, one foot stepping
+      forward toward a challenge such as a high diving board
+    beschreibung_standard:
+      kita: "Ich bin mutig. Ich traue mich jetzt!"
+      grundschule: "Wenn ich mutig bin, mache ich etwas, obwohl ich Angst habe. Ich atme tief ein und traue mich."
+      jugendliche: "Wenn ich mutig bin, tue ich etwas, obwohl ich Angst habe. Mein Herz klopft, aber ich gehe trotzdem los. Danach bin ich stolz auf mich."
+      erwachsene: "Mut spüre ich als Entschlossenheit trotz Herzklopfen. Er bedeutet nicht, keine Angst zu haben, sondern trotzdem zu handeln. Ich gehe den ersten Schritt und vertraue mir."
+    beispiel_hinweis: vom Sprungbrett springen, etwas Neues ausprobieren oder für jemanden einstehen
+
+  - id: genervt
+    adjektiv: genervt
+    pose: >
+      annoyed expression, rolling eyes upward, one eyebrow raised, flat mouth pulled to
+      the side, head tilted back, arms crossed, audible sigh, one hand raised palm out
+      as if saying enough
+    beschreibung_standard:
+      kita: "Ich bin genervt. Das nervt mich jetzt!"
+      grundschule: "Wenn ich genervt bin, verdrehe ich die Augen. Mich stört etwas immer wieder und ich seufze."
+      jugendliche: "Wenn ich genervt bin, rolle ich mit den Augen und stöhne. Dieselbe Sache stört mich schon zum zehnten Mal. Dann brauche ich kurz meine Ruhe."
+      erwachsene: "Genervtheit spüre ich als gereizte Ungeduld und leichte Anspannung im Kiefer. Sie entsteht durch wiederholte Störungen oder Kleinigkeiten. Ich benenne, was mich stört, bevor es sich anstaut."
+    beispiel_hinweis: ein ständiges Geräusch, Unterbrechungen oder ein Geschwisterkind, das immer wieder stört
+
+  - id: zufrieden
+    adjektiv: zufrieden
+    pose: >
+      content expression, soft satisfied smile, relaxed face, eyes gently closed, leaning
+      back with hands clasped behind the head, relaxed shoulders
+    beschreibung_standard:
+      kita: "Ich bin zufrieden. Alles ist gut so."
+      grundschule: "Wenn ich zufrieden bin, ist alles gut so, wie es ist. Ich lehne mich zurück und lächle."
+      jugendliche: "Wenn ich zufrieden bin, brauche ich gerade nichts anderes. Ich bin mit mir und meinem Tag im Reinen. Das Gefühl ist ruhig und warm."
+      erwachsene: "Zufriedenheit spüre ich als ruhige Wärme und das Gefühl, angekommen zu sein. Ich vergleiche mich nicht und brauche nichts anderes. Ich nehme mir einen Moment, um das bewusst zu genießen."
+    beispiel_hinweis: nach einem gelungenen Tag oder einem leckeren Essen
+
+  - id: erleichtert
+    adjektiv: erleichtert
+    pose: >
+      relieved expression, eyes closed, eyebrows relaxing upward, mouth open in a long
+      exhale, one hand on the chest, shoulders dropping down from a raised position, body
+      loosening
+    beschreibung_standard:
+      kita: "Ich bin erleichtert. Puh, das ist gut gegangen!"
+      grundschule: "Wenn ich erleichtert bin, falle ich in mich zusammen. Ich atme tief aus und denke: Puh!"
+      jugendliche: "Wenn ich erleichtert bin, fällt eine große Last von mir ab. Ich atme tief aus und kann wieder locker sein. Vorher hatte ich mir mehr Sorgen gemacht."
+      erwachsene: "Erleichterung spüre ich als tiefes Ausatmen und nachlassende Anspannung. Eine Sorge ist weg, und mein Körper darf loslassen. Ich gönne mir einen Moment, bevor ich weitermache."
+    beispiel_hinweis: nach einem bestandenen Test oder weil etwas Verlorenes wiedergefunden wurde

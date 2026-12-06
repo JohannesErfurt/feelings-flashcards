@@ -1,0 +1,10 @@
+id: aquarell
+name: Kinderbuch-Aquarell
+prompt: >
+  Children's picture book watercolor illustration, soft translucent washes, gentle
+  hand-painted texture, warm friendly colors, delicate pencil outlines, full body
+  character, charming and expressive
+negativ: >
+  photorealistic, photo, 3d render, harsh shadows, text, letters, watermark, logo,
+  extra limbs, deformed hands, cluttered background
+hintergrund: Plain, solid, very light cream background without any scenery or shadows.

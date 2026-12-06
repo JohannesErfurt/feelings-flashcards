@@ -1,0 +1,10 @@
+id: vektor
+name: Flache Vektorgrafik
+prompt: >
+  Flat vector illustration, clean geometric shapes, bold saturated colors, no outlines
+  or very thin ones, minimal shading, simple friendly character design, full body
+  character
+negativ: >
+  photorealistic, photo, 3d render, gradients, realistic skin texture, text, letters,
+  watermark, logo, extra limbs, deformed hands, cluttered background
+hintergrund: Plain, solid, very light grey-white background without any scenery or shadows.

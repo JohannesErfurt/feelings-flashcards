@@ -1,0 +1,10 @@
+karte_breite_mm: 80
+karte_hoehe_mm: 120
+bild_hoehe_mm: 95
+beschnitt_mm: 2
+dpi: 300
+schnittmarken: true
+duplex: lange_kante
+# Versatzkorrektur nur für Rückseiten (mm); wird mit der Kalibrierseite ermittelt
+versatz_x_mm: 0
+versatz_y_mm: 0

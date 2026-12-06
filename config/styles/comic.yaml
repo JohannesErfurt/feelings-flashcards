@@ -1,0 +1,9 @@
+id: comic
+name: Comic mit Konturlinien
+prompt: >
+  Comic book illustration, confident bold black ink outlines, vibrant flat colors with
+  light cel shading, expressive exaggerated faces and body language, full body character
+negativ: >
+  photorealistic, photo, 3d render, painterly blur, text, letters, speech bubbles,
+  watermark, logo, extra limbs, deformed hands, cluttered background
+hintergrund: Plain, solid, very light pastel yellow background without any scenery or shadows.
