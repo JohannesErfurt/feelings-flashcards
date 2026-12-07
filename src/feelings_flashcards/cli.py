@@ -20,6 +20,7 @@ from .config import (
     lade_style,
     lade_yaml,
 )
+from .layout import baue_bogen_pdf, kalibrier_pdf, platzhalter_karte
 from .providers.vertex_gemini import VertexGeminiProvider
 from .providers.vertex_imagen import VertexImagenProvider
 from .settings import SettingsError, load_settings
@@ -165,6 +166,34 @@ def spike(
         typer.echo("Nicht erzeugt (nichts wurde wiederholt, erst Rücksprache):")
         for z in offen:
             typer.echo(f"  {z.foto}/{z.stil}/{z.bild}: {z.ergebnis}")
+
+
+@app.command()
+def calibrate(
+    ausgabe: Annotated[Path, typer.Option(help="PDF-Datei.")] = Path("output/kalibrierung.pdf"),
+) -> None:
+    """Kalibrierseite (vorne und hinten) zum Messen des Drucker-Versatzes."""
+    try:
+        settings = lade_print_settings()
+    except ConfigError as exc:
+        _fehler(str(exc))
+    kalibrier_pdf(settings, ausgabe)
+    typer.echo(f"Kalibrierseite: {ausgabe}. Beidseitig, lange Kante, 100 % drucken.")
+
+
+@app.command()
+def testbogen(
+    ausgabe: Annotated[Path, typer.Option(help="PDF-Datei.")] = Path("output/testbogen.pdf"),
+) -> None:
+    """Testbogen mit 32 farbigen Platzhalterkarten (16 Seiten) für den Testdruck."""
+    try:
+        settings = lade_print_settings()
+    except ConfigError as exc:
+        _fehler(str(exc))
+    vorne = [platzhalter_karte(settings, "#d9534f") for _ in range(32)]
+    hinten = [platzhalter_karte(settings, "#5b8fd9") for _ in range(32)]
+    baue_bogen_pdf(vorne, hinten, settings, ausgabe)
+    typer.echo(f"Testbogen: {ausgabe}. Beidseitig, lange Kante, 100 % drucken.")
 
 
 if __name__ == "__main__":

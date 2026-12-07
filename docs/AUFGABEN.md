@@ -105,33 +105,33 @@ Abhängig von: T1.4
 
 ### T2.1 Vorderseite rendern
 Abhängig von: T0.2
-- [ ] `render_front(image, emotion, settings) -> PNG` erzeugt 992 × 1465 px (inkl. Beschnitt) bei 300 dpi.
-- [ ] Bild füllt den Bildbereich 80 × 95 mm, wird mittig zugeschnitten und nicht verzerrt.
-- [ ] Adjektiv steht zentriert unter dem Bild; das längste Adjektiv des Sets passt in einer Zeile ohne Abschneiden (Test über alle 32).
-- [ ] Wichtige Inhalte halten mindestens 3 mm Abstand zur Schnittkante.
-- [ ] Schrift ist eingebettet (aus `assets/fonts/`), keine Systemschrift.
+- [x] `render_front(image, emotion, settings) -> PNG` erzeugt 992 × 1465 px (inkl. Beschnitt) bei 300 dpi.
+- [x] Bild füllt den Bildbereich 80 × 95 mm, wird mittig zugeschnitten und nicht verzerrt.
+- [x] Adjektiv steht zentriert unter dem Bild; das längste Adjektiv des Sets passt in einer Zeile ohne Abschneiden (Test über alle 32).
+- [x] Wichtige Inhalte halten mindestens 3 mm Abstand zur Schnittkante.
+- [x] Schrift ist eingebettet (aus `assets/fonts/`), keine Systemschrift. (Atkinson Hyperlegible, SIL OFL, mit `OFL.txt`)
 
 ### T2.2 Rückseite rendern
 Abhängig von: T0.2, T0.6
-- [ ] `render_back(emotion, texts, altersstufe, settings) -> PNG` in gleicher Größe wie die Vorderseite.
-- [ ] Enthält Adjektiv als Überschrift, Beschreibung und Beispielsatz; Grundschriftgröße kommt aus der Altersstufe.
-- [ ] Text wird umbrochen; ist er zu lang, wird die Schrift bis zu einer Mindestgröße (10 pt, Kita/Grundschule 14 pt) verkleinert; passt er dann nicht, wird `TextTooLongError` ausgelöst.
-- [ ] `fits(texts, altersstufe) -> bool` ist separat aufrufbar (für T3.2).
-- [ ] Tests für kurzen Text, langen Text mit Verkleinerung und zu langen Text.
+- [x] `render_back(emotion, texts, altersstufe, settings) -> PNG` in gleicher Größe wie die Vorderseite.
+- [x] Enthält Adjektiv als Überschrift, Beschreibung und Beispielsatz; Grundschriftgröße kommt aus der Altersstufe.
+- [x] Text wird umbrochen; ist er zu lang, wird die Schrift bis zu einer Mindestgröße (10 pt, Kita/Grundschule 14 pt) verkleinert; passt er dann nicht, wird `TextTooLongError` ausgelöst.
+- [x] `fits(texts, altersstufe) -> bool` ist separat aufrufbar (für T3.2).
+- [x] Tests für kurzen Text, langen Text mit Verkleinerung und zu langen Text.
 
 ### T2.3 A4-Bögen als PDF setzen
 Abhängig von: T2.1, T2.2
-- [ ] PDF im Format A4 hoch; je Bogen 2 × 2 Karten à 80 × 120 mm, zentriert, ohne Abstand zwischen den Karten.
-- [ ] 32 Karten ergeben genau 16 Seiten in der Reihenfolge Vorderseite 1, Rückseite 1, … Vorderseite 8, Rückseite 8.
-- [ ] Modus „lange Kante“: Karte vorne in Spalte *s*, Zeile *z* liegt hinten in Spalte *1 − s*, Zeile *z*. Modus „kurze Kante“: Spalte *s*, Zeile *1 − z*.
-- [ ] Schnittmarken liegen nur außerhalb des Kartenbereichs und sind abschaltbar.
-- [ ] Unit-Tests prüfen Seitenzahl, die Positionen beider Modi und die Kartengröße im PDF (Toleranz 0,1 mm).
+- [x] PDF im Format A4 hoch; je Bogen 2 × 2 Karten à 80 × 120 mm, zentriert, ohne Abstand zwischen den Karten.
+- [x] 32 Karten ergeben genau 16 Seiten in der Reihenfolge Vorderseite 1, Rückseite 1, … Vorderseite 8, Rückseite 8.
+- [x] Modus „lange Kante“: Karte vorne in Spalte *s*, Zeile *z* liegt hinten in Spalte *1 − s*, Zeile *z*. Modus „kurze Kante“: Spalte *s*, Zeile *1 − z*.
+- [x] Schnittmarken liegen nur außerhalb des Kartenbereichs und sind abschaltbar.
+- [x] Unit-Tests prüfen Seitenzahl, die Positionen beider Modi und die Kartengröße im PDF (Toleranz 0,1 mm).
 
 ### T2.4 Kalibrierseite und Versatzkorrektur
 Abhängig von: T2.3
-- [ ] `flashcards calibrate` erzeugt ein zweiseitiges PDF mit Fadenkreuzen und mm-Skala vorne und hinten.
-- [ ] `print.yaml` nimmt Versatz x/y in mm auf; er wird nur auf Rückseiten angewendet.
-- [ ] Test prüft, dass ein Versatz von (1,0; −0,5) mm die Rückseiten-Positionen genau so verschiebt.
+- [x] `flashcards calibrate` erzeugt ein zweiseitiges PDF mit Fadenkreuzen und mm-Skala vorne und hinten.
+- [x] `print.yaml` nimmt Versatz x/y in mm auf; er wird nur auf Rückseiten angewendet.
+- [x] Test prüft, dass ein Versatz von (1,0; −0,5) mm die Rückseiten-Positionen genau so verschiebt.
 
 ### T2.5 Testdruck
 Abhängig von: T2.4
