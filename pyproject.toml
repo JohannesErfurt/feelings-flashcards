@@ -17,6 +17,9 @@ dependencies = [
     "anthropic[vertex]>=0.40",
     "pillow>=10.0",
     "reportlab>=4.0",
+    # 4.x bringt die Haar-Kaskaden zur Gesichtserkennung mit, 5.x nicht mehr
+    "opencv-python-headless>=4.10,<5",
+    "pillow-heif>=0.16",
 ]
 
 [project.optional-dependencies]

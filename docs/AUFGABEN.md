@@ -170,49 +170,50 @@ Abhängig von: T3.2, T0.3
 
 ### T4.1 Eingabefotos prüfen und aufbereiten
 Abhängig von: T0.1
-- [ ] Akzeptiert JPG, PNG, HEIC; dreht nach EXIF-Ausrichtung.
-- [ ] Bricht je Foto mit verständlicher Meldung ab, wenn kein oder mehr als ein Gesicht erkannt wird oder das Foto kleiner als 512 px an der kurzen Seite ist; die Meldung nennt die betroffene Person.
-- [ ] Erzeugt einen Zuschnitt mit Kopf und Oberkörper, höchstens 2048 px Kantenlänge.
-- [ ] Tests mit Beispielbildern: 0, 1 und 2 Gesichter, gedrehtes Foto, zu kleines Foto.
+- [x] Akzeptiert JPG, PNG, HEIC; dreht nach EXIF-Ausrichtung.
+- [x] Bricht je Foto mit verständlicher Meldung ab, wenn kein oder mehr als ein Gesicht erkannt wird oder das Foto kleiner als 512 px an der kurzen Seite ist; die Meldung nennt die betroffene Person.
+- [x] Erzeugt einen Zuschnitt mit Kopf und Oberkörper, höchstens 2048 px Kantenlänge.
+- [x] Tests mit Beispielbildern: 0, 1 und 2 Gesichter, gedrehtes Foto, zu kleines Foto.
 
 ### T4.2 Verteilung der Gefühle auf Personen
 Abhängig von: T0.2
-- [ ] `assign(emotions, persons) -> {emotion_id: person_id}` verteilt reihum in Set-Reihenfolge.
-- [ ] Jede Person bekommt `32 // n` oder `32 // n + 1` Karten (Tests für 1 bis 8 Personen; 4 Personen → 8/8/8/8; 3 Personen → 11/11/10).
-- [ ] Gleiche Eingabe ergibt immer dieselbe Zuteilung.
-- [ ] Manuelle Umzuweisung einzelner Karten wird übernommen und im Manifest gespeichert.
+- [x] `assign(emotions, persons) -> {emotion_id: person_id}` verteilt reihum in Set-Reihenfolge.
+- [x] Jede Person bekommt `32 // n` oder `32 // n + 1` Karten (Tests für 1 bis 8 Personen; 4 Personen → 8/8/8/8; 3 Personen → 11/11/10).
+- [x] Gleiche Eingabe ergibt immer dieselbe Zuteilung.
+- [x] Manuelle Umzuweisung einzelner Karten wird übernommen und im Manifest gespeichert.
 
 ### T4.3 Pipeline mit Zwischenständen und Caching
 Abhängig von: T1.5, T2.3, T3.2, T4.1, T4.2
-- [ ] Jeder Lauf hat einen Ordner `output/<lauf-id>/` mit `manifest.json` (Personen, Zuteilung, Eingabe-Hashes, Modelle, Status je Karte).
-- [ ] Erneuter Aufruf mit gleichen Eingaben erzeugt keine neuen Bilder oder Texte (0 API-Aufrufe, per Test mit Mock nachgewiesen).
-- [ ] Änderung an Stil erzeugt alle Bilder neu; Änderung an der Referenz einer Person nur deren Karten; Änderung an Angaben einer Person nur deren Texte; Umzuweisung einer Karte nur diese Karte.
-- [ ] Fällt eine Karte aus (blockiert/Fehler), laufen die übrigen weiter; am Ende werden die fehlenden Karten gelistet und kein unvollständiges PDF als fertig gemeldet.
-- [ ] Bilder werden parallel erzeugt (konfigurierbare Anzahl gleichzeitiger Aufrufe).
+- [x] Jeder Lauf hat einen Ordner `output/<lauf-id>/` mit `manifest.json` (Personen, Zuteilung, Eingabe-Hashes, Modelle, Status je Karte).
+- [x] Erneuter Aufruf mit gleichen Eingaben erzeugt keine neuen Bilder oder Texte (0 API-Aufrufe, per Test mit Mock nachgewiesen).
+- [x] Änderung an Stil erzeugt alle Bilder neu; Änderung an der Referenz einer Person nur deren Karten; Änderung an Angaben einer Person nur deren Texte; Umzuweisung einer Karte nur diese Karte.
+- [x] Fällt eine Karte aus (blockiert/Fehler), laufen die übrigen weiter (mit `--weiter-bei-fehler`; Standard ist nach Absprache Stopp ohne weitere Anfragen); am Ende werden die fehlenden Karten gelistet und kein unvollständiges PDF als fertig gemeldet.
+- [x] Bilder werden parallel erzeugt (konfigurierbare Anzahl gleichzeitiger Aufrufe).
 
 ### T4.4 Freigabe der Referenzfiguren
 Abhängig von: T4.3
-- [ ] Nach Stufe 2 wird je Person die Referenzfigur angeboten: freigeben / neu erzeugen / abbrechen.
-- [ ] Karten einer Person werden erst nach Freigabe ihrer Referenz erzeugt.
-- [ ] CLI-Schalter `--yes` überspringt die Freigabe für automatische Läufe.
-- [ ] Freigegebene Referenzen werden im Manifest vermerkt und bei späteren Läufen wiederverwendet.
+- [x] Nach Stufe 2 wird je Person die Referenzfigur angeboten: freigeben / neu erzeugen / abbrechen.
+- [x] Karten einer Person werden erst nach Freigabe ihrer Referenz erzeugt.
+- [x] CLI-Schalter `--yes` überspringt die Freigabe für automatische Läufe.
+- [x] Freigegebene Referenzen werden im Manifest vermerkt und bei späteren Läufen wiederverwendet.
 
 ### T4.5 CLI-Befehl `flashcards create`
 Abhängig von: T4.4
-- [ ] `flashcards create lauf.yaml` liest Personen (Foto, Alter, Geschlecht), Stil und optionale Angaben aus einer YAML-Datei; ein Beispiel liegt unter `examples/lauf.yaml`.
-- [ ] `--regenerate <gefühl-id>` erzeugt nur diese Karte neu und setzt das PDF neu zusammen.
-- [ ] Ergebnis: `output/<lauf-id>/gefuehlskarten.pdf` und Einzel-PNGs aller Vorder- und Rückseiten.
-- [ ] Die CLI zeigt den Fortschritt (Stufe, Karte x/32) und am Ende den Pfad zum PDF.
+- [x] `flashcards create lauf.yaml` liest Personen (Foto, Alter, Geschlecht), Stil und optionale Angaben aus einer YAML-Datei; ein Beispiel liegt unter `examples/lauf.yaml`.
+- [x] `--regenerate <gefühl-id>` erzeugt nur diese Karte neu und setzt das PDF neu zusammen.
+- [x] Ergebnis: `output/<lauf-id>/gefuehlskarten.pdf` und Einzel-PNGs aller Vorder- und Rückseiten.
+- [x] Die CLI zeigt den Fortschritt (Stufe, Karte x/32) und am Ende den Pfad zum PDF.
 
 ### T4.6 Datenschutz
 Abhängig von: T4.3
 - [ ] Option „Fotos nach dem Lauf löschen“ entfernt Originale und Zuschnitte; Referenzfiguren bleiben für Nachbesserungen.
-- [ ] `flashcards purge <lauf-id>` löscht einen kompletten Lauf.
-- [ ] Hinweis zur Einwilligung der Abgebildeten bzw. Eltern und zur Verarbeitung durch Google (Region `global`) steht in README und in der Hilfe.
+  Stand: `--fotos-loeschen` entfernt die Zuschnitte im Laufordner; die Originalfotos des Nutzers werden bewusst nicht gelöscht (offen: Entscheidung).
+- [x] `flashcards purge <lauf-id>` löscht einen kompletten Lauf.
+- [x] Hinweis zur Einwilligung der Abgebildeten bzw. Eltern und zur Verarbeitung durch Google (Region `global`) steht in README und in der Hilfe.
 
 ### T4.7 End-to-End-Abnahme
 Abhängig von: T4.5, T4.6, T0.3
-- [ ] Automatischer E2E-Test mit gemockten Diensten erzeugt aus 1 und aus 4 Testpersonen je ein PDF mit 16 Seiten.
+- [x] Automatischer E2E-Test mit gemockten Diensten erzeugt aus 1 und aus 4 Testpersonen je ein PDF mit 16 Seiten.
 - [ ] Echter Lauf mit 1 Kind (Grundschule) und echter Lauf mit 4 Personen verschiedener Altersstufen, jeweils ohne Eingriff außer der Referenzfreigabe.
 - [ ] Gedruckter Satz: mindestens 80 % der 32 Gefühle sind für eine unbeteiligte Person allein an der Vorderseite richtig benennbar.
 

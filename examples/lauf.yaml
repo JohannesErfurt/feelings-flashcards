@@ -1,0 +1,21 @@
+# Beispiel für `flashcards create examples/lauf.yaml`.
+# Fotopfade sind relativ zu dieser Datei. Fotos NICHT einchecken.
+# Personen haben bewusst keinen Namen; sie heißen „Person 1“, „Person 2“ … in Listenreihenfolge.
+personen:
+  - foto: ../spike_fotos/Character_kind7_ki.png
+    alter: 7
+    geschlecht: weiblich      # maennlich | weiblich | divers
+  - foto: ../spike_fotos/Character_johannes.jpg
+    alter: 38
+    geschlecht: maennlich
+
+stil: aquarell                # Datei unter config/styles/: aquarell, vektor, comic, 3d
+gefuehle_set: standard_32
+
+# Optional: für passendere Beispiele auf den Rückseiten
+hobbys: [Fußball, Lego]
+umfeld: familie               # kita | schule | familie | arbeit
+
+# Optional: einzelne Karten einer anderen Person geben (Gefühls-ID: Personennummer)
+zuweisungen:
+  wuetend: 2

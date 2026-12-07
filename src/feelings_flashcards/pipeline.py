@@ -1,0 +1,597 @@
+"""Durchgängige Pipeline: Fotos → Referenzfiguren → Texte → Bilder → Karten → PDF (T4.3, T4.4).
+
+Alles Erzeugte liegt unter `output/<lauf-id>/`, abgelegt nach einem Schlüssel aus den Eingaben
+(Hash). Ein erneuter Lauf mit gleichen Eingaben findet alles wieder und ruft keinen Dienst auf.
+
+Regeln für Anfragen an Vertex AI (vereinbart):
+- Keine automatische Wiederholung eines fehlgeschlagenen Prompts.
+- Feste Pause zwischen zwei Bildanfragen (Standard 60 s), auch bei paralleler Erzeugung.
+- 429 (Quota): weiter mit dem nächsten Bild; nach 3 Quota-Fehlern in Folge Stopp.
+- Blockade oder anderer Fehler: Standard ist Stopp ohne weitere Anfragen
+  (`weiter_bei_fehler=True` lässt die übrigen Karten weiterlaufen).
+- Ein blockiertes oder fehlgeschlagenes Bild wird auch in späteren Läufen nicht von selbst
+  erneut angefragt, sondern erst nach ausdrücklichem `regenerieren`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import re
+import shutil
+import threading
+import time
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from .altersstufen import altersstufe_fuer
+from .assignment import assign
+from .fotos import GesichtsErkenner, haar_erkenner, pruefe_und_zuschneiden
+from .layout import baue_bogen_pdf
+from .models import Altersstufe, EmotionSet, PrintSettings, Run, Style
+from .prompts import Kontext, build_emotion_prompt, build_reference_prompt, build_text_prompt
+from .providers.image_base import ImageBlockedError, ImageGenerationError, ImageProvider
+from .providers.text import TextGenerator
+from .render import Texte, render_back, render_front
+
+log = logging.getLogger("feelings_flashcards.pipeline")
+
+SEITENVERHAELTNIS = "3:4"
+PDF_NAME = "gefuehlskarten.pdf"
+MANIFEST_NAME = "manifest.json"
+MAX_QUOTA_IN_FOLGE = 3
+LAUF_ID_MUSTER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+
+Freigabe = Callable[[int, Path], str]  # Antwort: "freigeben" | "neu" | "abbrechen"
+Fortschritt = Callable[[str, int, int, str], None]  # Stufe, aktuell, gesamt, Text
+
+
+class LaufAbgebrochen(Exception):
+    """Der Lauf wurde bei der Freigabe abgebrochen."""
+
+
+class LaufFehler(ValueError):
+    """Ungültige Angaben zum Lauf (Lauf-ID, unbekannte Gefühls-ID …)."""
+
+
+# --- Manifest -----------------------------------------------------------------
+
+
+class PersonEintrag(BaseModel):
+    nr: int
+    alter: int
+    geschlecht: str
+    altersstufe: str
+    foto_hash: str
+    zuschnitt_hash: str
+    referenz_variante: int = 0
+    referenz_schluessel: str | None = None
+    referenz_freigegeben: str | None = None  # Schlüssel der freigegebenen Referenz
+
+
+class KartenEintrag(BaseModel):
+    nr: int  # Position im Set, 1 … 32
+    person: int
+    variante: int = 0  # wird mit `regenerieren` erhöht
+    bild_schluessel: str | None = None
+    text_schluessel: str | None = None
+    text_quelle: str | None = None  # modell | kuerzung | fallback
+    render_schluessel: str | None = None
+    vorne: str | None = None
+    hinten: str | None = None
+    status: Literal["offen", "fertig", "fehlt"] = "offen"
+    grund: str = ""
+
+
+class Fehlschlag(BaseModel):
+    art: Literal["quota", "blockiert", "fehler"]
+    grund: str
+    zeit: str
+
+
+class Manifest(BaseModel):
+    lauf_id: str
+    stil: str
+    gefuehle_set: str
+    bildmodell: str
+    textmodell: str
+    hobbys: list[str] = Field(default_factory=list)
+    umfeld: str | None = None
+    personen: list[PersonEintrag] = Field(default_factory=list)
+    zuweisung: dict[str, int] = Field(default_factory=dict)
+    manuelle_zuweisungen: dict[str, int] = Field(default_factory=dict)
+    karten: dict[str, KartenEintrag] = Field(default_factory=dict)
+    fehlschlaege: dict[str, Fehlschlag] = Field(default_factory=dict)
+    pdf: str | None = None
+    aktualisiert: str = ""
+
+
+def lade_manifest(ordner: Path) -> Manifest | None:
+    pfad = ordner / MANIFEST_NAME
+    if not pfad.exists():
+        return None
+    return Manifest.model_validate_json(pfad.read_text(encoding="utf-8"))
+
+
+def speichere_manifest(ordner: Path, manifest: Manifest) -> None:
+    manifest.aktualisiert = _jetzt()
+    ziel = ordner / MANIFEST_NAME
+    tmp = ziel.with_suffix(".tmp")
+    tmp.write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
+    tmp.replace(ziel)
+
+
+# --- Hilfen -------------------------------------------------------------------
+
+
+def _jetzt() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def schluessel(*teile: object) -> str:
+    """Kurzer, stabiler Hash über alle Teile (Strings, Bytes, Zahlen)."""
+    h = hashlib.sha256()
+    for teil in teile:
+        daten = teil if isinstance(teil, bytes) else str(teil).encode("utf-8")
+        h.update(len(daten).to_bytes(8, "big"))
+        h.update(daten)
+    return h.hexdigest()[:20]
+
+
+def lauf_ordner(ausgabe: Path, lauf_id: str) -> Path:
+    if not LAUF_ID_MUSTER.match(lauf_id):
+        raise LaufFehler(
+            f"Ungültige Lauf-ID '{lauf_id}': erlaubt sind Buchstaben, Ziffern, '-' und '_'."
+        )
+    return ausgabe / lauf_id
+
+
+def loesche_fotos(ordner: Path) -> bool:
+    """Entfernt die Zuschnitte der Fotos im Laufordner; Referenzfiguren bleiben."""
+    fotos = ordner / "fotos"
+    if fotos.exists():
+        shutil.rmtree(fotos)
+        return True
+    return False
+
+
+def purge(ordner: Path) -> None:
+    """Löscht einen kompletten Lauf. Nur Ordner mit manifest.json werden gelöscht."""
+    if not (ordner / MANIFEST_NAME).exists():
+        raise LaufFehler(f"{ordner} ist kein Laufordner (manifest.json fehlt).")
+    shutil.rmtree(ordner)
+
+
+class Takt:
+    """Feste Mindestpause zwischen zwei Bildanfragen, auch über Threads hinweg."""
+
+    def __init__(self, pause_s: float, sleep: Callable[[float], object] = time.sleep):
+        self.pause_s = pause_s
+        self._sleep = sleep
+        self._lock = threading.Lock()
+        self._letzter: float | None = None
+
+    def warte(self) -> None:
+        with self._lock:
+            if self._letzter is not None:
+                rest = self._letzter + self.pause_s - time.monotonic()
+                if rest > 0:
+                    self._sleep(rest)
+            self._letzter = time.monotonic()
+
+
+@dataclass
+class LaufErgebnis:
+    ordner: Path
+    pdf: Path | None
+    fehlend: dict[str, str] = field(default_factory=dict)  # gefühl_id → Grund
+    standardtexte: list[str] = field(default_factory=list)  # Karten mit Fallback-Text
+    bild_aufrufe: int = 0
+    text_aufrufe: int = 0
+    gestoppt: str = ""  # Grund, falls keine weiteren Anfragen gesendet wurden
+
+    @property
+    def fertig(self) -> bool:
+        return self.pdf is not None and not self.fehlend
+
+
+# --- Pipeline -------------------------------------------------------------------
+
+
+class Pipeline:
+    def __init__(
+        self,
+        run: Run,
+        ordner: Path,
+        bild_provider: ImageProvider,
+        text_generator: TextGenerator,
+        style: Style,
+        emotion_set: EmotionSet,
+        settings: PrintSettings,
+        stufen: Iterable[Altersstufe] | None = None,
+        erkenner: GesichtsErkenner = haar_erkenner,
+        pause_s: float = 60.0,
+        parallel: int = 1,
+        weiter_bei_fehler: bool = False,
+        freigabe: Freigabe | None = None,
+        fortschritt: Fortschritt | None = None,
+        sleep: Callable[[float], object] = time.sleep,
+    ):
+        if parallel < 1:
+            raise LaufFehler("parallel muss mindestens 1 sein.")
+        self.run = run
+        self.ordner = ordner
+        self.bild = bild_provider
+        self.texte = text_generator
+        self.style = style
+        self.emotion_set = emotion_set
+        self.settings = settings
+        self.stufen = list(stufen) if stufen is not None else None
+        self.erkenner = erkenner
+        self.parallel = parallel
+        self.weiter_bei_fehler = weiter_bei_fehler
+        self.freigabe = freigabe
+        self._fortschritt = fortschritt or (lambda *_: None)
+        self._takt = Takt(pause_s, sleep)
+        self._lock = threading.RLock()
+        self._stopp = threading.Event()
+        self._quota_in_folge = 0
+        self.ergebnis = LaufErgebnis(ordner=ordner, pdf=None)
+        self.manifest: Manifest | None = None
+        self._style_hash = schluessel(style.model_dump_json())
+
+    # -- Ablauf
+
+    def ausfuehren(self, regenerieren: Iterable[str] = ()) -> LaufErgebnis:
+        self.ordner.mkdir(parents=True, exist_ok=True)
+        zuschnitte = self._stufe_fotos()
+        self.manifest = self._baue_manifest(zuschnitte, set(regenerieren))
+        self._speichern()
+        self._stufe_referenzen(zuschnitte)
+        self._stufe_texte()
+        self._stufe_bilder()
+        self._stufe_karten()
+        return self.ergebnis
+
+    def _speichern(self) -> None:
+        with self._lock:
+            assert self.manifest is not None
+            speichere_manifest(self.ordner, self.manifest)
+
+    def _stufe_fotos(self) -> dict[int, tuple[bytes, str]]:
+        """Prüft alle Fotos, bevor irgendetwas an Vertex geht. FotoFehler bricht ab."""
+        n = len(self.run.personen)
+        zuschnitte: dict[int, tuple[bytes, str]] = {}
+        (self.ordner / "fotos").mkdir(exist_ok=True)
+        for nr, person in enumerate(self.run.personen, 1):
+            self._fortschritt("Fotos prüfen", nr, n, f"Person {nr}")
+            jpeg = pruefe_und_zuschneiden(person.foto, nr, self.erkenner)
+            (self.ordner / "fotos" / f"person_{nr}.jpg").write_bytes(jpeg)
+            zuschnitte[nr] = (jpeg, schluessel(person.foto.read_bytes()))
+        return zuschnitte
+
+    def _stufe_von(self, nr: int) -> Altersstufe:
+        return altersstufe_fuer(self.run.personen[nr - 1].alter, self.stufen)
+
+    def _baue_manifest(
+        self, zuschnitte: dict[int, tuple[bytes, str]], regenerieren: set[str]
+    ) -> Manifest:
+        ids = [g.id for g in self.emotion_set.gefuehle]
+        unbekannt = sorted(regenerieren - set(ids))
+        if unbekannt:
+            raise LaufFehler(f"Unbekannte Gefühls-ID: {', '.join(unbekannt)}.")
+        alt = lade_manifest(self.ordner)
+        zuteilung = assign(ids, len(self.run.personen), self.run.zuweisungen)
+        m = Manifest(
+            lauf_id=self.ordner.name,
+            stil=self.style.id,
+            gefuehle_set=self.run.gefuehle_set,
+            bildmodell=self.bild.modell,
+            textmodell=self.texte.provider.modell,
+            hobbys=list(self.run.hobbys),
+            umfeld=self.run.umfeld.value if self.run.umfeld else None,
+            zuweisung=zuteilung,
+            manuelle_zuweisungen=dict(self.run.zuweisungen),
+            fehlschlaege=dict(alt.fehlschlaege) if alt else {},
+        )
+        alte_personen = {p.nr: p for p in alt.personen} if alt else {}
+        for nr, person in enumerate(self.run.personen, 1):
+            jpeg, foto_hash = zuschnitte[nr]
+            vorher = alte_personen.get(nr)
+            m.personen.append(
+                PersonEintrag(
+                    nr=nr,
+                    alter=person.alter,
+                    geschlecht=person.geschlecht.value,
+                    altersstufe=self._stufe_von(nr).name,
+                    foto_hash=foto_hash,
+                    zuschnitt_hash=schluessel(jpeg),
+                    referenz_variante=vorher.referenz_variante if vorher else 0,
+                    referenz_freigegeben=vorher.referenz_freigegeben if vorher else None,
+                )
+            )
+        for pos, eid in enumerate(ids, 1):
+            vorher_k = alt.karten.get(eid) if alt else None
+            variante = vorher_k.variante if vorher_k else 0
+            if eid in regenerieren:
+                variante += 1
+            m.karten[eid] = KartenEintrag(
+                nr=pos,
+                person=zuteilung[eid],
+                variante=variante,
+                render_schluessel=vorher_k.render_schluessel if vorher_k else None,
+            )
+        return m
+
+    # -- Bildanfragen
+
+    def _bild_anfragen(
+        self, key: str, prompt: str, refs: list[bytes], ziel: Path, seed: int | None = None
+    ) -> bool:
+        """Eine Bildanfrage nach den vereinbarten Regeln. True, wenn das Bild gespeichert ist."""
+        if self._stopp.is_set():
+            return False
+        self._takt.warte()
+        if self._stopp.is_set():
+            return False
+        with self._lock:
+            self.ergebnis.bild_aufrufe += 1
+        try:
+            png = self.bild.generate(prompt, refs, SEITENVERHAELTNIS, seed)
+        except ImageGenerationError as exc:
+            art = "quota" if exc.ist_quota else "fehler"
+            self._fehlschlag(key, art, str(exc))
+            return False
+        except ImageBlockedError as exc:
+            self._fehlschlag(key, "blockiert", exc.begruendung)
+            return False
+        except Exception as exc:  # noqa: BLE001 - jeder Fehler wird erfasst, nie wiederholt
+            self._fehlschlag(key, "fehler", f"{type(exc).__name__}: {exc}")
+            return False
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        ziel.write_bytes(png)
+        with self._lock:
+            self._quota_in_folge = 0
+            assert self.manifest is not None
+            self.manifest.fehlschlaege.pop(key, None)
+        self._speichern()
+        return True
+
+    def _fehlschlag(self, key: str, art: str, grund: str) -> None:
+        with self._lock:
+            assert self.manifest is not None
+            self.manifest.fehlschlaege[key] = Fehlschlag(art=art, grund=grund, zeit=_jetzt())
+            if art == "quota":
+                self._quota_in_folge += 1
+                if self._quota_in_folge >= MAX_QUOTA_IN_FOLGE:
+                    self._stoppe(f"{MAX_QUOTA_IN_FOLGE} Quota-Fehler (429) in Folge")
+            else:
+                self._quota_in_folge = 0
+                if not self.weiter_bei_fehler:
+                    self._stoppe(f"Bild {art}: {grund}")
+        log.warning("bild %s: %s (%s)", key, art, grund)
+        self._speichern()
+
+    def _stoppe(self, grund: str) -> None:
+        if not self._stopp.is_set():
+            self._stopp.set()
+            self.ergebnis.gestoppt = grund
+
+    def _frueher_gescheitert(self, key: str) -> str | None:
+        """Grund, falls der Schlüssel früher blockiert war oder fehlschlug (nicht Quota)."""
+        assert self.manifest is not None
+        f = self.manifest.fehlschlaege.get(key)
+        if f and f.art != "quota":
+            return f"früher {f.art}: {f.grund}"
+        return None
+
+    # -- Stufe 2: Referenzfiguren und Freigabe
+
+    def _referenz_schluessel(self, p: PersonEintrag) -> str:
+        # Alter und Geschlecht gehen bewusst nicht ein: Änderungen daran betreffen nur Texte.
+        return schluessel(
+            "referenz", p.zuschnitt_hash, self._style_hash, self.bild.modell, p.referenz_variante
+        )
+
+    def _stufe_referenzen(self, zuschnitte: dict[int, tuple[bytes, str]]) -> None:
+        assert self.manifest is not None
+        n = len(self.manifest.personen)
+        for p in self.manifest.personen:
+            self._fortschritt("Referenzfiguren", p.nr, n, f"Person {p.nr}")
+            person = self.run.personen[p.nr - 1]
+            while True:
+                key = self._referenz_schluessel(p)
+                datei = self.ordner / "referenzen" / f"{key}.png"
+                if not datei.exists():
+                    if self._frueher_gescheitert(key):
+                        break
+                    prompt = build_reference_prompt(self.style, person)
+                    seed = p.referenz_variante or None
+                    if not self._bild_anfragen(key, prompt, [zuschnitte[p.nr][0]], datei, seed):
+                        break
+                p.referenz_schluessel = key
+                self._speichern()
+                if p.referenz_freigegeben == key:
+                    break
+                antwort = self.freigabe(p.nr, datei) if self.freigabe else "freigeben"
+                if antwort == "freigeben":
+                    p.referenz_freigegeben = key
+                    self._speichern()
+                    break
+                if antwort == "neu":
+                    p.referenz_variante += 1
+                    continue
+                self._speichern()
+                raise LaufAbgebrochen(f"Abgebrochen bei der Referenz von Person {p.nr}.")
+
+    def _referenz_bereit(self, nr: int) -> tuple[Path | None, str]:
+        assert self.manifest is not None
+        p = self.manifest.personen[nr - 1]
+        key = self._referenz_schluessel(p)
+        datei = self.ordner / "referenzen" / f"{key}.png"
+        if not datei.exists():
+            grund = self._frueher_gescheitert(key) or "nicht erzeugt"
+            return None, f"Referenzfigur von Person {nr} fehlt ({grund})"
+        if p.referenz_freigegeben != key:
+            return None, f"Referenzfigur von Person {nr} ist nicht freigegeben"
+        return datei, ""
+
+    # -- Stufe 3: Texte
+
+    def _stufe_texte(self) -> None:
+        assert self.manifest is not None
+        kontext = Kontext(hobbys=tuple(self.run.hobbys), umfeld=self.manifest.umfeld)
+        gesamt = len(self.manifest.karten)
+        for eid, karte in self.manifest.karten.items():
+            self._fortschritt("Texte", karte.nr, gesamt, eid)
+            person = self.run.personen[karte.person - 1]
+            stufe = self._stufe_von(karte.person)
+            emotion = self.emotion_set.nach_id(eid)
+            prompt = build_text_prompt(person, stufe, emotion, kontext)
+            key = schluessel("text", prompt, self.texte.provider.modell, karte.variante)
+            datei = self.ordner / "texte" / f"{key}.json"
+            if not datei.exists():
+                if self._stopp.is_set():
+                    continue
+                with self._lock:
+                    self.ergebnis.text_aufrufe += 1
+                erg = self.texte.erzeuge(person, stufe, emotion, kontext)
+                datei.parent.mkdir(exist_ok=True)
+                datei.write_text(
+                    json.dumps(
+                        {
+                            "beschreibung": erg.texte.beschreibung,
+                            "beispiel": erg.texte.beispiel,
+                            "quelle": erg.quelle,
+                            "grund": erg.grund,
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
+            daten = json.loads(datei.read_text(encoding="utf-8"))
+            karte.text_schluessel = key
+            karte.text_quelle = daten["quelle"]
+            self._speichern()
+
+    # -- Stufe 4: Bilder (parallel, im Takt)
+
+    def _stufe_bilder(self) -> None:
+        assert self.manifest is not None
+        aufgaben: list[tuple[str, KartenEintrag, str, Path, Path]] = []
+        for eid, karte in self.manifest.karten.items():
+            ref, grund = self._referenz_bereit(karte.person)
+            if ref is None:
+                karte.bild_schluessel = None
+                karte.grund = grund
+                continue
+            emotion = self.emotion_set.nach_id(eid)
+            key = schluessel(
+                "bild",
+                ref.stem,
+                self._style_hash,
+                emotion.pose,
+                self.bild.modell,
+                karte.variante,
+            )
+            datei = self.ordner / "bilder" / f"{key}.png"
+            if datei.exists():
+                karte.bild_schluessel = key
+                continue
+            frueher = self._frueher_gescheitert(key)
+            if frueher:
+                karte.grund = f"{frueher} – mit --regenerate {eid} neu versuchen"
+                continue
+            aufgaben.append((eid, karte, key, datei, ref))
+
+        gesamt = len(aufgaben)
+        zaehler = iter(range(1, gesamt + 1))
+
+        def erzeuge(aufgabe: tuple[str, KartenEintrag, str, Path, Path]) -> None:
+            eid, karte, key, datei, ref = aufgabe
+            with self._lock:
+                nr = next(zaehler)
+            self._fortschritt("Bilder", nr, gesamt, eid)
+            person = self.run.personen[karte.person - 1]
+            prompt = build_emotion_prompt(self.style, person, self.emotion_set.nach_id(eid))
+            ok = self._bild_anfragen(key, prompt, [ref.read_bytes()], datei)
+            with self._lock:
+                if ok:
+                    karte.bild_schluessel = key
+                    karte.grund = ""
+                elif not karte.grund:
+                    f = self.manifest.fehlschlaege.get(key) if self.manifest else None
+                    karte.grund = f"{f.art}: {f.grund}" if f else "nicht versucht (Lauf gestoppt)"
+
+        if aufgaben:
+            with ThreadPoolExecutor(max_workers=self.parallel) as pool:
+                list(pool.map(erzeuge, aufgaben))
+        self._speichern()
+
+    # -- Stufe 5: Karten und PDF
+
+    def _stufe_karten(self) -> None:
+        assert self.manifest is not None
+        pdf = self.ordner / PDF_NAME
+        vorne: list[bytes] = []
+        hinten: list[bytes] = []
+        gesamt = len(self.manifest.karten)
+        for eid, karte in self.manifest.karten.items():
+            bild = self.ordner / "bilder" / f"{karte.bild_schluessel}.png"
+            text = self.ordner / "texte" / f"{karte.text_schluessel}.json"
+            if not karte.bild_schluessel or not bild.exists():
+                karte.status = "fehlt"
+                karte.grund = karte.grund or "Bild fehlt"
+                self.ergebnis.fehlend[eid] = karte.grund
+                continue
+            if not karte.text_schluessel or not text.exists():
+                karte.status = "fehlt"
+                karte.grund = "Text fehlt (Lauf gestoppt)"
+                self.ergebnis.fehlend[eid] = karte.grund
+                continue
+            self._fortschritt("Karten", karte.nr, gesamt, eid)
+            emotion = self.emotion_set.nach_id(eid)
+            stufe = self._stufe_von(karte.person)
+            render_key = schluessel(
+                karte.bild_schluessel,
+                karte.text_schluessel,
+                stufe.name,
+                emotion.adjektiv,
+                self.settings.model_dump_json(),
+            )
+            v = self.ordner / "karten" / f"{karte.nr:02d}_{eid}_vorne.png"
+            h = self.ordner / "karten" / f"{karte.nr:02d}_{eid}_hinten.png"
+            if karte.render_schluessel != render_key or not v.exists() or not h.exists():
+                daten = json.loads(text.read_text(encoding="utf-8"))
+                texte = Texte(daten["beschreibung"], daten["beispiel"])
+                v.parent.mkdir(exist_ok=True)
+                v.write_bytes(render_front(bild.read_bytes(), emotion, self.settings))
+                h.write_bytes(render_back(emotion, texte, stufe, self.settings))
+                karte.render_schluessel = render_key
+            karte.vorne = v.relative_to(self.ordner).as_posix()
+            karte.hinten = h.relative_to(self.ordner).as_posix()
+            karte.status = "fertig"
+            karte.grund = ""
+            if karte.text_quelle == "fallback":
+                self.ergebnis.standardtexte.append(eid)
+            vorne.append(v.read_bytes())
+            hinten.append(h.read_bytes())
+
+        if self.ergebnis.fehlend:
+            # Nie ein unvollständiges PDF stehen lassen, das wie fertig aussieht.
+            pdf.unlink(missing_ok=True)
+            self.manifest.pdf = None
+        else:
+            self._fortschritt("PDF", 1, 1, PDF_NAME)
+            baue_bogen_pdf(vorne, hinten, self.settings, pdf)
+            self.manifest.pdf = PDF_NAME
+            self.ergebnis.pdf = pdf
+        self._speichern()

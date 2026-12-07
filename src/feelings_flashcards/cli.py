@@ -168,6 +168,147 @@ def spike(
             typer.echo(f"  {z.foto}/{z.stil}/{z.bild}: {z.ergebnis}")
 
 
+DATENSCHUTZ = (
+    "Datenschutz: Die Fotos werden zur Bilderzeugung an Google Vertex AI gesendet (Region aus "
+    "VERTEX_AI_LOCATION, Standard 'global', d. h. Verarbeitung auch außerhalb der EU möglich). "
+    "Verwende nur Fotos von Personen, die eingewilligt haben – bei Kindern die "
+    "Erziehungsberechtigten."
+)
+
+
+def _lade_lauf(pfad: Path):
+    """Liest lauf.yaml; relative Fotopfade gelten relativ zum Ordner der YAML-Datei."""
+    from .config import lade_run
+
+    run = lade_run(pfad)
+    for person in run.personen:
+        if not person.foto.is_absolute():
+            person.foto = (pfad.parent / person.foto).resolve()
+    return run
+
+
+def _frage_freigabe(nr: int, bild: Path) -> str:
+    typer.echo(f"\nReferenzfigur von Person {nr}: {bild}")
+    while True:
+        antwort = typer.prompt("[f]reigeben, [n]eu erzeugen, [a]bbrechen", default="f").lower()
+        wahl = {"f": "freigeben", "n": "neu", "a": "abbrechen"}.get(antwort[:1])
+        if wahl:
+            return wahl
+
+
+@app.command(help=f"Erzeugt einen Kartensatz aus lauf.yaml (kostet API-Aufrufe).\n\n{DATENSCHUTZ}")
+def create(
+    lauf: Annotated[Path, typer.Argument(help="YAML mit Personen und Stil (examples/lauf.yaml).")],
+    lauf_id: Annotated[
+        str | None, typer.Option(help="Name des Laufordners (Standard: Dateiname der YAML).")
+    ] = None,
+    ausgabe: Annotated[Path, typer.Option(help="Basisordner für Läufe.")] = Path("output"),
+    yes: Annotated[
+        bool, typer.Option("--yes", "-y", help="Referenzfiguren ohne Rückfrage freigeben.")
+    ] = False,
+    regenerate: Annotated[
+        list[str] | None,
+        typer.Option("--regenerate", help="Nur diese Karte (Gefühls-ID) neu erzeugen; mehrfach."),
+    ] = None,
+    parallel: Annotated[int, typer.Option(help="Gleichzeitige Bildanfragen.", min=1)] = 1,
+    pause: Annotated[float, typer.Option(help="Feste Pause (s) zwischen Bildanfragen.")] = 60.0,
+    weiter_bei_fehler: Annotated[
+        bool,
+        typer.Option(help="Bei blockiertem Bild die übrigen Karten weiter erzeugen statt stoppen."),
+    ] = False,
+    fotos_loeschen: Annotated[
+        bool, typer.Option(help="Zuschnitte der Fotos nach dem Lauf löschen.")
+    ] = False,
+) -> None:
+    from . import pipeline as pl
+    from .fotos import FotoFehler
+    from .providers.text import TextGenerator, erstelle_text_provider
+
+    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    try:
+        run = _lade_lauf(lauf)
+        ordner = pl.lauf_ordner(ausgabe, lauf_id or lauf.stem)
+        settings = load_settings()
+        style = lade_style(run.stil)
+        gefuehle = lade_emotion_set(run.gefuehle_set)
+        druck = lade_print_settings()
+    except (ConfigError, SettingsError, pl.LaufFehler) as exc:
+        _fehler(str(exc))
+    typer.echo(DATENSCHUTZ)
+    typer.echo(f"Lauf: {ordner} · Stil: {style.name} · {len(run.personen)} Person(en)")
+
+    letzte_stufe = ""
+
+    def fortschritt(stufe: str, aktuell: int, gesamt: int, text: str) -> None:
+        nonlocal letzte_stufe
+        if stufe != letzte_stufe:
+            typer.secho(f"\n== {stufe} ==", bold=True)
+            letzte_stufe = stufe
+        typer.echo(f"  {stufe} {aktuell}/{gesamt}: {text}")
+
+    pipeline = pl.Pipeline(
+        run,
+        ordner,
+        VertexGeminiProvider(settings.image_model, settings.project_id, settings.location),
+        TextGenerator(
+            erstelle_text_provider(settings.text_model, settings.project_id, settings.location),
+            settings=druck,
+        ),
+        style,
+        gefuehle,
+        druck,
+        pause_s=pause,
+        parallel=parallel,
+        weiter_bei_fehler=weiter_bei_fehler,
+        freigabe=None if yes else _frage_freigabe,
+        fortschritt=fortschritt,
+    )
+    try:
+        erg = pipeline.ausfuehren(regenerate or ())
+    except (FotoFehler, pl.LaufFehler) as exc:
+        _fehler(str(exc))
+    except pl.LaufAbgebrochen as exc:
+        _fehler(f"{exc} Der Zwischenstand bleibt in {ordner}.")
+    finally:
+        if fotos_loeschen and pl.loesche_fotos(ordner):
+            typer.echo(f"Zuschnitte gelöscht ({ordner / 'fotos'}). Deine Originalfotos bleiben.")
+
+    typer.echo(f"\nAnfragen: {erg.bild_aufrufe} Bilder, {erg.text_aufrufe} Texte.")
+    if erg.standardtexte:
+        typer.echo(f"Standardtext verwendet für: {', '.join(erg.standardtexte)}")
+    if erg.gestoppt:
+        typer.secho(f"Gestoppt, keine weiteren Anfragen: {erg.gestoppt}", fg=typer.colors.YELLOW)
+    if not erg.fertig:
+        zeilen = "\n".join(f"  {eid}: {grund}" for eid, grund in erg.fehlend.items())
+        _fehler(f"Kein PDF: {len(erg.fehlend)} Karte(n) fehlen:\n{zeilen}")
+    typer.secho(f"Fertig: {erg.pdf}", fg=typer.colors.GREEN)
+    typer.echo("Beidseitig, Spiegelung an der langen Kante, 100 % drucken.")
+
+
+@app.command()
+def purge(
+    lauf_id: Annotated[str, typer.Argument(help="Lauf-ID (Ordnername unter output/).")],
+    ausgabe: Annotated[Path, typer.Option(help="Basisordner für Läufe.")] = Path("output"),
+    yes: Annotated[bool, typer.Option("--yes", "-y", help="Ohne Rückfrage löschen.")] = False,
+) -> None:
+    """Löscht einen kompletten Lauf: Zuschnitte, Referenzen, Bilder, Texte, Karten, PDF."""
+    from . import pipeline as pl
+
+    try:
+        ordner = pl.lauf_ordner(ausgabe, lauf_id)
+    except pl.LaufFehler as exc:
+        _fehler(str(exc))
+    if not ordner.exists():
+        _fehler(f"Lauf nicht gefunden: {ordner}")
+    if not yes:
+        typer.confirm(f"{ordner} komplett und endgültig löschen?", abort=True)
+    try:
+        pl.purge(ordner)
+    except pl.LaufFehler as exc:
+        _fehler(str(exc))
+    typer.echo(f"Gelöscht: {ordner}")
+
+
 @app.command()
 def calibrate(
     ausgabe: Annotated[Path, typer.Option(help="PDF-Datei.")] = Path("output/kalibrierung.pdf"),

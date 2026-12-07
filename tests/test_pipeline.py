@@ -1,0 +1,343 @@
+"""Pipeline mit gemockten Diensten: Caching, Fehlerregeln, Freigabe, PDF (T4.3, T4.4, T4.7)."""
+
+import hashlib
+import io
+import json
+
+import pytest
+from PIL import Image
+from pypdf import PdfReader
+
+from feelings_flashcards.config import lade_emotion_set, lade_print_settings, lade_style
+from feelings_flashcards.fotos import FotoFehler
+from feelings_flashcards.models import PrintSettings, Run
+from feelings_flashcards.pipeline import (
+    LaufAbgebrochen,
+    LaufFehler,
+    Pipeline,
+    lade_manifest,
+    lauf_ordner,
+    loesche_fotos,
+    purge,
+)
+from feelings_flashcards.providers.image_base import (
+    ImageBlockedError,
+    ImageGenerationError,
+    ImageProvider,
+)
+from feelings_flashcards.providers.text import TextGenerator, TextProvider
+
+GEFUEHLE = lade_emotion_set()
+POSE = {g.id: g.pose for g in GEFUEHLE.gefuehle}
+SCHNELL = PrintSettings(dpi=100)  # gleiche Geometrie, schnelleres Rendern
+
+
+class BildMock(ImageProvider):
+    modell = "mock-bild"
+
+    def __init__(self, fehler=None):
+        self.fehler = list(fehler or [])  # [(teil_des_prompts, ausnahme), ...]
+        self.aufrufe = []
+
+    def generate(self, prompt, reference_images, aspect_ratio, seed=None):
+        self.aufrufe.append(prompt)
+        for teil, exc in self.fehler:
+            if teil in prompt:
+                raise exc
+        farbe = hashlib.sha256(prompt.encode()).digest()[:3]
+        buf = io.BytesIO()
+        Image.new("RGB", (300, 400), tuple(farbe)).save(buf, "PNG")
+        return buf.getvalue()
+
+    def anzahl(self, teil=""):
+        return sum(teil in p for p in self.aufrufe)
+
+
+class TextMock(TextProvider):
+    modell = "mock-text"
+
+    def __init__(self):
+        self.aufrufe = []
+
+    def aufruf(self, prompt):
+        self.aufrufe.append(prompt)
+        return json.dumps({"beschreibung": "Ich spüre es im Bauch.", "beispiel": "Heute."})
+
+
+def ein_gesicht(bild):
+    return [(400, 400, 300, 300)]
+
+
+def foto(tmp_path, name, farbe=(180, 160, 140)):
+    pfad = tmp_path / "eingabe" / name
+    pfad.parent.mkdir(exist_ok=True)
+    Image.new("RGB", (1200, 1600), farbe).save(pfad, "JPEG")
+    return pfad
+
+
+def personen(tmp_path, alter=(7,)):
+    return [
+        {"foto": foto(tmp_path, f"p{i}.jpg", (100 + i * 20, 120, 140)), "alter": a,
+         "geschlecht": "weiblich"}
+        for i, a in enumerate(alter, 1)
+    ]  # fmt: skip
+
+
+class Umgebung:
+    """Hält Mocks und Lauf; `lauf()` führt die Pipeline mit frischen Zählern aus."""
+
+    def __init__(self, tmp_path, alter=(7,), settings=SCHNELL, stil="aquarell", **run_kw):
+        self.tmp = tmp_path
+        self.ordner = tmp_path / "output" / "test"
+        self.run = Run(personen=personen(tmp_path, alter), stil=stil, **run_kw)
+        self.settings = settings
+        self.stil = lade_style(stil)
+
+    def lauf(self, bild=None, regenerieren=(), sleep=lambda s: None, **kw):
+        self.bild = bild or BildMock()
+        self.text = TextMock()
+        p = Pipeline(
+            self.run,
+            self.ordner,
+            self.bild,
+            TextGenerator(self.text, settings=self.settings),
+            self.stil,
+            GEFUEHLE,
+            self.settings,
+            erkenner=kw.pop("erkenner", ein_gesicht),
+            pause_s=kw.pop("pause_s", 0),
+            sleep=sleep,
+            **kw,
+        )
+        return p.ausfuehren(regenerieren)
+
+
+# --- T4.7 End-to-End mit Mocks --------------------------------------------------
+
+
+@pytest.mark.parametrize("alter", [(8,), (4, 9, 13, 40)])
+def test_e2e_pdf_mit_16_seiten(tmp_path, alter):
+    u = Umgebung(tmp_path, alter=alter, settings=lade_print_settings())
+    erg = u.lauf()
+    assert erg.fertig and erg.pdf.exists()
+    assert len(PdfReader(erg.pdf).pages) == 16
+    assert u.bild.anzahl() == len(alter) + 32 and len(u.text.aufrufe) == 32
+    karten = sorted(p.name for p in (u.ordner / "karten").iterdir())
+    assert len(karten) == 64 and karten[0] == "01_froehlich_hinten.png"
+    m = lade_manifest(u.ordner)
+    assert all(k.status == "fertig" for k in m.karten.values())
+    assert {p.altersstufe for p in m.personen} == {
+        {8: "grundschule", 4: "kita", 9: "grundschule", 13: "jugendliche", 40: "erwachsene"}[a]
+        for a in alter
+    }
+
+
+# --- T4.3 Manifest und Caching ----------------------------------------------------
+
+
+def test_manifest_enthaelt_personen_zuteilung_hashes_modelle(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    u.lauf()
+    m = lade_manifest(u.ordner)
+    assert m.bildmodell == "mock-bild" and m.textmodell == "mock-text"
+    assert [p.nr for p in m.personen] == [1, 2] and all(p.foto_hash for p in m.personen)
+    assert list(m.zuweisung.values())[:3] == [1, 2, 1]
+    assert "name" not in m.model_dump_json()
+
+
+def test_zweiter_lauf_ohne_api_aufrufe(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    u.lauf()
+    erg = u.lauf()
+    assert u.bild.aufrufe == [] and u.text.aufrufe == []
+    assert erg.fertig and erg.bild_aufrufe == 0 and erg.text_aufrufe == 0
+
+
+def test_stilwechsel_erzeugt_alle_bilder_neu(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    u.lauf()
+    u.stil = lade_style("vektor")
+    u.lauf()
+    assert u.bild.anzahl() == 2 + 32 and u.text.aufrufe == []
+
+
+def test_neues_foto_erzeugt_nur_karten_dieser_person(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    u.lauf()
+    Image.new("RGB", (1200, 1600), (10, 200, 10)).save(u.run.personen[1].foto, "JPEG")
+    u.lauf()
+    assert u.bild.anzahl() == 1 + 16 and u.text.aufrufe == []
+
+
+def test_geaendertes_alter_erzeugt_nur_texte_dieser_person(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    u.lauf()
+    u.run.personen[1].alter = 31
+    u.lauf()
+    assert u.bild.aufrufe == [] and len(u.text.aufrufe) == 16
+
+
+def test_umzuweisung_erzeugt_nur_diese_karte(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    u.lauf()
+    u.run.zuweisungen = {"froehlich": 2}
+    u.lauf()
+    assert u.bild.anzahl() == 1 and u.bild.anzahl(POSE["froehlich"]) == 1
+    assert len(u.text.aufrufe) == 1
+    m = lade_manifest(u.ordner)
+    assert m.manuelle_zuweisungen == {"froehlich": 2} and m.karten["froehlich"].person == 2
+
+
+def test_regenerate_erzeugt_nur_diese_karte_und_neues_pdf(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf()
+    vorher = (u.ordner / "gefuehlskarten.pdf").stat().st_mtime_ns
+    erg = u.lauf(regenerieren=["wuetend"])
+    assert u.bild.anzahl() == 1 and u.bild.anzahl(POSE["wuetend"]) == 1
+    assert len(u.text.aufrufe) == 1
+    assert erg.fertig and erg.pdf.stat().st_mtime_ns != vorher
+
+
+def test_regenerate_unbekannte_id(tmp_path):
+    with pytest.raises(LaufFehler, match="gibtsnicht"):
+        Umgebung(tmp_path).lauf(regenerieren=["gibtsnicht"])
+
+
+# --- T4.3 Fehlerregeln -------------------------------------------------------------
+
+
+def test_blockade_stoppt_ohne_weitere_anfragen(tmp_path):
+    u = Umgebung(tmp_path)
+    blockiert = BildMock([(POSE["muede"], ImageBlockedError("IMAGE_PROHIBITED_CONTENT"))])
+    erg = u.lauf(bild=blockiert)
+    # Referenz, froehlich, schuechtern, muede → danach keine Anfrage mehr
+    assert blockiert.anzahl() == 4
+    assert erg.pdf is None and not erg.fertig and "blockiert" in erg.gestoppt
+    assert "IMAGE_PROHIBITED_CONTENT" in erg.fehlend["muede"]
+    assert erg.fehlend["traurig"] == "nicht versucht (Lauf gestoppt)"
+
+
+def test_weiter_bei_fehler_laesst_uebrige_karten_laufen(tmp_path):
+    u = Umgebung(tmp_path)
+    blockiert = BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))])
+    erg = u.lauf(bild=blockiert, weiter_bei_fehler=True)
+    assert blockiert.anzahl() == 1 + 32
+    assert list(erg.fehlend) == ["muede"] and erg.pdf is None
+    assert not (u.ordner / "gefuehlskarten.pdf").exists()
+
+
+def test_frueher_blockiertes_bild_wird_nicht_von_selbst_wiederholt(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf(bild=BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))]),
+           weiter_bei_fehler=True)  # fmt: skip
+    erg = u.lauf()
+    assert u.bild.aufrufe == []
+    assert "--regenerate muede" in erg.fehlend["muede"]
+    erg = u.lauf(regenerieren=["muede"])
+    assert u.bild.anzahl() == 1 and erg.fertig
+
+
+def test_unvollstaendiges_pdf_wird_entfernt(tmp_path):
+    u = Umgebung(tmp_path)
+    assert u.lauf().fertig
+    erg = u.lauf(bild=BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))]),
+                 regenerieren=["muede"])  # fmt: skip
+    assert erg.pdf is None and not (u.ordner / "gefuehlskarten.pdf").exists()
+    assert lade_manifest(u.ordner).pdf is None
+
+
+def test_quota_weiter_mit_naechstem_bild(tmp_path):
+    u = Umgebung(tmp_path)
+    quota = BildMock([(POSE["muede"], ImageGenerationError("429", code=429))])
+    erg = u.lauf(bild=quota)
+    assert quota.anzahl() == 1 + 32 and list(erg.fehlend) == ["muede"]
+    erg = u.lauf()  # Quota-Fehler dürfen im nächsten Lauf erneut angefragt werden
+    assert u.bild.anzahl() == 1 and erg.fertig
+
+
+def test_drei_quota_fehler_in_folge_stoppen(tmp_path):
+    u = Umgebung(tmp_path)
+    fehler = ImageGenerationError("429", code=429)
+    quota = BildMock([(POSE[e], fehler) for e in ("schuechtern", "muede", "enttaeuscht")])
+    erg = u.lauf(bild=quota)
+    # Referenz, froehlich, dann drei Quota-Fehler → Stopp
+    assert quota.anzahl() == 5 and "Quota" in erg.gestoppt
+
+
+def test_fotofehler_vor_jeder_anfrage(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    with pytest.raises(FotoFehler, match="Person 1"):
+        u.lauf(erkenner=lambda b: [(1, 1, 200, 200), (500, 1, 200, 200)])
+    assert u.bild.aufrufe == []
+
+
+def test_feste_pause_zwischen_bildanfragen(tmp_path):
+    pausen = []
+    u = Umgebung(tmp_path)
+    u.lauf(sleep=pausen.append, pause_s=60, parallel=3)
+    assert len(pausen) == 32  # vor jedem Bild außer dem ersten
+    assert all(55 < p <= 60 for p in pausen)
+
+
+def test_parallel_ergibt_dasselbe_ergebnis(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30, 50))
+    erg = u.lauf(parallel=4)
+    assert erg.fertig and u.bild.anzahl() == 3 + 32
+
+
+# --- T4.4 Freigabe ----------------------------------------------------------------
+
+
+def test_freigabe_neu_und_freigeben(tmp_path):
+    antworten = iter(["neu", "freigeben"])
+    gefragt = []
+
+    def freigabe(nr, pfad):
+        gefragt.append((nr, pfad.exists()))
+        return next(antworten)
+
+    u = Umgebung(tmp_path)
+    erg = u.lauf(freigabe=freigabe)
+    assert gefragt == [(1, True), (1, True)]
+    assert u.bild.anzahl("reference photo") == 2 and erg.fertig
+    m = lade_manifest(u.ordner)
+    assert m.personen[0].referenz_freigegeben == m.personen[0].referenz_schluessel
+
+    # Spätere Läufe fragen nicht erneut und nutzen die freigegebene Referenz
+    erg = u.lauf(freigabe=lambda nr, p: pytest.fail("darf nicht fragen"))
+    assert u.bild.aufrufe == [] and erg.fertig
+
+
+def test_abbrechen_bei_freigabe_erzeugt_keine_karten(tmp_path):
+    u = Umgebung(tmp_path, alter=(5, 30))
+    with pytest.raises(LaufAbgebrochen, match="Person 1"):
+        u.lauf(freigabe=lambda nr, p: "abbrechen")
+    assert u.bild.anzahl() == 1 and u.text.aufrufe == []
+
+
+# --- T4.6 Datenschutz ---------------------------------------------------------------
+
+
+def test_fotos_loeschen_behaelt_referenzen(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf()
+    assert loesche_fotos(u.ordner)
+    assert not (u.ordner / "fotos").exists() and any((u.ordner / "referenzen").iterdir())
+    assert u.run.personen[0].foto.exists()  # das eigene Original bleibt unberührt
+
+
+def test_purge_loescht_nur_laufordner(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf()
+    purge(u.ordner)
+    assert not u.ordner.exists()
+    fremd = tmp_path / "fremd"
+    fremd.mkdir()
+    with pytest.raises(LaufFehler):
+        purge(fremd)
+
+
+@pytest.mark.parametrize("lauf_id", ["../x", "a/b", "", "..", "x y"])
+def test_lauf_id_ohne_pfadbestandteile(tmp_path, lauf_id):
+    with pytest.raises(LaufFehler):
+        lauf_ordner(tmp_path, lauf_id)

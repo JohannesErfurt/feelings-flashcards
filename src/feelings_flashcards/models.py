@@ -156,6 +156,17 @@ class Run(_Strikt):
     gefuehle_set: str = "standard_32"
     hobbys: list[str] = Field(default_factory=list)
     umfeld: Umfeld | None = None
+    # Manuelle Umzuweisung einzelner Karten: {gefühl_id: person_nr (1 … n)}
+    zuweisungen: dict[str, int] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _zuweisungen_pruefen(self) -> Run:
+        for eid, nr in self.zuweisungen.items():
+            if not 1 <= nr <= len(self.personen):
+                raise ValueError(
+                    f"Zuweisung '{eid}': Person {nr} gibt es nicht (1 bis {len(self.personen)})."
+                )
+        return self
 
 
 class Duplex(StrEnum):
