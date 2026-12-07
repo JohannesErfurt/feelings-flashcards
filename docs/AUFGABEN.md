@@ -145,19 +145,19 @@ Abhängig von: T2.4
 
 ### T3.1 Text-Anbindung: Claude über Vertex AI
 Abhängig von: T0.5
-- [ ] `TextProvider.generate(person, altersstufe, emotion, kontext) -> {beschreibung, beispiel}` über `AnthropicVertex` mit Projekt, Region und Modell aus den Einstellungen.
+- [x] `TextProvider.generate(person, altersstufe, emotion, kontext) -> {beschreibung, beispiel}` über `AnthropicVertex` mit Projekt, Region und Modell aus den Einstellungen. (Gemini über google-genai, Claude über AnthropicVertex; Gemini ist das aktive Modell)
 - [ ] Antwort wird gegen ein Pydantic-Schema validiert; ungültige Antwort → 1 Wiederholung, danach Fallback.
-- [ ] Fallback bei jedem Fehler: `beschreibung_standard` der Altersstufe und ein allgemeines Beispiel aus `beispiel_hinweis`; der Lauf bricht nicht ab, der Fallback wird protokolliert.
-- [ ] Unit-Tests mit gemocktem Client für Erfolg, ungültiges JSON und Ausfall.
+- [x] Fallback bei jedem Fehler: `beschreibung_standard` der Altersstufe und ein allgemeines Beispiel aus `beispiel_hinweis`; der Lauf bricht nicht ab, der Fallback wird protokolliert.
+- [x] Unit-Tests mit gemocktem Client für Erfolg, ungültiges JSON und Ausfall.
 
 ### T3.2 Prompts je Altersstufe
 Abhängig von: T3.1, T0.6, T2.2
-- [ ] Prompt-Vorlage nutzt die Regeln der Altersstufe aus `altersstufen.yaml` (Satzanzahl, Wörter pro Satz, Perspektive, Stilhinweise).
-- [ ] Beschreibung und Beispiel sind für alle Altersstufen in der Ich-Form; wo die Grammatik ein Geschlecht verlangt, passt es zur Angabe, bei `divers` wird neutral formuliert.
-- [ ] Der Beispielsatz greift, wenn vorhanden, eine Angabe zu Hobbys oder Umfeld auf.
+- [x] Prompt-Vorlage nutzt die Regeln der Altersstufe aus `altersstufen.yaml` (Satzanzahl, Wörter pro Satz, Perspektive, Stilhinweise).
+- [x] Beschreibung und Beispiel sind für alle Altersstufen in der Ich-Form; wo die Grammatik ein Geschlecht verlangt, passt es zur Angabe, bei `divers` wird neutral formuliert.
+- [x] Der Beispielsatz greift, wenn vorhanden, eine Angabe zu Hobbys oder Umfeld auf.
 - [ ] Beispiele passen zur Lebenswelt der Stufe (Kita-Alltag, Schule, Freundeskreis/Online, Arbeit/Familie).
 - [ ] Texte werden mit `fits()` aus T2.2 geprüft; zu lange Texte werden einmal mit Kürzungsauftrag neu erzeugt.
-- [ ] Texte bewerten Gefühle nicht als „falsch“ oder „schlecht“.
+- [x] Texte bewerten Gefühle nicht als „falsch“ oder „schlecht“.
 
 ### T3.3 Textprüfung durch Menschen
 Abhängig von: T3.2, T0.3
