@@ -26,8 +26,12 @@ druckfertiges PDF mit 32 Gefühlskarten (80 × 120 mm, 4 je A4-Bogen, beidseitig
    ```
 2. **`.env` ausfüllen**: `.env.example` nach `.env` kopieren, Projekt-ID und Modelle eintragen,
    dann einmal bei Google anmelden: `gcloud auth application-default login`.
-3. **`flashcards web`** starten. Die Oberfläche öffnet sich im Browser unter
-   http://localhost:8501 und ist nur auf diesem Rechner erreichbar.
+3. **`flashcards web`** starten (oder kurz `make dev`). Die Oberfläche öffnet sich im Browser
+   unter http://localhost:8501 und ist nur auf diesem Rechner erreichbar.
+
+Kurzbefehle mit `make` (GNU make): `make dev` startet die Oberfläche, `make probe` den
+Probemodus, `make install` richtet `.venv` ein, `make test`, `make lint` und `make check` prüfen
+den Code. `make` allein zeigt alle Ziele.
 
 In der Oberfläche: Personen mit Foto, Alter und Geschlecht anlegen, Stil wählen, Einwilligung
 bestätigen → Referenzfiguren freigeben → Karten ansehen, einzeln nachbessern (Bild oder Text neu,
