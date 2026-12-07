@@ -10,7 +10,9 @@ from typing import Any
 
 log = logging.getLogger("feelings_flashcards.image")
 
-MAX_WIEDERHOLUNGEN = 3
+# Standard: KEINE automatische Wiederholung (gleicher Prompt mehrfach kann das Konto gefährden).
+# Wiederholungen nur bewusst über `max_wiederholungen` einschalten.
+MAX_WIEDERHOLUNGEN = 0
 BASIS_WARTEZEIT_S = 2.0
 
 
@@ -23,7 +25,15 @@ class ImageBlockedError(Exception):
 
 
 class ImageGenerationError(Exception):
-    """Die Bilderzeugung ist nach allen Wiederholungen fehlgeschlagen."""
+    """Die Bilderzeugung ist fehlgeschlagen. `code` ist der HTTP-Status, falls bekannt."""
+
+    def __init__(self, nachricht: str, code: int | None = None):
+        super().__init__(nachricht)
+        self.code = code
+
+    @property
+    def ist_quota(self) -> bool:
+        return self.code == 429
 
 
 class ImageProvider(ABC):
@@ -93,6 +103,9 @@ def mit_wiederholung[T](
                 sleep(wartezeit)
                 continue
             log.error("modell=%s dauer=%.1fs ergebnis=fehler (%s)", modell, dauer, exc)
-            raise ImageGenerationError(f"{type(exc).__name__}: {exc}") from exc
+            code = getattr(exc, "code", None)
+            raise ImageGenerationError(
+                f"{type(exc).__name__}: {exc}", code if isinstance(code, int) else None
+            ) from exc
         log.info("modell=%s dauer=%.1fs ergebnis=ok", modell, time.monotonic() - start)
         return ergebnis

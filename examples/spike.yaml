@@ -1,8 +1,9 @@
 # Fotos für den M1-Spike: je Altersstufe eine Person (Foto, Alter, Geschlecht).
-# Die ersten zwei Einträge werden zusätzlich für den Zwei-Personen-Lauf genutzt.
-# Fotos NICHT einchecken: sie gehören in spike_fotos/ (git-ignoriert).
+# Fotos NICHT einchecken: sie liegen in spike_fotos/ (git-ignoriert).
+# Die Jugendliche und das Kind sind KI-generierte, fiktive Personen.
+# Leonie wurde ersetzt (keine weiteren Versuche mit ihrem Foto).
 fotos:
-  - {datei: spike_fotos/kita.jpg, alter: 4, geschlecht: weiblich}
-  - {datei: spike_fotos/grundschule.jpg, alter: 8, geschlecht: maennlich}
-  - {datei: spike_fotos/jugendliche.jpg, alter: 13, geschlecht: weiblich}
-  - {datei: spike_fotos/erwachsene.jpg, alter: 38, geschlecht: maennlich}
+  - {datei: spike_fotos/Character_elias.jpg, alter: 4, geschlecht: maennlich}
+  - {datei: spike_fotos/Character_kind7_ki.png, alter: 7, geschlecht: weiblich}
+  - {datei: spike_fotos/Character_jugendliche_ki.png, alter: 13, geschlecht: weiblich}
+  - {datei: spike_fotos/Character_johannes.jpg, alter: 38, geschlecht: maennlich}

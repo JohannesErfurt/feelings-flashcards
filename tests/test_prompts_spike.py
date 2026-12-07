@@ -1,6 +1,7 @@
 import io
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
 from feelings_flashcards.config import lade_alle_styles, lade_emotion_set, lade_style
@@ -10,8 +11,18 @@ from feelings_flashcards.prompts import (
     build_reference_prompt,
     person_beschreibung,
 )
-from feelings_flashcards.providers.image_base import ImageBlockedError, ImageProvider
-from feelings_flashcards.spike import SPIKE_GEFUEHLE, SpikeFoto, run_spike
+from feelings_flashcards.providers.image_base import (
+    ImageBlockedError,
+    ImageGenerationError,
+    ImageProvider,
+)
+from feelings_flashcards.spike import (
+    SPIKE_GEFUEHLE,
+    SpikeAbbruch,
+    SpikeErgebnis,
+    SpikeFoto,
+    run_spike,
+)
 
 SNAP = Path(__file__).parent / "snapshots"
 KITA = Person(foto=Path("x.jpg"), alter=5, geschlecht="weiblich")
@@ -69,23 +80,110 @@ class FakeProvider(ImageProvider):
         return buf.getvalue()
 
 
-def test_spike_laeuft_durch_und_blockade_bricht_nicht_ab(tmp_path):
+def _fotos(tmp_path):
     fotos = []
     for i in range(2):
         pfad = tmp_path / f"f{i}.png"
         Image.new("RGB", (20, 20)).save(pfad)
         fotos.append(SpikeFoto(datei=pfad, alter=5 + i, geschlecht="weiblich"))
+    return fotos
+
+
+def test_spike_laeuft_durch(tmp_path):
     set_ = lade_emotion_set()
     gefuehle = [set_.nach_id(i) for i in SPIKE_GEFUEHLE]
     stile = [lade_style("aquarell"), lade_style("vektor")]
-    provider = FakeProvider(blockiere_wuetend=True)
-    erg = run_spike(provider, fotos, stile, gefuehle, tmp_path / "out", zwei_personen_stil=stile[0])
-    # 2 Fotos × 2 Stile × 4 Bilder + Zwei-Personen-Lauf (2 × 2 Bilder)
-    assert len(erg.zeilen) == 16 + 4
-    blockiert = [z for z in erg.zeilen if z.ergebnis == "blockiert"]
-    assert blockiert and all(z.begruendung == "SAFETY" and z.bild == "wuetend" for z in blockiert)
+    erg = run_spike(
+        FakeProvider(), _fotos(tmp_path), stile, gefuehle, tmp_path / "out",
+        zwei_personen_stil=stile[0], ergebnis=SpikeErgebnis(sleep=lambda s: None),
+    )  # fmt: skip
+    assert len(erg.zeilen) == 16 + 4  # 2 Fotos × 2 Stile × 4 + Zwei-Personen-Lauf
+    assert all(z.ergebnis == "ok" for z in erg.zeilen)
     erg.schreibe_csv(tmp_path / "out" / "ergebnisse.csv")
-    csv_text = (tmp_path / "out" / "ergebnisse.csv").read_text(encoding="utf-8-sig")
-    assert "blockiert" in csv_text and "dauer_s" in csv_text
+    assert "dauer_s" in (tmp_path / "out" / "ergebnisse.csv").read_text(encoding="utf-8-sig")
     assert (tmp_path / "out" / "fake_modell" / "f0" / "aquarell" / "uebersicht.png").exists()
     assert (tmp_path / "out" / "fake_modell" / "zweipersonen_uebersicht.png").exists()
+
+
+def test_spike_bricht_beim_ersten_fehler_ab_und_wiederholt_nicht(tmp_path):
+    set_ = lade_emotion_set()
+    gefuehle = [set_.nach_id(i) for i in SPIKE_GEFUEHLE]
+    provider = FakeProvider(blockiere_wuetend=True)
+    erg = SpikeErgebnis(sleep=lambda s: None)
+    with pytest.raises(SpikeAbbruch) as info:
+        run_spike(provider, _fotos(tmp_path), [lade_style("aquarell")], gefuehle,
+                  tmp_path / "out", ergebnis=erg)  # fmt: skip
+    assert info.value.zeile.bild == "wuetend" and info.value.zeile.begruendung == "SAFETY"
+    assert provider.n == 4  # Referenz, fröhlich, traurig, wütend; danach nichts mehr
+    assert erg.zeilen[-1].ergebnis == "blockiert"
+
+
+class SkriptProvider(ImageProvider):
+    """Liefert der Reihe nach Bilder oder wirft die angegebenen Fehler."""
+
+    modell = "skript"
+
+    def __init__(self, *ablauf):
+        self.ablauf = list(ablauf)
+        self.n = 0
+
+    def generate(self, prompt, reference_images, aspect_ratio, seed=None):
+        self.n += 1
+        a = self.ablauf.pop(0) if self.ablauf else "ok"
+        if isinstance(a, Exception):
+            raise a
+        buf = io.BytesIO()
+        Image.new("RGB", (30, 40), "blue").save(buf, "PNG")
+        return buf.getvalue()
+
+
+def _lauf(tmp_path, provider, erg=None):
+    set_ = lade_emotion_set()
+    gefuehle = [set_.nach_id(i) for i in SPIKE_GEFUEHLE]
+    erg = erg or SpikeErgebnis(pause_s=20.0, sleep=lambda s: pausen.append(s))
+    return run_spike(provider, _fotos(tmp_path)[:1], [lade_style("aquarell")], gefuehle,
+                     tmp_path / "out", ergebnis=erg)  # fmt: skip
+
+
+pausen: list[float] = []
+
+
+def test_feste_pause_zwischen_den_bildern(tmp_path):
+    pausen.clear()
+    p = SkriptProvider()
+    erg = _lauf(tmp_path, p)
+    assert p.n == 4 and all(z.ergebnis == "ok" for z in erg.zeilen)
+    assert len(pausen) == 3 and all(abs(x - 20.0) < 0.5 for x in pausen)  # vor Bild 2, 3, 4
+
+
+def test_quota_fehler_geht_weiter_ohne_dasselbe_bild_zu_wiederholen(tmp_path):
+    pausen.clear()
+    p = SkriptProvider("ok", ImageGenerationError("429", 429))
+    erg = _lauf(tmp_path, p)
+    assert p.n == 4  # kein zusätzlicher Aufruf für das fehlgeschlagene Bild
+    assert [z.ergebnis for z in erg.zeilen] == ["ok", "quota", "ok", "ok"]
+
+
+def test_drei_quota_fehler_in_folge_stoppen(tmp_path):
+    pausen.clear()
+    p = SkriptProvider("ok", *[ImageGenerationError("429", 429)] * 3)
+    with pytest.raises(SpikeAbbruch):
+        _lauf(tmp_path, p)
+    assert p.n == 4
+
+
+def test_anderer_fehler_stoppt_sofort(tmp_path):
+    pausen.clear()
+    p = SkriptProvider("ok", ImageGenerationError("500 Serverfehler", 500))
+    with pytest.raises(SpikeAbbruch) as info:
+        _lauf(tmp_path, p)
+    assert p.n == 2 and info.value.zeile.ergebnis == "fehler"
+
+
+def test_vorhandene_bilder_werden_nicht_neu_erzeugt(tmp_path):
+    pausen.clear()
+    erg1 = _lauf(tmp_path, SkriptProvider())
+    p2 = SkriptProvider()
+    erg2 = _lauf(tmp_path, p2, SpikeErgebnis(sleep=lambda s: pausen.append(s)))
+    assert p2.n == 0 and all(z.ergebnis == "vorhanden" for z in erg2.zeilen)
+    assert len(erg1.zeilen) == len(erg2.zeilen)

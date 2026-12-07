@@ -6,7 +6,7 @@ import io
 from collections.abc import Callable
 from typing import Any
 
-from .image_base import ImageBlockedError, ImageProvider, mit_wiederholung
+from .image_base import MAX_WIEDERHOLUNGEN, ImageBlockedError, ImageProvider, mit_wiederholung
 
 
 def _mime(daten: bytes) -> str:
@@ -28,8 +28,10 @@ class VertexGeminiProvider(ImageProvider):
         client: Any = None,
         sleep: Callable[[float], Any] | None = None,
         person_generation: str | None = None,
+        max_wiederholungen: int = MAX_WIEDERHOLUNGEN,
     ):
         self.modell = modell
+        self._max_wiederholungen = max_wiederholungen
         self.person_generation = person_generation
         self._sleep = sleep
         if client is None:
@@ -64,7 +66,9 @@ class VertexGeminiProvider(ImageProvider):
             )
             return self._bild_aus(antwort)
 
-        kwargs = {"sleep": self._sleep} if self._sleep else {}
+        kwargs = {"max_wiederholungen": self._max_wiederholungen}
+        if self._sleep:
+            kwargs["sleep"] = self._sleep
         return mit_wiederholung(aufruf, self.modell, **kwargs)
 
     @staticmethod

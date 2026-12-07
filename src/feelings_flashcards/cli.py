@@ -23,7 +23,7 @@ from .config import (
 from .providers.vertex_gemini import VertexGeminiProvider
 from .providers.vertex_imagen import VertexImagenProvider
 from .settings import SettingsError, load_settings
-from .spike import SPIKE_GEFUEHLE, SpikeFoto, run_spike
+from .spike import SPIKE_GEFUEHLE, SpikeAbbruch, SpikeFoto, run_spike
 from .vertex_check import VertexCheckError, teste_bild, teste_text
 
 for _strom in (sys.stdout, sys.stderr):  # Umlaute auch in der Windows-Konsole
@@ -93,6 +93,10 @@ def spike(
     stile: Annotated[str, typer.Option(help="Stil-IDs, kommagetrennt.")] = "aquarell,vektor",
     modelle: Annotated[str, typer.Option(help="gemini, imagen oder beide.")] = "gemini,imagen",
     ausgabe: Annotated[Path, typer.Option(help="Ausgabeordner.")] = Path("output/spike"),
+    pause: Annotated[float, typer.Option(help="Feste Pause in Sekunden vor jedem Bild.")] = 60.0,
+    zwei_personen: Annotated[
+        bool, typer.Option(help="Zusätzlich den Zwei-Personen-Lauf im ersten Stil.")
+    ] = True,
 ) -> None:
     """M1-Spike: Referenzfigur + 3 Gefühle je Foto, Stil und Modell (kostet API-Aufrufe)."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -139,13 +143,28 @@ def spike(
     typer.echo(f"{bilder} Bilder (+ Zwei-Personen-Lauf) werden erzeugt ...")
     from .spike import SpikeErgebnis
 
-    ergebnis = SpikeErgebnis()
-    for provider in provider_liste:
-        run_spike(provider, fotos, stil_liste, gefuehle, ausgabe,
-                  zwei_personen_stil=stil_liste[0], ergebnis=ergebnis)  # fmt: skip
-        ergebnis.schreibe_csv(ausgabe / "ergebnisse.csv")  # nach jedem Modell sichern
-    ok = sum(z.ergebnis == "ok" for z in ergebnis.zeilen)
-    typer.echo(f"Fertig: {ok}/{len(ergebnis.zeilen)} ok. Tabelle: {ausgabe / 'ergebnisse.csv'}")
+    csv_datei = ausgabe / f"ergebnisse_{'_'.join(s.id for s in stil_liste)}.csv"
+    ergebnis = SpikeErgebnis(pause_s=pause, csv_pfad=csv_datei)
+    try:
+        for provider in provider_liste:
+            run_spike(provider, fotos, stil_liste, gefuehle, ausgabe,
+                      zwei_personen_stil=stil_liste[0] if zwei_personen else None,
+                      ergebnis=ergebnis)  # fmt: skip
+    except SpikeAbbruch as exc:
+        ergebnis.schreibe_csv(csv_datei)
+        _fehler(
+            f"Abgebrochen beim ersten Fehler, nichts wurde wiederholt:\n  {exc}\n"
+            f"Bisher erzeugt: {sum(z.ergebnis == 'ok' for z in ergebnis.zeilen)} Bilder. "
+            f"Tabelle: {csv_datei}"
+        )
+    ergebnis.schreibe_csv(csv_datei)
+    ok = sum(z.ergebnis in ("ok", "vorhanden") for z in ergebnis.zeilen)
+    typer.echo(f"Fertig: {ok}/{len(ergebnis.zeilen)} ok. Tabelle: {csv_datei}")
+    offen = [z for z in ergebnis.zeilen if z.ergebnis not in ("ok", "vorhanden")]
+    if offen:
+        typer.echo("Nicht erzeugt (nichts wurde wiederholt, erst Rücksprache):")
+        for z in offen:
+            typer.echo(f"  {z.foto}/{z.stil}/{z.bild}: {z.ergebnis}")
 
 
 if __name__ == "__main__":

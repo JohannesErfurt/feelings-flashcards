@@ -90,14 +90,14 @@ Abhängig von: T1.1, T1.2, T1.3
 - [ ] Skript erzeugt für je 1 Foto pro Altersstufe (4 Fotos) × 2 Stile × 2 Modelle je eine Referenzfigur und 3 Gefühle (fröhlich, traurig, wütend) = 64 Bilder.
 - [ ] Zusätzlich ein Lauf mit 2 Personen im selben Stil, um zu prüfen, ob die Figuren zusammenpassen.
 - [ ] Ergebnisse liegen in `output/spike/<modell>/<foto>/<stil>/`, dazu je Kombination eine Übersicht (alle Bilder nebeneinander).
-- [ ] Blockierte Anfragen werden mit Begründung in einer Ergebnistabelle (CSV) aufgeführt statt das Skript abzubrechen.
-- [ ] Dauer und, soweit ermittelbar, Kosten pro Bild sind in der CSV erfasst.
+- [x] Blockierte Anfragen werden mit Begründung in einer Ergebnistabelle (CSV) aufgeführt statt das Skript abzubrechen.
+- [x] Dauer und, soweit ermittelbar, Kosten pro Bild sind in der CSV erfasst.
 
 ### T1.5 Modellentscheidung dokumentieren
 Abhängig von: T1.4
 - [ ] `docs/entscheidungen/001-bildmodell.md` bewertet beide Modelle je 1–5 in: Ähnlichkeit zur Person, Konsistenz zwischen Karten, Stiltreue, Erkennbarkeit des Gefühls, Zusammenpassen mehrerer Personen, Kosten, Verhalten bei Kinderfotos (je Altersstufe).
 - [ ] Falls beide Modelle Kinder blockieren, enthält das Dokument den nächsten Schritt (z. B. Freischaltung bei Google beantragen) und M4 wird nicht begonnen.
-- [ ] Das gewählte Modell ist in `.env.example` und `.env` als `VERTEX_AI_IMAGE_MODEL` eingetragen.
+- [x] Das gewählte Modell ist in `.env.example` und `.env` als `VERTEX_AI_IMAGE_MODEL` eingetragen.
 
 ---
 

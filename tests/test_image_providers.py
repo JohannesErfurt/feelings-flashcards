@@ -46,7 +46,9 @@ class FakeModels:
 def gemini(*ergebnisse, **kw):
     models = FakeModels(*ergebnisse)
     pause = []
-    p = VertexGeminiProvider("m", client=NS(models=models), sleep=pause.append, **kw)
+    p = VertexGeminiProvider(
+        "m", client=NS(models=models), sleep=pause.append, max_wiederholungen=kw.pop("wdh", 3), **kw
+    )
     return p, models, pause
 
 
@@ -126,7 +128,9 @@ def test_imagen_wiederholt_bei_503():
     antwort = NS(generated_images=[NS(image=NS(image_bytes=PNG), rai_filtered_reason=None)])
     models = FakeModels(FehlerMitCode(503), antwort)
     pause = []
-    p = VertexImagenProvider("img", client=NS(models=models), sleep=pause.append)
+    p = VertexImagenProvider(
+        "img", client=NS(models=models), sleep=pause.append, max_wiederholungen=3
+    )
     assert p.generate("a [1]", [b"x"], "3:4") == PNG
     assert pause == [2.0]
 
@@ -138,3 +142,11 @@ def test_protokoll_enthaelt_modell_dauer_ergebnis(caplog):
     assert "modell=m" in caplog.text
     assert "ergebnis=ok" in caplog.text
     assert "dauer=" in caplog.text
+
+
+def test_standard_ist_keine_automatische_wiederholung():
+    models = FakeModels(FehlerMitCode(429), gemini_antwort())
+    p = VertexGeminiProvider("m", client=NS(models=models), sleep=lambda s: None)
+    with pytest.raises(ImageGenerationError):
+        p.generate("x", [], "1:1")
+    assert len(models.aufrufe) == 1  # genau ein Aufruf, derselbe Prompt wird nicht erneut gesendet
