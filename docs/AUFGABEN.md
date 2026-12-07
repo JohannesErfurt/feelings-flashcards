@@ -206,8 +206,7 @@ Abhängig von: T4.4
 
 ### T4.6 Datenschutz
 Abhängig von: T4.3
-- [ ] Option „Fotos nach dem Lauf löschen“ entfernt Originale und Zuschnitte; Referenzfiguren bleiben für Nachbesserungen.
-  Stand: `--fotos-loeschen` entfernt die Zuschnitte im Laufordner; die Originalfotos des Nutzers werden bewusst nicht gelöscht (offen: Entscheidung).
+- [x] Option „Fotos nach dem Lauf löschen“ (`--fotos-loeschen`) entfernt die Zuschnitte im Laufordner; Referenzfiguren bleiben für Nachbesserungen. Die Originalfotos des Nutzers werden nicht gelöscht (Entscheidung vom 07.12.2026).
 - [x] `flashcards purge <lauf-id>` löscht einen kompletten Lauf.
 - [x] Hinweis zur Einwilligung der Abgebildeten bzw. Eltern und zur Verarbeitung durch Google (Region `global`) steht in README und in der Hilfe.
 
@@ -223,36 +222,38 @@ Abhängig von: T4.5, T4.6, T0.3
 
 ### T5.1 Personen und Einstellungen erfassen
 Abhängig von: T4.5
-- [ ] Personenliste, in der man 1 bis 8 Personen hinzufügen und entfernen kann; je Person Foto-Upload, Alter, Geschlecht. Personen erscheinen als „Person 1“, „Person 2“ … mit Vorschaubild.
-- [ ] Die abgeleitete Altersstufe wird neben dem Alter angezeigt.
+- [x] Personenliste, in der man 1 bis 8 Personen hinzufügen und entfernen kann; je Person Foto-Upload, Alter, Geschlecht. Personen erscheinen als „Person 1“, „Person 2“ … mit Vorschaubild.
+- [x] Die abgeleitete Altersstufe wird neben dem Alter angezeigt.
 - [ ] Auswahl des Stils mit Beispielbild je Stil; optionale Felder für Hobbys und Umfeld.
-- [ ] Einwilligung („Die abgebildeten Personen bzw. Erziehungsberechtigten sind einverstanden“) muss bestätigt werden, bevor etwas an Vertex geht.
-- [ ] Prüffehler aus T4.1 erscheinen als Meldung an der betroffenen Person.
-- [ ] Vor dem Start wird angezeigt, wie viele Karten jede Person bekommt.
+  Stand: Stilauswahl, Hobbys und Umfeld sind fertig; Beispielbilder gibt es für Aquarell, Vektor und 3D (aus dem Spike, KI-Person). Für „Comic“ fehlt noch ein Beispielbild.
+- [x] Einwilligung („Die abgebildeten Personen bzw. Erziehungsberechtigten sind einverstanden“) muss bestätigt werden, bevor etwas an Vertex geht.
+- [x] Prüffehler aus T4.1 erscheinen als Meldung an der betroffenen Person.
+- [x] Vor dem Start wird angezeigt, wie viele Karten jede Person bekommt.
 
 ### T5.2 Referenzen freigeben
 Abhängig von: T5.1
-- [ ] Alle Referenzfiguren werden nebeneinander angezeigt; je Figur „freigeben“ und „neu erzeugen“.
-- [ ] Erst wenn alle freigegeben sind, startet die Erzeugung der Karten; Fortschritt wird angezeigt (Karte x/32).
+- [x] Alle Referenzfiguren werden nebeneinander angezeigt; je Figur „freigeben“ und „neu erzeugen“.
+- [x] Erst wenn alle freigegeben sind, startet die Erzeugung der Karten; Fortschritt wird angezeigt (Karte x/32).
 
 ### T5.3 Vorschau und Nachbesserung
 Abhängig von: T5.2
-- [ ] Alle 32 Karten (Vorder- und Rückseite) werden als Vorschau angezeigt, gruppiert oder filterbar nach Person.
-- [ ] Je Karte: Bild neu erzeugen, Text neu erzeugen, Text direkt bearbeiten, Karte einer anderen Person zuweisen.
-- [ ] Änderungen erzeugen nur die betroffene Karte neu (Caching aus T4.3).
+- [x] Alle 32 Karten (Vorder- und Rückseite) werden als Vorschau angezeigt, gruppiert oder filterbar nach Person.
+- [x] Je Karte: Bild neu erzeugen, Text neu erzeugen, Text direkt bearbeiten, Karte einer anderen Person zuweisen.
+- [x] Änderungen erzeugen nur die betroffene Karte neu (Caching aus T4.3).
 
 ### T5.4 Export
 Abhängig von: T5.3
-- [ ] Download des druckfertigen PDFs und optional eines ZIP mit Einzel-PNGs.
-- [ ] Unter dem Download-Knopf steht die Druckanleitung (beidseitig, lange Kante, 100 %).
-- [ ] Download ist erst möglich, wenn alle 32 Karten vorhanden sind.
+- [x] Download des druckfertigen PDFs und optional eines ZIP mit Einzel-PNGs.
+- [x] Unter dem Download-Knopf steht die Druckanleitung (beidseitig, lange Kante, 100 %).
+- [x] Download ist erst möglich, wenn alle 32 Karten vorhanden sind.
 
 ### T5.5 Lokaler Start
 Abhängig von: T5.4
 - [ ] `flashcards web` startet die Oberfläche und öffnet sie im Browser.
-- [ ] Der Server lauscht nur auf `127.0.0.1` (`localhost`); von einem anderen Rechner im Netzwerk ist er nicht erreichbar (geprüft).
-- [ ] Fehlt `VERTEX_AI_PROJECT_ID` oder die Google-Anmeldung, zeigt die Oberfläche beim Start einen verständlichen Hinweis statt eines Fehlers.
-- [ ] README beschreibt den Start in drei Schritten (installieren, `.env` ausfüllen, `flashcards web`).
+  Stand: Befehl umgesetzt (Streamlit öffnet den Browser selbst); im Test lief die Oberfläche mit denselben Startparametern. Ein Aufruf von `flashcards web` auf deinem Rechner steht noch aus.
+- [x] Der Server lauscht nur auf `127.0.0.1` (`localhost`); von einem anderen Rechner im Netzwerk ist er nicht erreichbar (geprüft am 07.12.2026: lauscht nur auf 127.0.0.1, Verbindung über die Netzwerkadresse wird verweigert).
+- [x] Fehlt `VERTEX_AI_PROJECT_ID` oder die Google-Anmeldung, zeigt die Oberfläche beim Start einen verständlichen Hinweis statt eines Fehlers.
+- [x] README beschreibt den Start in drei Schritten (installieren, `.env` ausfüllen, `flashcards web`).
 
 ### T5.6 Nutzertest
 Abhängig von: T5.4

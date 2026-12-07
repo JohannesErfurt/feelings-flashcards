@@ -1,0 +1,210 @@
+"""Web-Oberfläche: Logik (web.py) und Seiten (webapp.py) im Probemodus, ohne Vertex (M5)."""
+
+import io
+import zipfile
+
+import pytest
+from PIL import Image
+from streamlit.testing.v1 import AppTest
+
+from feelings_flashcards import pipeline as pl
+from feelings_flashcards import web, webapp_pfad
+from feelings_flashcards.cli import WEB_ADRESSE, web_befehl
+
+
+def ein_gesicht(bild):
+    return [(400, 400, 300, 300)]
+
+
+def _jpeg(farbe=(150, 120, 100)) -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (1200, 1600), farbe).save(buf, "JPEG")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def ausgabe(tmp_path, monkeypatch):
+    monkeypatch.setenv("FLASHCARDS_AUSGABE", str(tmp_path / "output"))
+    monkeypatch.setenv("FLASHCARDS_PROBEMODUS", "1")
+    return tmp_path / "output"
+
+
+def _lauf(ausgabe, anzahl=2, lauf_id="web-test"):
+    web.speichere_eingabe(
+        ausgabe / lauf_id,
+        [web.PersonEingabe(_jpeg((100 + 30 * i, 120, 100)), f"p{i}.jpg", 5 + 20 * i, "weiblich")
+         for i in range(anzahl)],
+        "aquarell",
+        ["Fußball"],
+        "familie",
+    )  # fmt: skip
+    opt = web.Optionen(pause_s=0)
+    auftraege = web.Auftraege(dienste=web.probe_dienste, erkenner=ein_gesicht, ausgabe=ausgabe)
+    return lauf_id, auftraege, opt
+
+
+def _fertiger_lauf(ausgabe, anzahl=2):
+    lauf_id, auftraege, opt = _lauf(ausgabe, anzahl)
+    auftraege.starte(lauf_id, "referenzen", opt, warten=True)
+    for nr in range(1, anzahl + 1):
+        pl.referenz_freigeben(ausgabe / lauf_id, nr)
+    a = auftraege.starte(lauf_id, "karten", opt, warten=True)
+    assert a.ergebnis.fertig, (a.fehler, a.ergebnis)
+    return lauf_id, auftraege, opt
+
+
+# --- Logik ---------------------------------------------------------------------------
+
+
+def test_eingabe_wird_mit_fotokopien_gespeichert(ausgabe):
+    lauf_id, _, _ = _lauf(ausgabe)
+    run = web.lade_run(ausgabe / lauf_id)
+    assert [p.alter for p in run.personen] == [5, 25] and run.umfeld == "familie"
+    assert all(p.foto.parent == ausgabe / lauf_id / "eingabe" for p in run.personen)
+    assert all(p.foto.exists() for p in run.personen)
+
+
+def test_referenzen_warten_auf_freigabe(ausgabe):
+    lauf_id, auftraege, opt = _lauf(ausgabe)
+    a = auftraege.starte(lauf_id, "referenzen", opt, warten=True)
+    assert not a.laeuft and not a.fehler
+    m = pl.lade_manifest(ausgabe / lauf_id)
+    assert all(p.referenz_schluessel and not p.referenz_freigegeben for p in m.personen)
+    assert not (ausgabe / lauf_id / "bilder").exists()  # noch keine Karten
+    a = auftraege.starte(lauf_id, "karten", opt, warten=True)
+    assert "nicht freigegeben" in a.ergebnis.fehlend["froehlich"]
+
+
+def test_ganzer_ablauf_bis_export(ausgabe):
+    lauf_id, _, _ = _fertiger_lauf(ausgabe)
+    ordner = ausgabe / lauf_id
+    assert web.export_bereit(ordner) == (True, [])
+    namen = zipfile.ZipFile(io.BytesIO(web.karten_zip(ordner))).namelist()
+    assert len(namen) == 64 and namen[0] == "karten/01_froehlich_hinten.png"
+    assert web.web_laeufe(ausgabe) == [lauf_id]
+
+
+def test_export_gesperrt_solange_karten_fehlen(ausgabe):
+    lauf_id, auftraege, opt = _lauf(ausgabe)
+    auftraege.starte(lauf_id, "referenzen", opt, warten=True)
+    bereit, fehlend = web.export_bereit(ausgabe / lauf_id)
+    assert not bereit
+
+
+def test_umzuweisen_und_zurueck(ausgabe):
+    lauf_id, _, _ = _lauf(ausgabe)
+    ordner = ausgabe / lauf_id
+    assert web.weise_zu(ordner, "froehlich", 2).zuweisungen == {"froehlich": 2}
+    assert web.weise_zu(ordner, "froehlich", 1).zuweisungen == {}
+    with pytest.raises(ValueError):
+        web.weise_zu(ordner, "froehlich", 5)
+
+
+def test_nur_ein_auftrag_je_lauf(ausgabe):
+    lauf_id, auftraege, opt = _lauf(ausgabe)
+    auftraege._auftraege[lauf_id] = web.Auftrag(lauf_id, "karten")  # läuft noch
+    with pytest.raises(RuntimeError):
+        auftraege.starte(lauf_id, "karten", opt)
+
+
+def test_fotos_loeschen_entfernt_hochgeladene_fotos(ausgabe):
+    lauf_id, _, _ = _fertiger_lauf(ausgabe, anzahl=1)
+    ordner = ausgabe / lauf_id
+    pl.loesche_fotos(ordner)
+    assert not (ordner / "eingabe").exists() and not (ordner / "fotos").exists()
+    assert any((ordner / "referenzen").iterdir())
+
+
+def test_verteilung_vor_dem_start():
+    assert web.verteilung(3) == {1: 11, 2: 11, 3: 10}
+
+
+def test_fotopruefung_meldet_fehler():
+    assert web.pruefe_foto_bytes(_jpeg(), "a.jpg", 2, lambda b: []).startswith("Person 2:")
+    assert web.pruefe_foto_bytes(_jpeg(), "a.jpg", 1, ein_gesicht) is None
+
+
+def test_startpruefung_ohne_einstellungen_und_anmeldung(tmp_path, monkeypatch):
+    import google.auth
+    from google.auth.exceptions import DefaultCredentialsError
+
+    monkeypatch.chdir(tmp_path)  # keine .env in der Nähe
+    monkeypatch.delenv("FLASHCARDS_PROBEMODUS", raising=False)
+    for name in ("VERTEX_AI_PROJECT_ID", "VERTEX_AI_IMAGE_MODEL", "VERTEX_AI_TEXT_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+
+    def keine_anmeldung(*a, **k):
+        raise DefaultCredentialsError("keine")
+
+    monkeypatch.setattr(google.auth, "default", keine_anmeldung)
+    hinweise = web.startpruefung()
+    assert any("VERTEX_AI_PROJECT_ID" in h for h in hinweise)
+    assert any("gcloud auth application-default login" in h for h in hinweise)
+
+
+def test_web_lauscht_nur_lokal():
+    befehl = web_befehl(8501)
+    assert WEB_ADRESSE == "127.0.0.1"
+    assert befehl[befehl.index("--server.address") + 1] == "127.0.0.1"
+
+
+# --- Seiten (Streamlit AppTest) ----------------------------------------------------------
+
+
+def _app():
+    return AppTest.from_file(str(webapp_pfad()), default_timeout=60)
+
+
+def test_startseite_sperrt_start_ohne_foto_und_einwilligung(ausgabe):
+    at = _app().run()
+    assert not at.exception
+    assert at.title[0].value == "Gefühlskarten erstellen"
+    start = next(b for b in at.button if b.label == "Referenzfiguren erzeugen")
+    assert start.disabled
+    assert any("Person 1: 16 Karten" in m.value or "Person 1: 32 Karten" in m.value
+               for m in at.markdown)  # fmt: skip
+    assert any("einverstanden" in c.label for c in at.checkbox)
+
+
+def test_person_hinzufuegen_zeigt_verteilung(ausgabe):
+    at = _app().run()
+    next(b for b in at.button if b.label == "+ Person hinzufügen").click().run()
+    assert any("Person 2: 16 Karten" in m.value for m in at.markdown)
+    assert [n.label for n in at.number_input][:2] == ["Alter", "Alter"]
+
+
+def test_altersstufe_wird_neben_dem_alter_angezeigt(ausgabe):
+    at = _app().run()
+    at.number_input[0].set_value(13).run()
+    assert any("Jugendliche (11–15)" in c.value for c in at.caption)
+
+
+def test_hinweis_ohne_einstellungen(tmp_path, monkeypatch, ausgabe):
+    monkeypatch.delenv("FLASHCARDS_PROBEMODUS")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("VERTEX_AI_PROJECT_ID", raising=False)
+    at = _app().run()
+    assert not at.exception
+    assert any("VERTEX_AI_PROJECT_ID" in w.value for w in at.warning)
+
+
+def test_referenzseite_zeigt_freigabe(ausgabe):
+    lauf_id, auftraege, opt = _lauf(ausgabe)
+    auftraege.starte(lauf_id, "referenzen", opt, warten=True)
+    at = _app()
+    at.session_state["lauf_id"] = lauf_id
+    at.run()
+    assert not at.exception
+    assert at.title[0].value == "Referenzfiguren freigeben"
+    assert [b.label for b in at.button].count("Freigeben") == 2
+
+
+def test_kartenseite_mit_download(ausgabe):
+    lauf_id, _, _ = _fertiger_lauf(ausgabe)
+    at = _app()
+    at.session_state["lauf_id"] = lauf_id
+    at.run()
+    assert not at.exception
+    assert at.title[0].value == "Deine Gefühlskarten"
+    assert any("32 von 32 Karten fertig" in m.value for m in at.markdown)
+    assert any("langen Kante" in c.value for c in at.caption)

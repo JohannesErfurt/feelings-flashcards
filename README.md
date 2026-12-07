@@ -10,21 +10,34 @@ druckfertiges PDF mit 32 Gefühlskarten (80 × 120 mm, 4 je A4-Bogen, beidseitig
   **Erziehungsberechtigten** zustimmen.
 - Personen haben keinen Namen; sie heißen „Person 1“, „Person 2“ …
 - Die Gesichtserkennung zum Zuschneiden läuft lokal (OpenCV).
-- `--fotos-loeschen` entfernt nach dem Lauf die Zuschnitte im Laufordner; deine Originalfotos
-  rührt das Programm nie an. Referenzfiguren bleiben für Nachbesserungen erhalten.
-- `flashcards purge <lauf-id>` löscht einen kompletten Lauf.
+- „Fotos löschen“ (Weboberfläche) bzw. `--fotos-loeschen` (CLI) entfernt die Fotos und
+  Zuschnitte im Laufordner; Fotos außerhalb davon (deine Originale) rührt das Programm nie an.
+  Referenzfiguren bleiben für Nachbesserungen erhalten.
+- „Kartensatz löschen“ (Weboberfläche) bzw. `flashcards purge <lauf-id>` löscht einen
+  kompletten Lauf.
+- Die Weboberfläche lauscht nur auf `127.0.0.1`; andere Rechner im Netzwerk erreichen sie nicht.
 
-## Installation
-```
-python -m venv .venv
-.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
-pip install -e .[dev]
-copy .env.example .env          # dann Projekt-ID und Modelle eintragen
-gcloud auth application-default login
-flashcards check-vertex
-```
+## Start in drei Schritten
+1. **Installieren** (einmalig, Python ab 3.12):
+   ```
+   python -m venv .venv
+   .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+   pip install -e .
+   ```
+2. **`.env` ausfüllen**: `.env.example` nach `.env` kopieren, Projekt-ID und Modelle eintragen,
+   dann einmal bei Google anmelden: `gcloud auth application-default login`.
+3. **`flashcards web`** starten. Die Oberfläche öffnet sich im Browser unter
+   http://localhost:8501 und ist nur auf diesem Rechner erreichbar.
 
-## Einen Kartensatz erzeugen
+In der Oberfläche: Personen mit Foto, Alter und Geschlecht anlegen, Stil wählen, Einwilligung
+bestätigen → Referenzfiguren freigeben → Karten ansehen, einzeln nachbessern (Bild oder Text neu,
+Text bearbeiten, anderer Person zuweisen) → PDF herunterladen.
+
+`flashcards web --probe` startet einen Probemodus mit Platzhalterbildern, der nichts an Google
+sendet (zum Ausprobieren der Oberfläche). Für Entwicklung: `pip install -e .[dev]`, Prüfung des
+Zugangs mit `flashcards check-vertex`.
+
+## Einen Kartensatz über die Kommandozeile erzeugen
 1. Lauf beschreiben, siehe [examples/lauf.yaml](examples/lauf.yaml) (Fotos, Alter, Geschlecht,
    Stil, optional Hobbys, Umfeld und Umzuweisungen).
 2. `flashcards create examples/lauf.yaml`

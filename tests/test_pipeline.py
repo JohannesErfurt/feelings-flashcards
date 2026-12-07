@@ -94,6 +94,7 @@ class Umgebung:
         self.stil = lade_style(stil)
 
     def lauf(self, bild=None, regenerieren=(), sleep=lambda s: None, **kw):
+        auftrag = {k: kw.pop(k) for k in ("bilder_neu", "texte_neu", "nur_referenzen") if k in kw}
         self.bild = bild or BildMock()
         self.text = TextMock()
         p = Pipeline(
@@ -109,7 +110,7 @@ class Umgebung:
             sleep=sleep,
             **kw,
         )
-        return p.ausfuehren(regenerieren)
+        return p.ausfuehren(regenerieren, **auftrag)
 
 
 # --- T4.7 End-to-End mit Mocks --------------------------------------------------
@@ -341,3 +342,88 @@ def test_purge_loescht_nur_laufordner(tmp_path):
 def test_lauf_id_ohne_pfadbestandteile(tmp_path, lauf_id):
     with pytest.raises(LaufFehler):
         lauf_ordner(tmp_path, lauf_id)
+
+
+# --- Erweiterungen für die Web-Oberfläche (M5) ----------------------------------------
+
+
+def test_nur_bild_oder_nur_text_neu(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf()
+    u.lauf(bilder_neu=["muede"])
+    assert u.bild.anzahl() == 1 and u.text.aufrufe == []
+    u.lauf(texte_neu=["muede"])
+    assert u.bild.aufrufe == [] and len(u.text.aufrufe) == 1
+
+
+def test_handbearbeiteter_text_steht_auf_der_karte(tmp_path):
+    from feelings_flashcards.pipeline import lies_text, setze_text
+    from feelings_flashcards.render import Texte
+
+    u = Umgebung(tmp_path)
+    u.lauf()
+    hinten = u.ordner / "karten" / "03_muede_hinten.png"
+    vorher = hinten.read_bytes()
+    setze_text(u.ordner, "muede", Texte("Ich gähne.", "Abends."))
+    erg = u.lauf()
+    assert u.bild.aufrufe == [] and u.text.aufrufe == [] and erg.fertig
+    assert hinten.read_bytes() != vorher
+    karte = lade_manifest(u.ordner).karten["muede"]
+    assert lies_text(u.ordner, karte).beschreibung == "Ich gähne."
+    u.lauf(texte_neu=["muede"])  # neu erzeugen ersetzt den Handtext
+    assert lade_manifest(u.ordner).karten["muede"].text_manuell is None
+
+
+def test_freigabe_offen_und_spaeter_freigeben(tmp_path):
+    from feelings_flashcards.pipeline import referenz_freigeben, referenz_neu_anfordern
+
+    u = Umgebung(tmp_path, alter=(5, 30))
+    u.lauf(freigabe=lambda nr, p: "offen", nur_referenzen=True)
+    assert u.bild.anzahl() == 2 and u.text.aufrufe == []
+    erg = u.lauf(freigabe=lambda nr, p: "offen")
+    assert u.bild.aufrufe == [] and not erg.fertig
+    assert "nicht freigegeben" in erg.fehlend["froehlich"]
+
+    referenz_neu_anfordern(u.ordner, 2)
+    u.lauf(freigabe=lambda nr, p: "offen", nur_referenzen=True)
+    assert u.bild.anzahl() == 1  # nur die neue Referenz von Person 2
+    referenz_freigeben(u.ordner, 1)
+    referenz_freigeben(u.ordner, 2)
+    erg = u.lauf(freigabe=lambda nr, p: "offen")
+    assert erg.fertig and u.bild.anzahl() == 32
+
+
+def test_stoppen_sendet_keine_weiteren_anfragen(tmp_path):
+    u = Umgebung(tmp_path)
+    pipeline = None
+
+    class StoppNachDrei(BildMock):
+        def generate(self, *a, **k):
+            if len(self.aufrufe) == 3:
+                pipeline.stoppen()
+            return super().generate(*a, **k)
+
+    bild = StoppNachDrei()
+    pipeline = Pipeline(u.run, u.ordner, bild, TextGenerator(TextMock(), settings=SCHNELL),
+                        u.stil, GEFUEHLE, SCHNELL, erkenner=ein_gesicht, pause_s=0)  # fmt: skip
+    erg = pipeline.ausfuehren()
+    assert len(bild.aufrufe) == 4 and erg.gestoppt == "vom Nutzer gestoppt" and not erg.fertig
+
+
+def test_nach_fotoloeschen_lassen_sich_karten_neu_erzeugen(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf()
+    loesche_fotos(u.ordner)
+    u.run.personen[0].foto.unlink()
+    erg = u.lauf(bilder_neu=["muede"])
+    assert erg.fertig and u.bild.anzahl() == 1
+
+
+def test_unveraendertes_foto_wird_nicht_erneut_geprueft(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf()
+    erg = u.lauf(erkenner=lambda b: pytest.fail("darf nicht erneut prüfen"))
+    assert erg.fertig
+    Image.new("RGB", (1200, 1600), (1, 2, 3)).save(u.run.personen[0].foto, "JPEG")
+    with pytest.raises(FotoFehler):  # neues Foto wird geprüft
+        u.lauf(erkenner=lambda b: [])

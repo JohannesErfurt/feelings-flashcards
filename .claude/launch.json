@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web-probe",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m", "streamlit", "run", "src/feelings_flashcards/webapp.py",
+        "--server.address", "127.0.0.1",
+        "--server.port", "8501",
+        "--server.headless", "true",
+        "--browser.gatherUsageStats", "false",
+        "--client.toolbarMode", "minimal"
+      ],
+      "env": {
+        "FLASHCARDS_PROBEMODUS": "1",
+        "FLASHCARDS_AUSGABE": "C:/Users/JOHANN~1.SCA/AppData/Local/Temp/claude/s/094430954852/scratchpad/webprobe"
+      },
+      "port": 8501
+    }
+  ]
+}

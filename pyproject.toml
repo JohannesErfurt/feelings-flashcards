@@ -20,6 +20,7 @@ dependencies = [
     # 4.x bringt die Haar-Kaskaden zur Gesichtserkennung mit, 5.x nicht mehr
     "opencv-python-headless>=4.10,<5",
     "pillow-heif>=0.16",
+    "streamlit>=1.40",
 ]
 
 [project.optional-dependencies]

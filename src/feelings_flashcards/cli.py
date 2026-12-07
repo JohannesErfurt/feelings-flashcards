@@ -309,6 +309,44 @@ def purge(
     typer.echo(f"Gelöscht: {ordner}")
 
 
+WEB_ADRESSE = "127.0.0.1"  # nur dieser Rechner; nicht im Netzwerk erreichbar
+
+
+def web_befehl(port: int) -> list[str]:
+    from . import webapp_pfad
+
+    return [
+        sys.executable, "-m", "streamlit", "run", str(webapp_pfad()),
+        "--server.address", WEB_ADRESSE,
+        "--server.port", str(port),
+        "--server.headless", "false",
+        "--browser.serverAddress", "localhost",
+        "--browser.gatherUsageStats", "false",
+        "--client.toolbarMode", "minimal",
+    ]  # fmt: skip
+
+
+@app.command(help=f"Startet die Web-Oberfläche auf http://localhost (nur dieser Rechner).\n\n"
+                  f"{DATENSCHUTZ}")  # fmt: skip
+def web(
+    port: Annotated[int, typer.Option(help="Port.")] = 8501,
+    probe: Annotated[
+        bool, typer.Option(help="Probemodus: Platzhalterbilder, keine Anfragen an Vertex AI.")
+    ] = False,
+) -> None:
+    import subprocess
+
+    umgebung = dict(os.environ)
+    if probe:
+        umgebung["FLASHCARDS_PROBEMODUS"] = "1"
+        typer.echo("Probemodus: Es wird nichts an Vertex AI gesendet.")
+    typer.echo(f"Oberfläche: http://localhost:{port}  (Beenden mit Strg+C)")
+    try:
+        raise typer.Exit(subprocess.call(web_befehl(port), env=umgebung))
+    except KeyboardInterrupt:
+        raise typer.Exit(0) from None
+
+
 @app.command()
 def calibrate(
     ausgabe: Annotated[Path, typer.Option(help="PDF-Datei.")] = Path("output/kalibrierung.pdf"),
