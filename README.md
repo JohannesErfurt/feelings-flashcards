@@ -24,8 +24,8 @@ druckfertiges PDF mit 32 Gefühlskarten (80 × 120 mm, 4 je A4-Bogen, beidseitig
    .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
    pip install -e .
    ```
-2. **`.env` ausfüllen**: `.env.example` nach `.env` kopieren, Projekt-ID und Modelle eintragen,
-   dann einmal bei Google anmelden: `gcloud auth application-default login`.
+2. **Vertex AI einrichten**: `.env` ausfüllen und bei Google anmelden, siehe
+   [Google Vertex AI einrichten](#google-vertex-ai-einrichten).
 3. **`flashcards web`** starten (oder kurz `make dev`). Die Oberfläche öffnet sich im Browser
    unter http://localhost:8501 und ist nur auf diesem Rechner erreichbar.
 
@@ -40,6 +40,29 @@ Text bearbeiten, anderer Person zuweisen) → PDF herunterladen.
 `flashcards web --probe` startet einen Probemodus mit Platzhalterbildern, der nichts an Google
 sendet (zum Ausprobieren der Oberfläche). Für Entwicklung: `pip install -e .[dev]`, Prüfung des
 Zugangs mit `flashcards check-vertex`.
+
+## Google Vertex AI einrichten
+Einmalig, mit einem Google-Konto, das ein Cloud-Projekt mit Abrechnung hat:
+1. In der Google Cloud Console ein Projekt anlegen oder wählen und die **Vertex AI API**
+   aktivieren.
+2. [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) installieren und anmelden:
+   `gcloud auth application-default login`. Die Anmeldung gilt für dieses Benutzerkonto auf
+   diesem Rechner; einen Schlüssel braucht es dafür nicht.
+3. `.env.example` nach `.env` kopieren und ausfüllen:
+   - `VERTEX_AI_PROJECT_ID`: ID des Projekts (nicht der Anzeigename)
+   - `VERTEX_AI_LOCATION`: `global` (Standard)
+   - `VERTEX_AI_IMAGE_MODEL`: Bildmodell, `gemini-nano-banana-2.1`
+   - `VERTEX_AI_TEXT_MODEL`: Textmodell für die Rückseiten, ein Gemini-Modell. Alternativ ein
+     Claude-Modell: dieses vorher im **Model Garden** von Vertex AI aktivieren (Modellkarte
+     öffnen, „Aktivieren“, Nutzungsbedingungen bestätigen); Modellnamen mit „claude“ nutzen
+     automatisch den Anthropic-Client.
+   - Nur mit Service-Account statt persönlicher Anmeldung: `GOOGLE_APPLICATION_CREDENTIALS`
+     auf die JSON-Schlüsseldatei setzen (liegt außerhalb des Repos oder in `secrets/`).
+4. `flashcards check-vertex` sendet ein Testbild ohne Personenbezug und eine kurze Textanfrage
+   und meldet je Modell „OK“ oder den Fehler mit Hinweis, was fehlt.
+
+`.env` und Schlüsseldateien nie committen. Jede Bildanfrage kostet Geld und Kontingent; ein
+Kartensatz braucht je Person eine Referenzfigur plus 32 Bilder.
 
 ## Einen Kartensatz über die Kommandozeile erzeugen
 1. Lauf beschreiben, siehe [examples/lauf.yaml](examples/lauf.yaml) (Fotos, Alter, Geschlecht,
@@ -60,6 +83,23 @@ Wichtige Optionen:
 Ein erneuter Aufruf mit gleichen Angaben ruft keinen Dienst auf; alles liegt im Laufordner
 (`manifest.json`). Fehlgeschlagene Prompts werden nie automatisch wiederholt; ein blockiertes
 Bild wird erst mit `--regenerate` erneut angefragt.
+
+## Drucken
+Ausführlich in [docs/druckanleitung.md](docs/druckanleitung.md). Kurz:
+- A4, beidseitig, **Spiegelung an der langen Kante**, Skalierung **100 %** („Tatsächliche
+  Größe“, nicht „An Seite anpassen“); Papier ab 160 g/m².
+- Einmal je Drucker kalibrieren: `flashcards calibrate` drucken, Versatz der Rückseite messen
+  und in `config/print.yaml` (`versatz_x_mm`, `versatz_y_mm`) eintragen. Die Korrektur wirkt
+  nur auf die Rückseiten und gilt für alle danach erzeugten PDFs.
+- Vor dem ersten echten Satz `flashcards testbogen` drucken und prüfen, dass Vorder- und
+  Rückseite übereinanderliegen.
+- Nach dem Druck entlang der Schnittmarken schneiden (6 gerade Schnitte je Bogen); jede Karte
+  misst 80 × 120 mm.
+
+## Anpassen
+Gefühle, Bildstile und Altersstufen stehen als YAML-Dateien unter `config/`. Wie man sie ändert
+oder ergänzt und was eine Änderung bei bestehenden Läufen auslöst:
+[docs/anpassen.md](docs/anpassen.md).
 
 ## Weitere Befehle
 - `flashcards check-config` prüft die Konfiguration unter `config/`.

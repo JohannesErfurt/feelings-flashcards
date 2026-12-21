@@ -279,8 +279,8 @@ Entfällt (Entscheidung vom 21.12.2026): wird nicht gebraucht.
 - [x] ~~Schwellwert ist konfigurierbar und anhand der Spike-Bilder aus T1.4 begründet.~~ Entfällt.
 
 ### T6.3 Dokumentation
-- [ ] README beschreibt Installation, Vertex-Einrichtung (`.env`, Anmeldung, Claude im Model Garden), Web-UI, einen kompletten Lauf und den Druck.
-- [ ] Anleitung, wie man das Gefühls-Set und Stile anpasst.
+- [x] README beschreibt Installation, Vertex-Einrichtung (`.env`, Anmeldung, Claude im Model Garden), Web-UI, einen kompletten Lauf und den Druck. (21.12.2026; Druck ausführlich in `docs/druckanleitung.md`)
+- [x] Anleitung, wie man das Gefühls-Set und Stile anpasst: `docs/anpassen.md` (21.12.2026; auch Altersstufen und was eine Änderung bei bestehenden Läufen neu erzeugt).
 
 ---
 
