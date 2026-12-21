@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from .models import Altersstufe, Emotion, PrintSettings
 
@@ -170,6 +170,9 @@ def render_front(
     bild_h = mm_zu_px(BILD_UNTEN_MM, dpi) - innen
     with Image.open(io.BytesIO(bild_png)) as src:
         zuschnitt = _cover(src.convert("RGB"), bild_w, bild_h)
+    # Weißer Bildhintergrund wird zur Kartenfläche: Multiplizieren mit Creme macht Weiß exakt
+    # zu CREME, die Figur ändert sich kaum. So steht sie direkt auf der Karte.
+    zuschnitt = ImageChops.multiply(zuschnitt, Image.new("RGB", zuschnitt.size, CREME))
     maske = Image.new("L", (bild_w, bild_h), 0)
     ImageDraw.Draw(maske).rounded_rectangle(
         [0, 0, bild_w - 1, bild_h - 1], radius=mm_zu_px(INNEN_RADIUS_MM - 0.5, dpi), fill=255

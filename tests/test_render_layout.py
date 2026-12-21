@@ -13,9 +13,8 @@ from feelings_flashcards.layout import (
     slot_position,
 )
 from feelings_flashcards.models import Duplex, PrintSettings
-from feelings_flashcards.render import FONT_BOLD as TESTFONT_BOLD
-from feelings_flashcards.render import FONT_REGULAR as TESTFONT_REGULAR
 from feelings_flashcards.render import (
+    CREME,
     Texte,
     TextTooLongError,
     beschneiden,
@@ -25,6 +24,8 @@ from feelings_flashcards.render import (
     render_back,
     render_front,
 )
+from feelings_flashcards.render import FONT_BOLD as TESTFONT_BOLD
+from feelings_flashcards.render import FONT_REGULAR as TESTFONT_REGULAR
 
 needs_font = pytest.mark.skipif(not TESTFONT_REGULAR.exists(), reason="Testschrift fehlt")
 
@@ -89,7 +90,18 @@ def test_vorderseite_bild_wird_nicht_verzerrt():
     for dx, dy in ((240, 0), (0, 240)):
         assert img.getpixel((mx - dx, my - dy)) == (0, 0, 0)  # innerhalb des Radius
     for dx, dy in ((260, 0), (0, 260)):
-        assert img.getpixel((mx - dx, my - dy)) == (255, 255, 255)  # außerhalb
+        assert img.getpixel((mx - dx, my - dy)) == CREME  # außerhalb: Weiß wird Kartenfläche
+
+
+@needs_font
+def test_weisser_bildhintergrund_wird_zur_kartenflaeche():
+    settings = lade_print_settings()
+    png = render_front(_bild("white"), _emotion(), settings, font_pfad=TESTFONT_BOLD)
+    img = Image.open(io.BytesIO(png)).convert("RGB")
+    b = 89  # Bildbereich beginnt hier
+    # Bildmitte, Bildecke und Fläche unter dem Bild sind dieselbe Farbe wie die Rückseite
+    for xy in ((b + 407, b + 499), (b + 5, b + 5), (b + 407, b + 1100)):
+        assert img.getpixel(xy) == CREME
 
 
 @needs_font

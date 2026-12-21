@@ -259,10 +259,10 @@ Abhängig von: T5.4
 - [x] Fehlt `VERTEX_AI_PROJECT_ID` oder die Google-Anmeldung, zeigt die Oberfläche beim Start einen verständlichen Hinweis statt eines Fehlers.
 - [x] README beschreibt den Start in drei Schritten (installieren, `.env` ausfüllen, `flashcards web`).
 
-### T5.6 Nutzertest
-Abhängig von: T5.4
-- [ ] Eine nicht-technische Person erstellt ohne Hilfe einen Kartensatz mit 2 Personen bis zum PDF.
-- [ ] Gefundene Hürden sind als neue Aufgaben erfasst.
+### ~~T5.6 Nutzertest~~ (gestrichen)
+Entfällt (Entscheidung vom 21.12.2026): Es reicht, wenn der Nutzer selbst einen Kartensatz erstellen kann; ein Test mit einer nicht-technischen Person ist nicht nötig.
+- [x] ~~Eine nicht-technische Person erstellt ohne Hilfe einen Kartensatz mit 2 Personen bis zum PDF.~~ Entfällt.
+- [x] ~~Gefundene Hürden sind als neue Aufgaben erfasst.~~ Entfällt.
 
 ---
 
@@ -272,10 +272,11 @@ Abhängig von: T5.4
 - [x] Jedes Gefühl hat in der Konfiguration eine Farbe; sie erscheint als Rand oder Farbfeld auf Vorder- und Rückseite. (Grundfarbe je Gruppe, eigener Ton je Gefühl, siehe `docs/kartendesign.md`)
 - [x] ~~Farben sind auch in Graustufen unterscheidbar oder abschaltbar.~~ Entfällt: nur Farbdruck vorgesehen (Entscheidung vom 21.12.2026).
 
-### T6.2 Automatische Ähnlichkeitsprüfung
-- [ ] Gesichtsähnlichkeit Referenz ↔ Gefühlsbild wird per Face-Embedding gemessen; Bilder unter einem Schwellwert werden einmal automatisch neu erzeugt.
-- [ ] Bei mehreren Personen wird zusätzlich geprüft, dass ein Bild der richtigen Person am ähnlichsten ist.
-- [ ] Schwellwert ist konfigurierbar und anhand der Spike-Bilder aus T1.4 begründet.
+### ~~T6.2 Automatische Ähnlichkeitsprüfung~~ (gestrichen)
+Entfällt (Entscheidung vom 21.12.2026): wird nicht gebraucht.
+- [x] ~~Gesichtsähnlichkeit Referenz ↔ Gefühlsbild wird per Face-Embedding gemessen; Bilder unter einem Schwellwert werden einmal automatisch neu erzeugt.~~ Entfällt.
+- [x] ~~Bei mehreren Personen wird zusätzlich geprüft, dass ein Bild der richtigen Person am ähnlichsten ist.~~ Entfällt.
+- [x] ~~Schwellwert ist konfigurierbar und anhand der Spike-Bilder aus T1.4 begründet.~~ Entfällt.
 
 ### T6.3 Dokumentation
 - [ ] README beschreibt Installation, Vertex-Einrichtung (`.env`, Anmeldung, Claude im Model Garden), Web-UI, einen kompletten Lauf und den Druck.
@@ -294,5 +295,5 @@ T0.2 → T2.1, T2.2 → T2.3 → T2.4 → T2.5                 │
 T0.5 → T3.1 → T3.2 → T3.3                               ├→ T4.3 → T4.4 → T4.5 → T4.6 → T4.7
 T0.1 → T4.1 ────────────────────────────────────────────┤
 T0.2 → T4.2 ────────────────────────────────────────────┘
-T4.5 → T5.1 → T5.2 → T5.3 → T5.4 → T5.5, T5.6
+T4.5 → T5.1 → T5.2 → T5.3 → T5.4 → T5.5 (T5.6 gestrichen)
 ```
