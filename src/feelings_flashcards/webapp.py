@@ -148,7 +148,7 @@ def _vorschau(daten: bytes) -> Image.Image | None:
 
 
 def _fotopruefung(daten: bytes, name: str, nr: int) -> str:
-    """Prüft lokal (Gesichtserkennung); Ergebnis je Foto gemerkt."""
+    """Prüft lokal, ob das Foto lesbar ist; Ergebnis je Foto gemerkt."""
     sha = hashlib.sha256(daten).hexdigest()
     cache = st.session_state.fotopruefung
     if sha not in cache:  # gemerkt mit Person 1, Nummer wird unten eingesetzt
@@ -168,7 +168,7 @@ def person_zeile(nr: int, key: int) -> web.PersonEingabe | None:
         links, rechts = st.columns([1, 2])
         with rechts:
             datei = st.file_uploader(
-                "Foto (JPG, PNG oder HEIC; eine Person, Gesicht gut sichtbar)",
+                "Foto (JPG, PNG oder HEIC)",
                 type=["jpg", "jpeg", "png", "heic", "heif"],
                 key=f"foto_{key}",
             )
@@ -196,7 +196,7 @@ def person_zeile(nr: int, key: int) -> web.PersonEingabe | None:
         if fehler:
             rechts.error(fehler)
             return None
-        rechts.success("Foto geprüft: genau ein Gesicht erkannt.")
+        rechts.success("Foto übernommen.")
         if not geschlecht:
             return None
         return web.PersonEingabe(daten, datei.name, int(alter), geschlecht)

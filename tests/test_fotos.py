@@ -44,22 +44,29 @@ def test_ein_gesicht_ergibt_zuschnitt(tmp_path):
     assert bild.size == (680, 740)
 
 
-def test_kein_gesicht(tmp_path):
+def test_ohne_gesicht_wird_das_ganze_foto_verwendet(tmp_path):
     foto = _speichere(tmp_path / "a.jpg")
-    with pytest.raises(FotoFehler, match=r"Person 2: .*kein Gesicht"):
-        pruefe_und_zuschneiden(foto, 2, _gesichter())
+    jpeg = pruefe_und_zuschneiden(foto, 2, _gesichter())
+    assert Image.open(io.BytesIO(jpeg)).size == (1200, 1600)
 
 
-def test_zwei_gesichter(tmp_path):
+def test_bei_mehreren_gesichtern_zaehlt_das_groesste(tmp_path):
     foto = _speichere(tmp_path / "a.jpg")
-    with pytest.raises(FotoFehler, match=r"Person 3: .*2 Gesichter"):
-        pruefe_und_zuschneiden(foto, 3, _gesichter(EIN_GESICHT, (900, 400, 180, 180)))
+    jpeg = pruefe_und_zuschneiden(foto, 3, _gesichter((900, 400, 100, 100), EIN_GESICHT))
+    assert Image.open(io.BytesIO(jpeg)).size == (680, 740)
 
 
-def test_zu_kleines_foto(tmp_path):
-    foto = _speichere(tmp_path / "a.jpg", groesse=(500, 800))
-    with pytest.raises(FotoFehler, match=r"Person 1: .*zu klein.*512"):
-        pruefe_und_zuschneiden(foto, 1, _gesichter(EIN_GESICHT))
+def test_kleines_foto_wird_angenommen(tmp_path):
+    foto = _speichere(tmp_path / "a.jpg", groesse=(300, 400))
+    assert pruefe_und_zuschneiden(foto, 1, _gesichter())
+
+
+def test_fehler_der_erkennung_fuehrt_zum_ganzen_foto(tmp_path):
+    def kaputt(bild):
+        raise RuntimeError("Erkennung nicht verfügbar")
+
+    foto = _speichere(tmp_path / "a.jpg")
+    assert Image.open(io.BytesIO(pruefe_und_zuschneiden(foto, 1, kaputt))).size == (1200, 1600)
 
 
 def test_gedrehtes_foto_wird_nach_exif_aufgerichtet(tmp_path):
@@ -106,7 +113,7 @@ def test_haar_erkenner_findet_kein_gesicht_auf_einfarbiger_flaeche():
 
 
 @pytest.mark.skipif(not SPIKE.exists(), reason="spike_fotos/ nur lokal vorhanden")
-def test_echte_fotos_haben_genau_ein_gesicht():
+def test_echte_fotos_werden_angenommen():
     fotos = [p for p in SPIKE.iterdir() if p.suffix.lower() in (".jpg", ".png")]
     for foto in fotos:
         assert pruefe_und_zuschneiden(foto, 1), foto.name

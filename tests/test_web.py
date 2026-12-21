@@ -120,7 +120,8 @@ def test_verteilung_vor_dem_start():
 
 
 def test_fotopruefung_meldet_fehler():
-    assert web.pruefe_foto_bytes(_jpeg(), "a.jpg", 2, lambda b: []).startswith("Person 2:")
+    assert web.pruefe_foto_bytes(b"kein Bild", "a.jpg", 2).startswith("Person 2:")
+    assert web.pruefe_foto_bytes(_jpeg(), "a.jpg", 1, lambda b: []) is None  # ohne Gesicht ok
     assert web.pruefe_foto_bytes(_jpeg(), "a.jpg", 1, ein_gesicht) is None
 
 

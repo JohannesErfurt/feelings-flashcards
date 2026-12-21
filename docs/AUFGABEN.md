@@ -175,7 +175,7 @@ Abhängig von: T3.2, T0.3
 ### T4.1 Eingabefotos prüfen und aufbereiten
 Abhängig von: T0.1
 - [x] Akzeptiert JPG, PNG, HEIC; dreht nach EXIF-Ausrichtung.
-- [x] Bricht je Foto mit verständlicher Meldung ab, wenn kein oder mehr als ein Gesicht erkannt wird oder das Foto kleiner als 512 px an der kurzen Seite ist; die Meldung nennt die betroffene Person.
+- [x] ~~Bricht je Foto mit verständlicher Meldung ab, wenn kein oder mehr als ein Gesicht erkannt wird oder das Foto kleiner als 512 px an der kurzen Seite ist.~~ Geändert am 21.12.2026: Jedes lesbare Foto wird angenommen. Mit erkanntem Gesicht wird auf Kopf und Oberkörper zugeschnitten (bei mehreren das größte), sonst (z. B. geneigter Kopf) das ganze Foto verwendet. Abgelehnt werden nur fehlende, unlesbare oder nicht unterstützte Dateien.
 - [x] Erzeugt einen Zuschnitt mit Kopf und Oberkörper, höchstens 2048 px Kantenlänge.
 - [x] Tests mit Beispielbildern: 0, 1 und 2 Gesichter, gedrehtes Foto, zu kleines Foto.
 

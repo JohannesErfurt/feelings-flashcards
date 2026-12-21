@@ -1,4 +1,7 @@
-"""Eingabefotos prüfen und auf Kopf und Oberkörper zuschneiden (T4.1).
+"""Eingabefotos öffnen und auf Kopf und Oberkörper zuschneiden (T4.1).
+
+Jedes lesbare Foto (JPG, PNG, HEIC) wird angenommen; ohne erkanntes Gesicht dient das ganze
+Foto als Vorlage.
 
 Die Gesichtserkennung läuft lokal mit OpenCV (Haar-Kaskade); kein Foto verlässt dafür den
 Rechner. Der Erkenner ist austauschbar, damit Tests ohne echte Gesichter auskommen.
@@ -20,7 +23,6 @@ try:  # HEIC/HEIF (iPhone-Fotos)
 except ImportError:  # pragma: no cover - Abhängigkeit fehlt nur in Sonderfällen
     pillow_heif = None
 
-MIN_KURZE_SEITE = 512
 MAX_KANTE = 2048
 ERKENNUNG_MAX_KANTE = 1024  # Erkennung auf verkleinertem Bild: schneller, gleich gut
 NEBENGESICHT_ANTEIL = 0.35  # kleinere Treffer gelten als Fehlerkennung im Hintergrund
@@ -109,32 +111,25 @@ def pruefe_und_zuschneiden(
     person_nr: int,
     erkenner: GesichtsErkenner = haar_erkenner,
 ) -> bytes:
-    """Prüft das Foto und liefert den Zuschnitt als JPEG (höchstens 2048 px Kantenlänge).
+    """Liefert die Vorlage für das Bildmodell als JPEG (höchstens 2048 px Kantenlänge).
 
     Raises:
-        FotoFehler: Format, Größe oder Gesichterzahl passen nicht.
+        FotoFehler: Datei fehlt, ist kein Bild oder hat ein anderes Format als JPG/PNG/HEIC.
     """
     bild = oeffne_foto(pfad, person_nr)
-    if min(bild.size) < MIN_KURZE_SEITE:
-        raise FotoFehler(
-            person_nr,
-            f"Das Foto ist zu klein ({bild.width} × {bild.height} px). Die kurze Seite "
-            f"braucht mindestens {MIN_KURZE_SEITE} px.",
-        )
-    gesichter = erkenner(bild)
-    if not gesichter:
-        raise FotoFehler(
-            person_nr,
-            "Auf dem Foto wurde kein Gesicht erkannt. Bitte ein Foto mit gut sichtbarem, "
-            "nach vorne gerichtetem Gesicht wählen.",
-        )
-    if len(gesichter) > 1:
-        raise FotoFehler(
-            person_nr,
-            f"Auf dem Foto wurden {len(gesichter)} Gesichter erkannt. Bitte ein Foto mit "
-            "genau einer Person wählen oder zuschneiden.",
-        )
-    zuschnitt = bild.crop(zuschnitt_rahmen(gesichter[0], bild.size))
+    # Jedes lesbare Foto wird angenommen (Entscheidung vom 21.12.2026). Die Erkennung dient
+    # nur dem Zuschnitt: mit Gesicht Kopf und Oberkörper (bei mehreren das größte), ohne
+    # erkanntes Gesicht (z. B. geneigter Kopf) das ganze Foto. Das Bildmodell leitet die
+    # Referenzfigur daraus ab.
+    try:
+        gesichter = erkenner(bild)
+    except Exception:  # noqa: BLE001 - Erkennung ist nur eine Hilfe für den Zuschnitt
+        gesichter = []
+    if gesichter:
+        groesstes = max(gesichter, key=lambda g: g[2] * g[3])
+        zuschnitt = bild.crop(zuschnitt_rahmen(groesstes, bild.size))
+    else:
+        zuschnitt = bild
     zuschnitt.thumbnail((MAX_KANTE, MAX_KANTE))
     puffer = io.BytesIO()
     zuschnitt.save(puffer, "JPEG", quality=92)

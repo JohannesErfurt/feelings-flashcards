@@ -267,8 +267,9 @@ def test_drei_quota_fehler_in_folge_stoppen(tmp_path):
 
 def test_fotofehler_vor_jeder_anfrage(tmp_path):
     u = Umgebung(tmp_path, alter=(5, 30))
+    u.run.personen[0].foto.write_bytes(b"kein Bild")  # nur unlesbare Dateien sind Fehler
     with pytest.raises(FotoFehler, match="Person 1"):
-        u.lauf(erkenner=lambda b: [(1, 1, 200, 200), (500, 1, 200, 200)])
+        u.lauf()
     assert u.bild.aufrufe == []
 
 
@@ -425,5 +426,6 @@ def test_unveraendertes_foto_wird_nicht_erneut_geprueft(tmp_path):
     erg = u.lauf(erkenner=lambda b: pytest.fail("darf nicht erneut prüfen"))
     assert erg.fertig
     Image.new("RGB", (1200, 1600), (1, 2, 3)).save(u.run.personen[0].foto, "JPEG")
-    with pytest.raises(FotoFehler):  # neues Foto wird geprüft
-        u.lauf(erkenner=lambda b: [])
+    geprueft = []
+    u.lauf(erkenner=lambda b: geprueft.append(b.size) or [])  # neues Foto wird geprüft
+    assert geprueft == [(1200, 1600)]
