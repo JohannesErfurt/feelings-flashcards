@@ -95,6 +95,8 @@ class BeschreibungStandard(_Strikt):
 class Emotion(_Strikt):
     id: str = Field(pattern=r"^[a-z0-9_]+$")
     adjektiv: str = Field(min_length=1)
+    gruppe: Literal["grundgefuehle", "sozial", "zustaende", "komplex"]
+    farbe: str = Field(pattern=r"^#[0-9A-Fa-f]{6}$")  # Randfarbe der Karte
     pose: str = Field(min_length=1)  # englisch, für den Bild-Prompt
     beschreibung_standard: BeschreibungStandard
     beispiel_hinweis: str = Field(min_length=1)

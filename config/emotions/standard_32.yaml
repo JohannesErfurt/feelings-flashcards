@@ -1,11 +1,14 @@
 # Standard-Set mit 32 Gefühlen. Reihenfolge = Tabelle aus dem Projektplan zeilenweise
 # gelesen, damit die Reihum-Verteilung jeder Person Gefühle aus allen vier Gruppen gibt
 # (Grundgefühle, soziale Gefühle, Zustände, komplexere Gefühle).
+# gruppe/farbe: Gefühlsgruppe und Randfarbe der Karte (siehe docs/kartendesign.md).
 # pose: englisch, für den Bild-Prompt. Mimik UND Körperhaltung/Gestik.
 name: standard_32
 gefuehle:
   - id: froehlich
     adjektiv: fröhlich
+    gruppe: grundgefuehle
+    farbe: "#F7908A"
     pose: >
       joyful expression, wide open smile showing teeth, bright eyes, raised cheeks,
       arms thrown up in the air, one foot lifted as if jumping, relaxed open body
@@ -18,6 +21,8 @@ gefuehle:
 
   - id: schuechtern
     adjektiv: schüchtern
+    gruppe: sozial
+    farbe: "#B7D7A8"
     pose: >
       shy expression, eyes looking down and to the side, small closed-lip smile, head
       tilted down, shoulders pulled in, one hand holding the opposite arm, body turned
@@ -31,6 +36,8 @@ gefuehle:
 
   - id: muede
     adjektiv: müde
+    gruppe: zustaende
+    farbe: "#A9D4EC"
     pose: >
       tired expression, heavy half-closed eyelids, mid-yawn with one hand covering the
       mouth, head tilted to one side, slumped shoulders, sagging posture
@@ -43,6 +50,8 @@ gefuehle:
 
   - id: enttaeuscht
     adjektiv: enttäuscht
+    gruppe: komplex
+    farbe: "#FFE08A"
     pose: >
       disappointed expression, inner eyebrows raised, mouth pulled to one side, gaze fixed
       on an empty open hand or a broken toy, shoulders sagging, head slowly shaking, a
@@ -56,6 +65,8 @@ gefuehle:
 
   - id: traurig
     adjektiv: traurig
+    gruppe: grundgefuehle
+    farbe: "#B83A3A"
     pose: >
       sad expression, tears running down the cheeks, eyebrows tilted upward in the middle,
       downturned mouth, head bowed, arms wrapped around the own body, slumped posture
@@ -68,6 +79,8 @@ gefuehle:
 
   - id: verlegen
     adjektiv: verlegen
+    gruppe: sozial
+    farbe: "#7DB46C"
     pose: >
       embarrassed expression, blushing cheeks, awkward lopsided smile, one hand rubbing the
       back of the neck, eyes glancing sideways, shoulders raised toward the ears, shifting
@@ -81,6 +94,8 @@ gefuehle:
 
   - id: gelangweilt
     adjektiv: gelangweilt
+    gruppe: zustaende
+    farbe: "#5C9BD1"
     pose: >
       bored expression, half-lidded eyes, flat mouth, cheek resting on one hand with the
       elbow on a table, slouching posture, other hand drumming the fingers, staring into
@@ -94,6 +109,8 @@ gefuehle:
 
   - id: frustriert
     adjektiv: frustriert
+    gruppe: komplex
+    farbe: "#F2B400"
     pose: >
       frustrated expression, eyes squeezed shut, mouth in a tight grimace, both hands
       pulling at the own hair, body hunched over a task that keeps failing such as a
@@ -107,6 +124,8 @@ gefuehle:
 
   - id: wuetend
     adjektiv: wütend
+    gruppe: grundgefuehle
+    farbe: "#E0443E"
     pose: >
       angry expression, furrowed eyebrows, clenched teeth, glaring eyes, flushed cheeks,
       fists clenched, tense shoulders, leaning forward
@@ -119,6 +138,8 @@ gefuehle:
 
   - id: stolz
     adjektiv: stolz
+    gruppe: sozial
+    farbe: "#4F8A4B"
     pose: >
       proud expression, chin raised, chest puffed out, broad confident smile, one fist
       raised in triumph, other hand holding up a small trophy or a finished drawing
@@ -131,6 +152,8 @@ gefuehle:
 
   - id: aufgeregt
     adjektiv: aufgeregt
+    gruppe: zustaende
+    farbe: "#3A6EA5"
     pose: >
       excited expression, wide open eyes, big open smile, raised eyebrows, both fists
       pumped near the chest, bouncing on tiptoes, elbows flapping
@@ -143,6 +166,8 @@ gefuehle:
 
   - id: eifersuechtig
     adjektiv: eifersüchtig
+    gruppe: komplex
+    farbe: "#FFD54F"
     pose: >
       jealous expression, narrowed eyes glancing sideways, pursed lips, one eyebrow raised,
       arms tightly crossed, body turned slightly away while watching two others play
@@ -156,6 +181,8 @@ gefuehle:
 
   - id: aengstlich
     adjektiv: ängstlich
+    gruppe: grundgefuehle
+    farbe: "#D46A86"
     pose: >
       fearful expression, wide eyes, eyebrows raised and pulled together, slightly open
       trembling mouth, shoulders hunched up, both hands pressed against the chest, body
@@ -169,6 +196,8 @@ gefuehle:
 
   - id: einsam
     adjektiv: einsam
+    gruppe: sozial
+    farbe: "#8CC5B0"
     pose: >
       lonely expression, wistful sad eyes, slight frown, sitting alone on the edge of a
       bench, arms hugging the knees, small closed-in posture, looking toward a distant
@@ -182,6 +211,8 @@ gefuehle:
 
   - id: ruhig
     adjektiv: ruhig
+    gruppe: zustaende
+    farbe: "#7FC7D9"
     pose: >
       calm expression, soft relaxed smile, gently closed eyes, low relaxed shoulders, sitting
       cross-legged with hands resting on the knees, taking a slow deep breath
@@ -194,6 +225,8 @@ gefuehle:
 
   - id: beschaemt
     adjektiv: beschämt
+    gruppe: komplex
+    farbe: "#E3A21A"
     pose: >
       ashamed expression, face turned down and away, eyes cast to the floor, flushed
       cheeks, both hands covering part of the face, shoulders collapsed, body shrinking
@@ -207,6 +240,8 @@ gefuehle:
 
   - id: ueberrascht
     adjektiv: überrascht
+    gruppe: grundgefuehle
+    farbe: "#F2714E"
     pose: >
       surprised expression, wide open eyes, high raised eyebrows, mouth open in an O shape,
       both hands raised open beside the face, head pulled back, body jumping back slightly
@@ -219,6 +254,8 @@ gefuehle:
 
   - id: verliebt
     adjektiv: verliebt
+    gruppe: sozial
+    farbe: "#D0E3A0"
     pose: >
       in-love expression, dreamy soft gaze looking upward, gently blushing cheeks, small
       happy smile, hands clasped near the cheek, head tilted, a few small hearts floating
@@ -232,6 +269,8 @@ gefuehle:
 
   - id: nervoes
     adjektiv: nervös
+    gruppe: zustaende
+    farbe: "#B8C7F0"
     pose: >
       nervous expression, tight uneven smile, eyes darting around, biting the lower lip,
       hands wringing together or fidgeting with a sleeve, a small sweat drop on the
@@ -245,6 +284,8 @@ gefuehle:
 
   - id: schuldig
     adjektiv: schuldig
+    gruppe: komplex
+    farbe: "#FFF0B3"
     pose: >
       guilty expression, downcast eyes, eyebrows tilted up in the middle, lips pressed
       together, head lowered, hands hidden behind the back, a broken cup or spilled item
@@ -258,6 +299,8 @@ gefuehle:
 
   - id: angeekelt
     adjektiv: angeekelt
+    gruppe: grundgefuehle
+    farbe: "#9E2F35"
     pose: >
       disgusted expression, wrinkled nose, raised upper lip, tongue slightly out, squinting
       eyes, head pulled back, one hand pinching the nose, other hand pushing something away
@@ -270,6 +313,8 @@ gefuehle:
 
   - id: dankbar
     adjektiv: dankbar
+    gruppe: sozial
+    farbe: "#5FA36A"
     pose: >
       grateful expression, warm gentle smile, soft glowing eyes, both hands pressed over
       the heart, a slight bow of the head, relaxed open posture
@@ -282,6 +327,8 @@ gefuehle:
 
   - id: gestresst
     adjektiv: gestresst
+    gruppe: zustaende
+    farbe: "#4A88C7"
     pose: >
       stressed expression, tense jaw, wide tired eyes, furrowed brows, one hand pressed
       on the forehead, other arm full of papers and objects, hunched shoulders, hurried
@@ -295,6 +342,8 @@ gefuehle:
 
   - id: ueberfordert
     adjektiv: überfordert
+    gruppe: komplex
+    farbe: "#F7C948"
     pose: >
       overwhelmed expression, wide frozen eyes, mouth slightly open, both hands on top of
       the head, standing in front of a towering pile of books or tasks, body stepping
@@ -308,6 +357,8 @@ gefuehle:
 
   - id: neugierig
     adjektiv: neugierig
+    gruppe: grundgefuehle
+    farbe: "#E9798F"
     pose: >
       curious expression, wide bright eyes, raised eyebrows, slight smile, head tilted
       forward and to the side, body leaning in, one finger pointing, other hand holding a
@@ -321,6 +372,8 @@ gefuehle:
 
   - id: beleidigt
     adjektiv: beleidigt
+    gruppe: sozial
+    farbe: "#6FB3A0"
     pose: >
       offended sulking expression, puffed cheeks, lips pushed out in a pout, eyes closed or
       looking away, nose lifted, arms crossed, back half turned away
@@ -333,6 +386,8 @@ gefuehle:
 
   - id: verwirrt
     adjektiv: verwirrt
+    gruppe: zustaende
+    farbe: "#8FA9E0"
     pose: >
       confused expression, one eyebrow raised and the other lowered, squinting eyes, mouth
       slightly open to one side, head tilted, one hand scratching the head, other hand
@@ -346,6 +401,8 @@ gefuehle:
 
   - id: hoffnungsvoll
     adjektiv: hoffnungsvoll
+    gruppe: komplex
+    farbe: "#EBD25A"
     pose: >
       hopeful expression, eyes looking up toward the light, gentle smile, slightly raised
       eyebrows, hands clasped in front of the chest with crossed fingers, chin lifted
@@ -358,6 +415,8 @@ gefuehle:
 
   - id: mutig
     adjektiv: mutig
+    gruppe: grundgefuehle
+    farbe: "#EB5A3C"
     pose: >
       brave expression, determined gaze, firm mouth with a small smile, strong level
       eyebrows, chest out, standing tall, one fist over the heart, one foot stepping
@@ -371,6 +430,8 @@ gefuehle:
 
   - id: genervt
     adjektiv: genervt
+    gruppe: sozial
+    farbe: "#A3C46A"
     pose: >
       annoyed expression, rolling eyes upward, one eyebrow raised, flat mouth pulled to
       the side, head tilted back, arms crossed, audible sigh, one hand raised palm out
@@ -384,6 +445,8 @@ gefuehle:
 
   - id: zufrieden
     adjektiv: zufrieden
+    gruppe: zustaende
+    farbe: "#6CB8C9"
     pose: >
       content expression, soft satisfied smile, relaxed face, eyes gently closed, leaning
       back with hands clasped behind the head, relaxed shoulders
@@ -396,6 +459,8 @@ gefuehle:
 
   - id: erleichtert
     adjektiv: erleichtert
+    gruppe: komplex
+    farbe: "#F5C46A"
     pose: >
       relieved expression, eyes closed, eyebrows relaxing upward, mouth open in a long
       exhale, one hand on the chest, shoulders dropping down from a raised position, body

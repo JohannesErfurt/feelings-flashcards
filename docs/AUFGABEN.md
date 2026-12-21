@@ -268,8 +268,8 @@ Abhängig von: T5.4
 ## M6 – Feinschliff (nach Bedarf)
 
 ### T6.1 Farbcodierung pro Gefühl
-- [ ] Jedes Gefühl hat in der Konfiguration eine Farbe; sie erscheint als Rand oder Farbfeld auf Vorder- und Rückseite.
-- [ ] Farben sind auch in Graustufen unterscheidbar oder abschaltbar.
+- [x] Jedes Gefühl hat in der Konfiguration eine Farbe; sie erscheint als Rand oder Farbfeld auf Vorder- und Rückseite. (Grundfarbe je Gruppe, eigener Ton je Gefühl, siehe `docs/kartendesign.md`)
+- [x] ~~Farben sind auch in Graustufen unterscheidbar oder abschaltbar.~~ Entfällt: nur Farbdruck vorgesehen (Entscheidung vom 21.12.2026).
 
 ### T6.2 Automatische Ähnlichkeitsprüfung
 - [ ] Gesichtsähnlichkeit Referenz ↔ Gefühlsbild wird per Face-Embedding gemessen; Bilder unter einem Schwellwert werden einmal automatisch neu erzeugt.

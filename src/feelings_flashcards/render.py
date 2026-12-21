@@ -1,4 +1,8 @@
-"""Einzelkarten rendern: Vorder- und Rückseite als PNG (Pillow), 300 dpi inkl. Beschnitt."""
+"""Einzelkarten rendern: Vorder- und Rückseite als PNG (Pillow), 300 dpi inkl. Beschnitt.
+
+Design siehe docs/kartendesign.md: farbiger Rand je Gefühl, cremefarbene Innenfläche,
+Rückseite mit Logo, Erklärung und Box „ZUM BEISPIEL“.
+"""
 
 from __future__ import annotations
 
@@ -14,15 +18,34 @@ from .models import Altersstufe, Emotion, PrintSettings
 ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 FONT_REGULAR = ASSETS_DIR / "AtkinsonHyperlegible-Regular.ttf"  # SIL OFL, siehe OFL.txt
 FONT_BOLD = ASSETS_DIR / "AtkinsonHyperlegible-Bold.ttf"
+LOGO_PFAD = ASSETS_DIR.parent / "logo.png"
 
-TEXT_RAND_MM = 6  # Abstand Text zur Schnittkante (mind. 3 mm laut Plan)
+TEXT_RAND_MM = 4  # Abstand Text zum farbigen Rand
 ADJEKTIV_RAND_MM = 3
 ZEILEN_FAKTOR = 1.3
-MIN_PT_STANDARD = 10
-MIN_PT_KLEIN = 14  # Kita und Grundschule
+MIN_PT_STANDARD = 9
+MIN_PT_KLEIN = 12  # Kita und Grundschule
 KLEINE_STUFEN = ("kita", "grundschule")
 SCHRITT_PT = 0.5
-TEXTFARBE = (40, 40, 40)
+
+# Kartendesign
+TEXTFARBE = (60, 50, 42)
+BRAUN = (123, 92, 64)
+CREME = (251, 247, 240)
+RAHMEN_MM = 3.5  # farbiger Rand innerhalb der Schnittkante (läuft in den Beschnitt)
+INNEN_RADIUS_MM = 3
+BILD_ABSTAND_MM = 2  # Bild zum farbigen Rand
+BILD_UNTEN_MM = 90  # Unterkante des Bilds, ab der oberen Schnittkante
+ADJEKTIV_MAX_PT = 26
+LOGO_BREITE_MM = 12
+LOGO_OBEN_MM = 6
+UEBERSCHRIFT_PT = 18
+BOX_RAND_MM = 8  # Beispielbox zur Schnittkante (seitlich)
+BOX_UNTEN_MM = 6
+BOX_INNEN_MM = 5  # Text in der Box zum Boxrand (seitlich)
+BOX_KOPF_MM = 6  # Platz für „ZUM BEISPIEL“
+BOX_FUSS_MM = 2
+LUECKE_MM = 3  # mindestens zwischen Erklärung und Box
 
 
 class TextTooLongError(Exception):
@@ -66,9 +89,14 @@ def _font(pfad: Path, groesse_px: float) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(pfad), max(1, round(groesse_px)))
 
 
-def _zeichne_mittig(bild: Image.Image, text: str, font, y_mitte: float, x_mitte: float) -> None:
-    draw = ImageDraw.Draw(bild)
-    draw.text((x_mitte, y_mitte), text, font=font, fill=TEXTFARBE, anchor="mm")
+def _rgb(hexwert: str) -> tuple[int, int, int]:
+    h = hexwert.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _aufhellen(farbe: tuple[int, int, int], anteil: float = 0.75) -> tuple[int, int, int]:
+    r, g, b = (round(c + (255 - c) * anteil) for c in farbe)
+    return r, g, b
 
 
 def _cover(bild: Image.Image, breite: int, hoehe: int) -> Image.Image:
@@ -103,33 +131,63 @@ def _adjektiv_groesse_standard(breite_px: int, pfad: Path) -> float:
     return passende_adjektivgroesse(adjektive, breite_px, pfad)
 
 
+def _grundkarte(emotion: Emotion, settings: PrintSettings) -> tuple[Image.Image, int]:
+    """Karte mit Beschnitt in der Gefühlsfarbe und cremefarbener Innenfläche.
+
+    Die Farbe läuft in den Beschnitt; die runden Außenecken entstehen nach dem
+    Zuschneiden mit einem Eckenrunder. Gibt (Bild, Beschnitt in px) zurück.
+    """
+    gw, gh, tw, th = karte_masse(settings)
+    b = mm_zu_px(settings.beschnitt_mm, settings.dpi)
+    r = mm_zu_px(RAHMEN_MM, settings.dpi)
+    karte = Image.new("RGB", (gw, gh), _rgb(emotion.farbe))
+    ImageDraw.Draw(karte).rounded_rectangle(
+        [b + r, b + r, b + tw - r, b + th - r],
+        radius=mm_zu_px(INNEN_RADIUS_MM, settings.dpi),
+        fill=CREME,
+    )
+    return karte, b
+
+
+def _speichern(karte: Image.Image, settings: PrintSettings) -> bytes:
+    buf = io.BytesIO()
+    karte.save(buf, "PNG", dpi=(settings.dpi, settings.dpi))
+    return buf.getvalue()
+
+
 def render_front(
     bild_png: bytes,
     emotion: Emotion,
     settings: PrintSettings,
     font_pfad: Path = FONT_BOLD,
 ) -> bytes:
-    """Vorderseite: Bild oben (80 × 95 mm, mittig, unverzerrt), Adjektiv darunter."""
-    gw, gh, tw, th = karte_masse(settings)
-    b = mm_zu_px(settings.beschnitt_mm, settings.dpi)
-    karte = Image.new("RGB", (gw, gh), "white")
-
-    bild_w = mm_zu_px(settings.karte_breite_mm, settings.dpi)
-    bild_h = mm_zu_px(settings.bild_hoehe_mm, settings.dpi)
+    """Vorderseite: farbiger Rand, Bild oben (unverzerrt, runde Ecken), Adjektiv darunter."""
+    _, _, tw, th = karte_masse(settings)
+    dpi = settings.dpi
+    karte, b = _grundkarte(emotion, settings)
+    innen = mm_zu_px(RAHMEN_MM + BILD_ABSTAND_MM, dpi)
+    bild_w = tw - 2 * innen
+    bild_h = mm_zu_px(BILD_UNTEN_MM, dpi) - innen
     with Image.open(io.BytesIO(bild_png)) as src:
         zuschnitt = _cover(src.convert("RGB"), bild_w, bild_h)
-    karte.paste(zuschnitt, (b, b))
+    maske = Image.new("L", (bild_w, bild_h), 0)
+    ImageDraw.Draw(maske).rounded_rectangle(
+        [0, 0, bild_w - 1, bild_h - 1], radius=mm_zu_px(INNEN_RADIUS_MM - 0.5, dpi), fill=255
+    )
+    karte.paste(zuschnitt, (b + innen, b + innen), maske)
 
     # Adjektiv in der Restfläche unter dem Bild
-    band_top = b + bild_h
-    band_h = th - bild_h
-    breite_text = tw - 2 * mm_zu_px(ADJEKTIV_RAND_MM, settings.dpi)
-    groesse = _adjektiv_groesse_standard(breite_text, font_pfad)
+    band_top = b + mm_zu_px(BILD_UNTEN_MM, dpi)
+    band_h = th - mm_zu_px(BILD_UNTEN_MM + RAHMEN_MM, dpi)
+    breite_text = tw - 2 * mm_zu_px(RAHMEN_MM + ADJEKTIV_RAND_MM, dpi)
+    groesse = min(
+        _adjektiv_groesse_standard(breite_text, font_pfad), pt_zu_px(ADJEKTIV_MAX_PT, dpi)
+    )
     font = _font(font_pfad, groesse)
-    _zeichne_mittig(karte, emotion.adjektiv, font, band_top + band_h / 2, b + tw / 2)
-    buf = io.BytesIO()
-    karte.save(buf, "PNG", dpi=(settings.dpi, settings.dpi))
-    return buf.getvalue()
+    ImageDraw.Draw(karte).text(
+        (b + tw / 2, band_top + band_h / 2), emotion.adjektiv, font=font, fill=BRAUN, anchor="mm"
+    )
+    return _speichern(karte, settings)
 
 
 def _umbrechen(text: str, font, breite_px: float, draw: ImageDraw.ImageDraw) -> list[str]:
@@ -151,34 +209,64 @@ def _umbrechen(text: str, font, breite_px: float, draw: ImageDraw.ImageDraw) -> 
     return zeilen
 
 
+@lru_cache(maxsize=1)
+def _logo() -> Image.Image:
+    with Image.open(LOGO_PFAD) as bild:
+        logo = bild.convert("RGBA")
+    return logo.crop(logo.getbbox())
+
+
+def _logo_hoehe_px(dpi: int) -> int:
+    logo = _logo()
+    return round(mm_zu_px(LOGO_BREITE_MM, dpi) * logo.height / logo.width)
+
+
+def _kopf_hoehe_px(dpi: int) -> int:
+    """Logo, Überschrift und Strich, gemessen ab der oberen Schnittkante."""
+    return (
+        mm_zu_px(LOGO_OBEN_MM + 3, dpi)
+        + _logo_hoehe_px(dpi)
+        + round(pt_zu_px(UEBERSCHRIFT_PT, dpi))
+        + mm_zu_px(1.5 + 3.5, dpi)
+    )
+
+
+@dataclass(frozen=True)
+class RueckseitenLayout:
+    pt: float
+    erklaerung: list[str]
+    beispiel: list[str]
+
+
 def _layout_rueckseite(
     texte: Texte,
     altersstufe: Altersstufe,
     settings: PrintSettings,
     font_pfad: Path,
-) -> tuple[float, list[tuple[str, bool]]]:
-    """Ermittelt die größte passende Schriftgröße (pt) und die Zeilen.
+) -> RueckseitenLayout:
+    """Größte passende Schriftgröße (pt) mit den Zeilen für Erklärung und Beispielbox.
 
-    Gibt (pt, [(zeile, ist_beispiel), ...]) zurück oder wirft TextTooLongError.
+    Wirft TextTooLongError, wenn der Text auch in der kleinsten Schrift nicht passt.
     """
     _, _, tw, th = karte_masse(settings)
-    breite = tw - 2 * mm_zu_px(TEXT_RAND_MM, settings.dpi)
-    hoehe_text = th - 2 * mm_zu_px(TEXT_RAND_MM, settings.dpi) - mm_zu_px(24, settings.dpi)
+    dpi = settings.dpi
+    breite = tw - 2 * mm_zu_px(RAHMEN_MM + TEXT_RAND_MM, dpi)
+    breite_box = tw - 2 * mm_zu_px(BOX_RAND_MM + BOX_INNEN_MM, dpi)
+    verfuegbar = (
+        th
+        - _kopf_hoehe_px(dpi)
+        - mm_zu_px(BOX_UNTEN_MM + BOX_KOPF_MM + BOX_FUSS_MM + LUECKE_MM, dpi)
+    )
     minimum = MIN_PT_KLEIN if altersstufe.name in KLEINE_STUFEN else MIN_PT_STANDARD
     pt = float(altersstufe.schriftgroesse_pt)
-    probe = Image.new("RGB", (1, 1))
-    draw = ImageDraw.Draw(probe)
+    draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     while pt >= minimum - 1e-9:
-        font = _font(font_pfad, pt_zu_px(pt, settings.dpi))
-        zeilen: list[tuple[str, bool]] = []
-        for text, ist_beispiel in ((texte.beschreibung, False), (texte.beispiel, True)):
-            if zeilen:
-                zeilen.append(("", False))  # Abstand zwischen den Absätzen
-            for z in _umbrechen(text, font, breite, draw):
-                zeilen.append((z, ist_beispiel))
-        zeilenhoehe = pt_zu_px(pt, settings.dpi) * ZEILEN_FAKTOR
-        if len(zeilen) * zeilenhoehe <= hoehe_text:
-            return pt, zeilen
+        font = _font(font_pfad, pt_zu_px(pt, dpi))
+        erklaerung = _umbrechen(texte.beschreibung, font, breite, draw)
+        beispiel = _umbrechen(texte.beispiel, font, breite_box, draw)
+        zeilenhoehe = pt_zu_px(pt, dpi) * ZEILEN_FAKTOR
+        if (len(erklaerung) + len(beispiel)) * zeilenhoehe <= verfuegbar:
+            return RueckseitenLayout(pt, erklaerung, beispiel)
         pt -= SCHRITT_PT
     raise TextTooLongError(
         f"Der Text passt auch mit {minimum} pt nicht auf die Karte. Bitte kürzen."
@@ -206,36 +294,62 @@ def render_back(
     font_regular: Path = FONT_REGULAR,
     font_bold: Path = FONT_BOLD,
 ) -> bytes:
-    """Rückseite: Adjektiv als Überschrift, Beschreibung, Beispiel. Gleiche Größe wie vorne."""
-    gw, gh, tw, th = karte_masse(settings)
-    b = mm_zu_px(settings.beschnitt_mm, settings.dpi)
-    rand = mm_zu_px(TEXT_RAND_MM, settings.dpi)
-    karte = Image.new("RGB", (gw, gh), "white")
+    """Rückseite: Logo, Adjektiv, Strich, Erklärung und unten die Box „ZUM BEISPIEL“."""
+    _, _, tw, th = karte_masse(settings)
+    dpi = settings.dpi
+    farbe = _rgb(emotion.farbe)
+    karte, b = _grundkarte(emotion, settings)
     draw = ImageDraw.Draw(karte)
+    mitte = b + tw / 2
+    layout = _layout_rueckseite(texte, altersstufe, settings, font_regular)
 
-    # Überschrift
-    ueber_px = pt_zu_px(altersstufe.schriftgroesse_pt * 1.6, settings.dpi)
+    # Logo
+    lw = mm_zu_px(LOGO_BREITE_MM, dpi)
+    logo = _logo().resize((lw, _logo_hoehe_px(dpi)), Image.LANCZOS)
+    y = b + mm_zu_px(LOGO_OBEN_MM, dpi)
+    karte.paste(logo, (round(mitte - lw / 2), y), logo)
+    y += logo.height + mm_zu_px(3, dpi)
+
+    # Überschrift und Strich
+    ueber_px = pt_zu_px(UEBERSCHRIFT_PT, dpi)
     ueber_font = _font(font_bold, ueber_px)
-    breite_ueber = tw - 2 * rand
+    breite_ueber = tw - 2 * mm_zu_px(RAHMEN_MM + TEXT_RAND_MM, dpi)
     while draw.textlength(emotion.adjektiv, font=ueber_font) > breite_ueber and ueber_px > 20:
         ueber_px -= 2
         ueber_font = _font(font_bold, ueber_px)
-    _zeichne_mittig(karte, emotion.adjektiv, ueber_font, b + rand + mm_zu_px(8, settings.dpi),
-                    b + tw / 2)  # fmt: skip
+    draw.text((mitte, y), emotion.adjektiv, font=ueber_font, fill=BRAUN, anchor="mt")
+    y += round(pt_zu_px(UEBERSCHRIFT_PT, dpi)) + mm_zu_px(1.5, dpi)
+    strich = mm_zu_px(8, dpi)
+    draw.line([mitte - strich, y, mitte + strich, y], fill=farbe, width=mm_zu_px(0.6, dpi))
+    y += mm_zu_px(3.5, dpi)
 
-    # Fließtext
-    pt, zeilen = _layout_rueckseite(texte, altersstufe, settings, font_regular)
-    font = _font(font_regular, pt_zu_px(pt, settings.dpi))
-    zeilenhoehe = pt_zu_px(pt, settings.dpi) * ZEILEN_FAKTOR
-    y = b + rand + mm_zu_px(24, settings.dpi)
-    for zeile, _ in zeilen:
-        if zeile:
-            draw.text((b + rand, y), zeile, font=font, fill=TEXTFARBE, anchor="la")
+    # Erklärung
+    font = _font(font_regular, pt_zu_px(layout.pt, dpi))
+    zeilenhoehe = pt_zu_px(layout.pt, dpi) * ZEILEN_FAKTOR
+    for zeile in layout.erklaerung:
+        draw.text((mitte, y), zeile, font=font, fill=TEXTFARBE, anchor="mt")
         y += zeilenhoehe
 
-    buf = io.BytesIO()
-    karte.save(buf, "PNG", dpi=(settings.dpi, settings.dpi))
-    return buf.getvalue()
+    # Beispielbox unten
+    box_h = round(mm_zu_px(BOX_KOPF_MM + BOX_FUSS_MM, dpi) + len(layout.beispiel) * zeilenhoehe)
+    box_unten = b + th - mm_zu_px(BOX_UNTEN_MM, dpi)
+    box_oben = box_unten - box_h
+    rand = mm_zu_px(BOX_RAND_MM, dpi)
+    draw.rounded_rectangle(
+        [b + rand, box_oben, b + tw - rand, box_unten],
+        radius=mm_zu_px(INNEN_RADIUS_MM, dpi),
+        fill=_aufhellen(farbe),
+    )
+    kopf_font = _font(font_bold, pt_zu_px(max(8.0, layout.pt * 0.72), dpi))
+    draw.text(
+        (mitte, box_oben + mm_zu_px(2.5, dpi)), "ZUM BEISPIEL", font=kopf_font, fill=BRAUN,
+        anchor="mt",
+    )  # fmt: skip
+    yb = box_oben + mm_zu_px(BOX_KOPF_MM, dpi)
+    for zeile in layout.beispiel:
+        draw.text((mitte, yb), zeile, font=font, fill=TEXTFARBE, anchor="mt")
+        yb += zeilenhoehe
+    return _speichern(karte, settings)
 
 
 def beschneiden(bild_png: bytes, settings: PrintSettings) -> Image.Image:

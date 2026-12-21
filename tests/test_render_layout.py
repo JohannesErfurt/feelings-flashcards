@@ -82,12 +82,42 @@ def test_vorderseite_bild_wird_nicht_verzerrt():
     quadrat.save(buf, "PNG")
     png = render_front(buf.getvalue(), _emotion(), settings, font_pfad=TESTFONT_BOLD)
     img = Image.open(io.BytesIO(png)).convert("RGB")
-    # Bildbereich 945 × 1122 px, Quadrat 400 px skaliert auf 2,8 → Kreis Radius 280 px,
-    # Mittelpunkt bei (24 + 472, 24 + 561). Ein Strecken würde den Kreis verformen.
-    mx, my = 24 + 472, 24 + 561
+    # Bildbereich 815 × 998 px ab (89, 89); Quadrat 400 px skaliert auf 2,495 → Kreis
+    # Radius ≈ 250 px um (496, 588), waagerecht und senkrecht gleich (kein Strecken).
+    mx, my = 89 + 407, 89 + 499
     assert img.getpixel((mx, my)) == (0, 0, 0)
-    assert img.getpixel((mx - 270, my)) == (0, 0, 0)  # innerhalb des Radius
-    assert img.getpixel((mx - 290, my)) == (255, 255, 255)  # außerhalb des Radius
+    for dx, dy in ((240, 0), (0, 240)):
+        assert img.getpixel((mx - dx, my - dy)) == (0, 0, 0)  # innerhalb des Radius
+    for dx, dy in ((260, 0), (0, 260)):
+        assert img.getpixel((mx - dx, my - dy)) == (255, 255, 255)  # außerhalb
+
+
+@needs_font
+def test_rand_in_gefuehlsfarbe_vorne_und_hinten():
+    settings = lade_print_settings()
+    e = _emotion("schuechtern")
+    farbe = tuple(int(e.farbe[i : i + 2], 16) for i in (1, 3, 5))
+    vorne = Image.open(io.BytesIO(render_front(_bild(), e, settings, TESTFONT_BOLD)))
+    texte = Texte("Ich bin schüchtern.", "Wenn ich neu in der Klasse bin.")
+    hinten = Image.open(io.BytesIO(
+        render_back(e, texte, _stufe("grundschule"), settings, TESTFONT_REGULAR, TESTFONT_BOLD)
+    ))  # fmt: skip
+    for bild in (vorne, hinten):
+        bild = bild.convert("RGB")
+        assert bild.getpixel((5, 5)) == farbe  # Beschnitt
+        assert bild.getpixel((24 + 20, 700)) == farbe  # Rand innerhalb der Schnittkante
+        assert bild.getpixel((496, 500)) != farbe  # Innenfläche
+
+
+def test_farben_je_gruppe_und_eindeutig():
+    gefuehle = lade_emotion_set().gefuehle
+    farben = [g.farbe.upper() for g in gefuehle]
+    assert len(set(farben)) == 32
+    gruppen = ["grundgefuehle", "sozial", "zustaende", "komplex"]
+    for i, g in enumerate(gefuehle):
+        assert g.gruppe == gruppen[i % 4], g.id  # Reihenfolge = Tabelle zeilenweise
+    for gruppe in gruppen:
+        assert sum(g.gruppe == gruppe for g in gefuehle) == 8
 
 
 # --- T2.2 Rückseite ----------------------------------------------------------
@@ -115,11 +145,11 @@ def test_rueckseite_kurz_und_lang_und_zu_lang():
 
 
 @needs_font
-def test_kita_mindestgroesse_14pt():
+def test_kita_mindestgroesse():
     settings = lade_print_settings()
     kita = _stufe("kita")
     viel = Texte(" ".join(["Mein Bauch kribbelt sehr doll."] * 30), "Ja.")
-    assert not fits(viel, kita, settings, TESTFONT_REGULAR)  # auch mit 14 pt zu viel
+    assert not fits(viel, kita, settings, TESTFONT_REGULAR)  # auch in der kleinsten Schrift zu viel
 
 
 # --- T2.3 Bögen ---------------------------------------------------------------
