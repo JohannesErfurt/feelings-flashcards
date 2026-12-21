@@ -226,3 +226,32 @@ def test_kartengroesse_im_pdf_80_mal_120_mm():
     assert any(abs(b - 80 / 25.4 * 72) < tol for b in breiten)
     assert any(abs(h - 120 / 25.4 * 72) < tol for h in hoehen)
     assert re.search(r"Do", str(inhalt)) is not None  # Bild wird platziert
+
+
+# --- T2.5 Testdruck: nummerierte Karten, Messskalen -----------------------------
+
+
+@needs_font
+def test_testkarte_hat_kartengroesse_mit_beschnitt():
+    from feelings_flashcards.layout import testkarte
+
+    settings = lade_print_settings()
+    vorne = Image.open(io.BytesIO(testkarte(settings, 7, "vorne")))
+    hinten = Image.open(io.BytesIO(testkarte(settings, 7, "hinten")))
+    assert vorne.size == hinten.size == (992, 1465)
+    assert vorne.tobytes() != hinten.tobytes()
+
+
+def test_kalibrierung_mit_korrektur_verschiebt_nur_die_rueckseite():
+    import re
+
+    def inhalt(pdf, seite):
+        return PdfReader(io.BytesIO(pdf)).pages[seite].get_contents().get_data()
+
+    ohne = kalibrier_pdf(PrintSettings(versatz_x_mm=1.0, versatz_y_mm=-0.5))
+    mit = kalibrier_pdf(PrintSettings(versatz_x_mm=1.0, versatz_y_mm=-0.5), mit_korrektur=True)
+    assert inhalt(ohne, 0) == inhalt(mit, 0)
+    assert inhalt(ohne, 1) != inhalt(mit, 1)
+    # Mittelkreuz (105 / 148,5 mm) liegt mit Korrektur bei 106 / 148 mm
+    mitte_x = f"{106 * 72 / 25.4:.2f}"[:5]
+    assert re.search(mitte_x.encode(), inhalt(mit, 1))

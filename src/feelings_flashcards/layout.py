@@ -156,30 +156,161 @@ def platzhalter_karte(settings: PrintSettings, farbe: str) -> bytes:
     return buf.getvalue()
 
 
-def kalibrier_pdf(settings: PrintSettings, ziel: Path | None = None) -> bytes:
-    """Kalibrierseite: Fadenkreuze an den Kartenecken und mm-Skala am oberen Rand.
+def testkarte(settings: PrintSettings, nr: int, seite: str) -> bytes:
+    """Nummerierte Testkarte mit Beschnitt für den Testdruck.
 
-    Vorne und hinten gleich. Die Rückseite wird OHNE Versatzkorrektur gezeichnet, damit
-    der Drucker-Versatz sichtbar ist.
+    Zeigt die Kartennummer und „vorne“ bzw. „hinten“, so dass man nach dem Druck prüft, ob
+    jede Rückseite hinter ihrer Vorderseite liegt. Ein Rahmen 3 mm innerhalb der Schnittkante
+    macht Versatz und schiefen Schnitt sichtbar.
+    """
+    from PIL import ImageDraw, ImageFont
+
+    from .render import FONT_BOLD, mm_zu_px
+
+    gw, gh, tw, th = karte_masse(settings)
+    b = (gw - tw) // 2
+    farben = ["#fde2e2", "#e2f0fd", "#e6f7e2", "#fdf3dc"] if seite == "vorne" else ["#eeeeee"]
+    karte = Image.new("RGB", (gw, gh), farben[(nr - 1) % len(farben)])
+    zeichnen = ImageDraw.Draw(karte)
+    rand = mm_zu_px(3, settings.dpi)
+    zeichnen.rectangle(
+        (b + rand, b + rand, b + tw - rand, b + th - rand), outline="#333333", width=4
+    )
+    gross = ImageFont.truetype(str(FONT_BOLD), mm_zu_px(40, settings.dpi))
+    klein = ImageFont.truetype(str(FONT_BOLD), mm_zu_px(8, settings.dpi))
+    mitte = gw / 2
+    zeichnen.text((mitte, gh * 0.42), str(nr), font=gross, fill="#222222", anchor="mm")
+    zeichnen.text((mitte, gh * 0.66), seite, font=klein, fill="#222222", anchor="mm")
+    # Pfeil nach oben als Form (die Schrift hat kein Dreieckszeichen), darunter „oben“
+    spitze = b + rand + mm_zu_px(4, settings.dpi)
+    breite = mm_zu_px(4, settings.dpi)
+    zeichnen.polygon(
+        [
+            (mitte, spitze),
+            (mitte - breite / 2, spitze + breite),
+            (mitte + breite / 2, spitze + breite),
+        ],
+        fill="#666666",
+    )
+    zeichnen.text((mitte, spitze + breite + mm_zu_px(4, settings.dpi)), "oben", font=klein,
+                  fill="#666666", anchor="mm")  # fmt: skip
+    buf = io.BytesIO()
+    karte.save(buf, "PNG", dpi=(settings.dpi, settings.dpi))
+    return buf.getvalue()
+
+
+def _kreuzpunkte(settings: PrintSettings) -> list[tuple[float, float]]:
+    links, oben, w, h = _grid(settings)
+    return [
+        (x, y) for y in (oben, oben + h, oben + 2 * h) for x in (links, links + w, links + 2 * w)
+    ]
+
+
+MESSPUNKTE = (0, 2, 4, 6, 8)  # Ecken und Mitte des Rasters (Index in _kreuzpunkte)
+SKALA_MM = 5
+
+
+def _mm(x: float) -> float:
+    return x * 72 / 25.4
+
+
+LINEAL_ABSTAND_MM = 4  # Lineale liegen neben dem Kreuz, nicht darauf
+
+
+def _messskala(c: canvas.Canvas, x: float, y: float) -> None:
+    """Zwei Lineale ±5 mm um das Kreuz (x, y), Striche alle 0,5 mm, Zahlen alle 2 mm.
+
+    Waagerechtes Lineal 4 mm unter dem Kreuz → versatz_x (nach rechts +).
+    Senkrechtes Lineal 4 mm links vom Kreuz → versatz_y (nach unten +).
+    Abgelesen wird, wo die lange Linie des Vorderseiten-Kreuzes das Lineal schneidet.
+    """
+    lx = y + LINEAL_ABSTAND_MM  # Höhe des waagerechten Lineals
+    ly = x - LINEAL_ABSTAND_MM  # x-Lage des senkrechten Lineals
+    c.setLineWidth(0.3)
+    c.line(_mm(x - SKALA_MM), _mm(A4_H_MM - lx), _mm(x + SKALA_MM), _mm(A4_H_MM - lx))
+    c.line(_mm(ly), _mm(A4_H_MM - (y - SKALA_MM)), _mm(ly), _mm(A4_H_MM - (y + SKALA_MM)))
+    c.setLineWidth(0.2)
+    c.setFont("Helvetica", 4.5)
+    for halbe in range(-SKALA_MM * 2, SKALA_MM * 2 + 1):
+        d = halbe / 2
+        if halbe % 4 == 0:
+            lang = 2.0
+        elif halbe % 2 == 0:
+            lang = 1.3
+        else:
+            lang = 0.7
+        c.line(_mm(x + d), _mm(A4_H_MM - lx), _mm(x + d), _mm(A4_H_MM - lx - lang))
+        c.line(_mm(ly), _mm(A4_H_MM - (y + d)), _mm(ly - lang), _mm(A4_H_MM - (y + d)))
+        if halbe % 4 == 0:
+            text = "0" if d == 0 else f"{d:+.0f}"
+            c.drawCentredString(_mm(x + d), _mm(A4_H_MM - lx - 3.8), text)
+            c.drawRightString(_mm(ly - 2.4), _mm(A4_H_MM - (y + d)) - 1.5, text)
+    c.setFont("Helvetica", 4)
+    c.drawString(_mm(x + SKALA_MM + 0.8), _mm(A4_H_MM - lx) - 1.3, "x")
+    c.drawCentredString(_mm(ly), _mm(A4_H_MM - (y - SKALA_MM - 1.2)), "y")
+
+
+def kalibrier_pdf(
+    settings: PrintSettings, ziel: Path | None = None, mit_korrektur: bool = False
+) -> bytes:
+    """Kalibrierseite zum Messen des Drucker-Versatzes (2 Seiten: vorne, hinten).
+
+    Vorne: Fadenkreuze an allen Kartenecken. Hinten: dieselben Kreuze mit Messskalen (±5 mm,
+    Striche alle 0,5 mm). Gegen das Licht gehalten liest man auf der Rückseite ab, wo das Kreuz
+    der Vorderseite durchscheint: der Wert auf der waagerechten Skala ist `versatz_x_mm`, der
+    auf der senkrechten Skala `versatz_y_mm` (nach unten positiv).
+
+    mit_korrektur: Rückseite mit dem Versatz aus den Einstellungen zeichnen, um eine
+    eingetragene Korrektur zu prüfen (dann sollte überall etwa 0 abzulesen sein).
     """
     puffer = io.BytesIO()
-    c = canvas.Canvas(puffer, pagesize=(A4_B_MM * 72 / 25.4, A4_H_MM * 72 / 25.4))
-    for _seite in ("vorne", "hinten"):
-        links, oben, w, h = _grid(settings)
+    c = canvas.Canvas(puffer, pagesize=(_mm(A4_B_MM), _mm(A4_H_MM)))
+    punkte = _kreuzpunkte(settings)
+    for seite in ("vorne", "hinten"):
+        dx = dy = 0.0
+        if seite == "hinten" and mit_korrektur:
+            dx, dy = settings.versatz_x_mm, settings.versatz_y_mm
         c.setLineWidth(0.4)
-        for x in (links, links + w, links + 2 * w):
-            for y in (oben, oben + h, oben + 2 * h):
-                px = x * 72 / 25.4
-                py = (A4_H_MM - y) * 72 / 25.4
-                c.line(px - 4 * 72 / 25.4, py, px + 4 * 72 / 25.4, py)
-                c.line(px, py - 4 * 72 / 25.4, px, py + 4 * 72 / 25.4)
-        # mm-Skala am oberen Rand, jede 10 mm lang Strich
-        for mm in range(0, A4_B_MM + 1):
-            x = mm * 72 / 25.4
-            laenge = 3 if mm % 10 else 6
-            c.line(x, (A4_H_MM - 10) * 72 / 25.4, x, (A4_H_MM - 10 - laenge * 0.5) * 72 / 25.4)
+        arm = 10 if seite == "vorne" else 2
+        for x, y in punkte:
+            x, y = x + dx, y + dy
+            c.line(_mm(x - arm), _mm(A4_H_MM - y), _mm(x + arm), _mm(A4_H_MM - y))
+            c.line(_mm(x), _mm(A4_H_MM - y - arm), _mm(x), _mm(A4_H_MM - y + arm))
+        if seite == "hinten":
+            for i in MESSPUNKTE:
+                x, y = punkte[i]
+                _messskala(c, x + dx, y + dy)
+        # mm-Lineal am oberen Rand (zum Nachmessen der 100-%-Skalierung)
+        c.setLineWidth(0.3)
+        for mm in range(10, A4_B_MM - 9):
+            laenge = 3 if mm % 10 == 0 else (2 if mm % 5 == 0 else 1)
+            c.line(_mm(mm), _mm(A4_H_MM - 8), _mm(mm), _mm(A4_H_MM - 8 - laenge))
+        c.setFont("Helvetica", 6)
+        for mm in range(10, A4_B_MM - 9, 10):
+            c.drawCentredString(_mm(mm), _mm(A4_H_MM - 14), str(mm))
+        c.setFont("Helvetica-Bold", 9)
+        titel = "VORNE" if seite == "vorne" else "HINTEN"
+        if seite == "hinten" and mit_korrektur:
+            titel += f" (mit Korrektur x={dx:+.2f} mm, y={dy:+.2f} mm)"
+        c.drawString(_mm(10), _mm(A4_H_MM - 20), f"{titel} – Kalibrierung")
         c.setFont("Helvetica", 7)
-        c.drawString(4 * 72 / 25.4, (A4_H_MM - 16) * 72 / 25.4, f"{_seite.upper()} – Kalibrierung")
+        if seite == "vorne":
+            hinweise = [
+                "Beidseitig drucken, Spiegelung an der langen Kante, Skalierung 100 % "
+                "(„Tatsächliche Größe“).",
+                "Prüfen: Das Lineal oben misst von 10 bis 200 genau 190 mm.",
+            ]
+        else:
+            hinweise = [
+                "Blatt mit dieser Seite zu dir gegen ein Fenster halten. An jeder Skala ablesen, "
+                "wo das durchscheinende Kreuz der Vorderseite liegt:",
+                "waagerechte Skala → versatz_x_mm, senkrechte Skala → versatz_y_mm "
+                "(mit Vorzeichen, Mittelwert der 5 Skalen).",
+                "Werte in config/print.yaml eintragen; Kontrolle: flashcards calibrate "
+                "--mit-korrektur (dann überall etwa 0).",
+            ]
+        for i, zeile in enumerate(hinweise):
+            c.drawString(_mm(10), _mm(14 - 3.5 * i), zeile)
         c.showPage()
     c.save()
     daten = puffer.getvalue()

@@ -1,7 +1,9 @@
 """Rückseitentexte: Anbindung an Textmodelle auf Vertex AI, Validierung, Fallback.
 
-Gemini-Modelle laufen über google-genai, Claude-Modelle über AnthropicVertex. Bei jedem
-Fehler wird der Standardtext der Altersstufe verwendet; der Lauf bricht nicht ab.
+Die allgemeine Erklärung eines Gefühls ist fest (`beschreibung_standard` je Altersstufe);
+das Textmodell schreibt nur den persönlichen Beispielsatz. Gemini-Modelle laufen über
+google-genai, Claude-Modelle über AnthropicVertex. Bei jedem Fehler wird das Standardbeispiel
+verwendet; der Lauf bricht nicht ab.
 """
 
 from __future__ import annotations
@@ -30,10 +32,9 @@ class TextAntwort(BaseModel):
 
     model_config = {"extra": "forbid"}
 
-    beschreibung: str = Field(min_length=1)
     beispiel: str = Field(min_length=1)
 
-    @field_validator("beschreibung", "beispiel")
+    @field_validator("beispiel")
     @classmethod
     def _glatt(cls, wert: str) -> str:
         wert = " ".join(wert.split())
@@ -46,8 +47,9 @@ class TextAntwortUngueltig(Exception):
     """Die Modellantwort ist kein gültiges JSON nach dem Schema."""
 
 
-def parse_antwort(roh: str) -> Texte:
-    """Liest JSON aus der Antwort (auch mit Markdown-Zaun) und prüft das Schema."""
+def parse_antwort(roh: str) -> str:
+    """Liest den Beispielsatz aus der JSON-Antwort (auch mit Markdown-Zaun) und prüft das
+    Schema."""
     text = roh.strip()
     zaun = re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.DOTALL)
     if zaun:
@@ -60,7 +62,7 @@ def parse_antwort(roh: str) -> Texte:
         antwort = TextAntwort.model_validate(daten)
     except ValidationError as exc:
         raise TextAntwortUngueltig(f"Schema verletzt: {exc.errors()[0]['msg']}") from None
-    return Texte(antwort.beschreibung, antwort.beispiel)
+    return antwort.beispiel
 
 
 def ist_claude(modell: str) -> bool:
@@ -127,6 +129,18 @@ class TextErgebnis:
     grund: str = ""
 
 
+def fallback_beispiel(hinweis: str) -> str:
+    """Beispielsatz für den Fallback aus `beispiel_hinweis`.
+
+    Enthält der Hinweis selbst schon „zum Beispiel“, entfällt das vorangestellte
+    „Zum Beispiel:“, damit es nicht doppelt im Satz steht.
+    """
+    hinweis = hinweis.strip().rstrip(".")
+    if "zum beispiel" in hinweis.lower():
+        return f"{hinweis[:1].upper()}{hinweis[1:]}."
+    return f"Zum Beispiel: {hinweis}."
+
+
 class TextGenerator:
     """Erzeugt Rückseitentexte mit Fallback.
 
@@ -160,10 +174,11 @@ class TextGenerator:
     ) -> TextErgebnis:
         grund = ""
         # 1. Versuch mit Modell (ohne automatische Wiederholung, außer ausdrücklich gesetzt)
+        erklaerung = emotion.beschreibung_standard.fuer(stufe.name)
         prompt = build_text_prompt(person, stufe, emotion, kontext)
         for _versuch in range(self.max_wiederholungen + 1):
             try:
-                texte = parse_antwort(self.provider.aufruf(prompt))
+                texte = Texte(erklaerung, parse_antwort(self.provider.aufruf(prompt)))
             except TextAntwortUngueltig as exc:
                 grund = str(exc)
                 log.warning("modell=%s ergebnis=ungueltig (%s)", self.provider.modell, grund)
@@ -185,7 +200,7 @@ class TextGenerator:
                 break
             kurz_prompt = build_text_prompt(person, stufe, emotion, kontext, kuerzen=True)
             try:
-                texte = parse_antwort(self.provider.aufruf(kurz_prompt))
+                texte = Texte(erklaerung, parse_antwort(self.provider.aufruf(kurz_prompt)))
             except Exception as exc:  # noqa: BLE001
                 grund = f"Kürzung fehlgeschlagen: {type(exc).__name__}: {exc}"
                 break
@@ -194,7 +209,7 @@ class TextGenerator:
             grund = "Kürzung immer noch zu lang"
             break
 
-        # 3. Fallback: Standardtext der Altersstufe
+        # 3. Fallback: feste Erklärung und Standardbeispiel
         standard = self.fallback(emotion, stufe)
         log.warning("fallback fuer %s/%s: %s", emotion.id, stufe.name, grund)
         return TextErgebnis(standard, "fallback", grund)
@@ -202,7 +217,7 @@ class TextGenerator:
     def fallback(self, emotion: Emotion, stufe: Altersstufe) -> Texte:
         texte = Texte(
             beschreibung=emotion.beschreibung_standard.fuer(stufe.name),
-            beispiel=f"Zum Beispiel: {emotion.beispiel_hinweis}.",
+            beispiel=fallback_beispiel(emotion.beispiel_hinweis),
         )
         if not fits(texte, stufe, self.settings, self.font_pfad):
             raise TextTooLongError(

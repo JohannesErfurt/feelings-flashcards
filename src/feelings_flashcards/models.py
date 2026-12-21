@@ -60,6 +60,7 @@ class Altersstufe(_Strikt):
     alter_bis: int | None = None  # None = nach oben offen
     max_saetze: int = Field(ge=1)
     max_woerter_pro_satz: int = Field(ge=1)
+    beispiel_max_woerter: int = Field(ge=1)
     perspektive: str
     schriftgroesse_pt: float = Field(gt=0)
     stilhinweise: str

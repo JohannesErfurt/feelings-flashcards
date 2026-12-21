@@ -10,10 +10,10 @@ gefuehle:
       joyful expression, wide open smile showing teeth, bright eyes, raised cheeks,
       arms thrown up in the air, one foot lifted as if jumping, relaxed open body
     beschreibung_standard:
-      kita: "Ich bin fröhlich. Ich möchte hüpfen und lachen."
-      grundschule: "Wenn ich fröhlich bin, kribbelt es in meinem Bauch. Ich lache viel und mag alle um mich herum."
-      jugendliche: "Wenn ich fröhlich bin, fühlt sich alles leichter an. Ich lache viel und habe Lust auf andere Leute. Das Gefühl zeigt mir, was mir guttut."
-      erwachsene: "Fröhlichkeit spüre ich als Leichtigkeit in Brust und Schultern. Ich lächle von selbst und habe mehr Energie für andere. Sie zeigt mir, was mir guttut, und ich darf sie bewusst genießen."
+      kita: "Fröhlich sein fühlt sich an wie Hüpfen im Bauch. Ich bin fröhlich, wenn wir zusammen spielen und lachen. Das zeigt mir, was mir guttut."
+      grundschule: "Fröhlich sein fühlt sich an, als ob mein Bauch vor Freude hüpft. Ich spüre es, wenn etwas Schönes passiert oder ich mit anderen lache. Fröhlichkeit ist wichtig, weil sie mir zeigt, was mir guttut."
+      jugendliche: "Fröhlichkeit fühlt sich leicht an, als hätte jemand die Schwerkraft ein Stück runtergedreht. Ich spüre sie, wenn etwas gut läuft oder ich mit Leuten Zeit verbringe, die ich mag. Sie ist wichtig, weil sie mir zeigt, was mir wirklich guttut."
+      erwachsene: "Fröhlichkeit spüre ich als Leichtigkeit in Brust und Schultern, oft mit einem Lächeln, das von selbst kommt. Sie entsteht, wenn etwas Schönes passiert oder ich mich mit anderen verbunden fühle. Sie ist wichtig, weil sie mir zeigt, was mir guttut, und mir Energie schenkt. Ich darf sie bewusst wahrnehmen und genießen."
     beispiel_hinweis: etwas Schönes ist passiert, zum Beispiel ein Geschenk oder ein gemeinsames Spiel
 
   - id: schuechtern
@@ -23,10 +23,10 @@ gefuehle:
       tilted down, shoulders pulled in, one hand holding the opposite arm, body turned
       slightly away
     beschreibung_standard:
-      kita: "Ich bin schüchtern. Ich verstecke mich ein bisschen."
-      grundschule: "Wenn ich schüchtern bin, traue ich mich nicht zu sprechen. Ich schaue lieber weg und warte ab."
-      jugendliche: "Wenn ich schüchtern bin, werde ich ganz leise. Ich überlege zu lange, was ich sagen soll. Mit der Zeit wird es leichter."
-      erwachsene: "Schüchternheit zeigt sich bei mir als Zurückhaltung und leise Stimme. Ich beobachte erst und möchte nichts Falsches sagen. Es hilft mir, kleine Schritte zu gehen und mir Zeit zu lassen."
+      kita: "Schüchtern sein fühlt sich an, als wäre ich ganz klein. Ich bin schüchtern, wenn ich jemanden noch nicht kenne. Das zeigt mir: Ich brauche erst ein bisschen Zeit."
+      grundschule: "Schüchternheit fühlt sich an, als würde ich am liebsten unsichtbar sein. Ich spüre sie, wenn ich neue Leute treffe oder vor anderen sprechen soll. Sie ist wichtig, weil sie mir Zeit gibt, mich erst sicher zu fühlen."
+      jugendliche: "Schüchternheit fühlt sich an, als würde ich innerlich einen Schritt zurücktreten. Ich spüre sie in neuen Gruppen oder wenn ich vor anderen sprechen soll. Sie ist wichtig, weil sie mir Zeit gibt, eine Situation erst einzuschätzen."
+      erwachsene: "Schüchternheit fühlt sich an wie eine innere Bremse, die mich zurückhaltend und leise macht. Sie zeigt sich in neuen Gruppen oder wenn ich vor anderen sprechen soll. Sie ist wichtig, weil sie mir Zeit verschafft, eine Situation einzuschätzen. Kleine Schritte und Geduld mit mir selbst helfen mir weiter."
     beispiel_hinweis: neue Leute treffen oder vor anderen etwas sagen sollen
 
   - id: muede
@@ -35,10 +35,10 @@ gefuehle:
       tired expression, heavy half-closed eyelids, mid-yawn with one hand covering the
       mouth, head tilted to one side, slumped shoulders, sagging posture
     beschreibung_standard:
-      kita: "Ich bin müde. Meine Augen fallen zu."
-      grundschule: "Wenn ich müde bin, werden meine Beine schwer. Ich möchte mich ausruhen und kuscheln."
-      jugendliche: "Wenn ich müde bin, kann ich mich kaum konzentrieren. Alles dauert länger und ich bin schneller genervt. Dann brauche ich wirklich Schlaf."
-      erwachsene: "Müdigkeit spüre ich als Schwere in den Gliedern und im Kopf. Ich werde unkonzentriert und reagiere gereizter. Mein Körper sagt mir damit, dass ich Ruhe brauche."
+      kita: "Müde sein fühlt sich schwer an, meine Augen fallen zu. Ich bin müde nach einem langen Tag. Das zeigt mir: Mein Körper braucht Schlaf."
+      grundschule: "Müdigkeit fühlt sich an, als ob mein Körper ganz schwer wird. Ich spüre sie nach einem langen Tag oder nach zu wenig Schlaf. Sie ist wichtig, weil sie mir zeigt, dass ich Ruhe brauche."
+      jugendliche: "Müdigkeit fühlt sich an, als würde mein Kopf in Watte stecken und alles langsamer laufen. Ich spüre sie nach langen Tagen, vielen Stunden am Bildschirm oder zu wenig Schlaf. Sie ist wichtig, weil sie mir zeigt, dass mein Körper Erholung braucht."
+      erwachsene: "Müdigkeit fühlt sich an wie Schwere in den Gliedern und ein Kopf, der langsamer denkt. Sie kommt nach langen Tagen, großer Anstrengung oder zu wenig Schlaf. Sie ist wichtig, weil sie mir signalisiert, dass mein Körper Erholung braucht. Ich nehme sie ernst und plane bewusst Pausen ein."
     beispiel_hinweis: nach einem langen Tag oder bei zu wenig Schlaf
 
   - id: enttaeuscht
@@ -48,10 +48,10 @@ gefuehle:
       on an empty open hand or a broken toy, shoulders sagging, head slowly shaking, a
       sigh
     beschreibung_standard:
-      kita: "Ich bin enttäuscht. Ich hatte mich so gefreut."
-      grundschule: "Wenn ich enttäuscht bin, hatte ich etwas anderes erwartet. Dann bin ich traurig und mein Bauch fühlt sich leer an."
-      jugendliche: "Ich bin enttäuscht, wenn etwas anders läuft, als ich gehofft habe. Dann ist die Vorfreude plötzlich weg. Ich brauche einen Moment, um das zu verdauen."
-      erwachsene: "Enttäuschung entsteht, wenn meine Erwartung nicht erfüllt wird. Ich spüre einen Druck in der Brust und ziehe mich zurück. Hilfreich ist, die Erwartung zu prüfen und neu zu planen."
+      kita: "Enttäuscht sein fühlt sich an, als wäre mein Herz schwer. Ich bin enttäuscht, wenn etwas anders kommt als gewünscht. Das zeigt mir, was ich mir sehr gewünscht habe."
+      grundschule: "Enttäuschung fühlt sich an, als ob ein Ballon in mir die Luft verliert. Ich spüre sie, wenn etwas anders kommt, als ich gehofft habe. Sie ist wichtig, weil sie mir zeigt, was mir viel bedeutet."
+      jugendliche: "Enttäuschung fühlt sich an, als würde etwas in mir in sich zusammensacken. Ich spüre sie, wenn Pläne platzen oder sich jemand nicht an ein Versprechen hält. Sie ist wichtig, weil sie mir zeigt, welche Erwartungen und Menschen mir viel bedeuten."
+      erwachsene: "Enttäuschung fühlt sich an, als würde etwas in mir in sich zusammensinken. Sie entsteht, wenn Erwartungen nicht erfüllt oder Zusagen nicht eingehalten werden. Sie ist wichtig, weil sie mir zeigt, was mir wirklich am Herzen liegt. Es hilft, die Enttäuschung anzusprechen und meine Erwartungen zu überprüfen."
     beispiel_hinweis: ein Versprechen wird nicht gehalten oder ein Ausflug fällt aus
 
   - id: traurig
@@ -60,10 +60,10 @@ gefuehle:
       sad expression, tears running down the cheeks, eyebrows tilted upward in the middle,
       downturned mouth, head bowed, arms wrapped around the own body, slumped posture
     beschreibung_standard:
-      kita: "Ich bin traurig. Ich möchte getröstet werden."
-      grundschule: "Wenn ich traurig bin, kommen mir die Tränen. Es hilft, wenn mich jemand in den Arm nimmt."
-      jugendliche: "Wenn ich traurig bin, ziehe ich mich gern zurück. Manchmal weine ich oder habe einen Kloß im Hals. Ich möchte dann verstanden werden."
-      erwachsene: "Traurigkeit spüre ich als Schwere und Druck im Hals. Ich bin dann still und brauche Zeit für mich. Reden oder Weinen hilft mir, damit sie wieder abklingen kann."
+      kita: "Traurig sein fühlt sich an wie Regen in mir. Ich bin traurig, wenn etwas kaputtgeht oder jemand weggeht. Das zeigt mir, was ich lieb habe."
+      grundschule: "Traurigkeit fühlt sich an, als ob mein Herz ganz schwer wird. Ich spüre sie, wenn ich etwas verliere oder jemanden vermisse. Sie ist wichtig, weil sie mir zeigt, was ich lieb habe."
+      jugendliche: "Traurigkeit fühlt sich an wie ein schwerer, grauer Schleier über allem. Ich spüre sie, wenn ich etwas verliere, jemanden vermisse oder sich etwas Wichtiges verändert. Sie ist wichtig, weil sie mir zeigt, was mir am Herzen liegt, und mir Zeit zum Verarbeiten gibt."
+      erwachsene: "Traurigkeit spüre ich als Schwere in der Brust, Enge im Hals und den Wunsch nach Rückzug. Sie kommt bei Verlust, Abschied oder wenn sich etwas Wichtiges verändert. Sie ist wichtig, weil sie mir hilft, Abschied zu nehmen und Verluste zu verarbeiten. Ich darf ihr Raum geben und mir Trost holen."
     beispiel_hinweis: ein Lieblingsspielzeug geht kaputt oder ein Freund zieht weg
 
   - id: verlegen
@@ -73,10 +73,10 @@ gefuehle:
       back of the neck, eyes glancing sideways, shoulders raised toward the ears, shifting
       weight from foot to foot
     beschreibung_standard:
-      kita: "Ich bin verlegen. Meine Wangen werden ganz rot."
-      grundschule: "Wenn ich verlegen bin, werde ich rot und lache komisch. Ich weiß nicht, wohin mit meinen Händen."
-      jugendliche: "Ich bin verlegen, wenn mir etwas peinlich ist oder ich im Mittelpunkt stehe. Dann werde ich rot und lache unsicher. Das geht schnell wieder vorbei."
-      erwachsene: "Verlegenheit zeigt sich bei mir durch Erröten und ein unsicheres Lächeln. Sie kommt, wenn ich unerwartet Aufmerksamkeit oder ein Kompliment bekomme. Ein Lachen über mich selbst nimmt die Anspannung."
+      kita: "Verlegen sein fühlt sich warm im Gesicht an. Ich bin verlegen, wenn mich alle anschauen. Das zeigt mir: Ich bin gerade aufgeregt und unsicher."
+      grundschule: "Verlegenheit fühlt sich an, als ob mein Gesicht ganz heiß wird. Ich spüre sie, wenn mich alle anschauen oder mich jemand lobt. Sie ist wichtig, weil sie zeigt, dass mir andere etwas bedeuten."
+      jugendliche: "Verlegenheit fühlt sich an, als würde mir die Hitze ins Gesicht steigen. Ich spüre sie, wenn ich plötzlich im Mittelpunkt stehe oder ein Kompliment bekomme. Sie ist wichtig, weil sie zeigt, dass mir nicht egal ist, wie andere mich sehen."
+      erwachsene: "Verlegenheit zeigt sich bei mir als Wärme im Gesicht und ein Ausweichen des Blicks. Sie entsteht, wenn ich unerwartet im Mittelpunkt stehe oder ein Kompliment bekomme. Sie ist wichtig, weil sie zeigt, dass mir mein Eindruck auf andere nicht egal ist. Ein Lächeln und ein einfaches Danke helfen mir, sie anzunehmen."
     beispiel_hinweis: ein Kompliment bekommen oder beim Geburtstag besungen werden
 
   - id: gelangweilt
@@ -86,10 +86,10 @@ gefuehle:
       elbow on a table, slouching posture, other hand drumming the fingers, staring into
       space
     beschreibung_standard:
-      kita: "Ich bin gelangweilt. Mir fällt nichts zum Spielen ein."
-      grundschule: "Wenn ich gelangweilt bin, zieht sich die Zeit in die Länge. Ich seufze und suche mir etwas zu tun."
-      jugendliche: "Wenn ich gelangweilt bin, scrolle ich oft ziellos durchs Handy. Die Zeit vergeht kaum und ich werde unruhig. Dann brauche ich etwas, das mich wirklich interessiert."
-      erwachsene: "Langeweile fühlt sich für mich zäh und leer an. Ich suche Ablenkung, finde aber nichts Passendes. Sie zeigt mir, dass mir gerade eine sinnvolle Aufgabe fehlt."
+      kita: "Langeweile fühlt sich an, als ob die Zeit schläft. Ich bin gelangweilt, wenn ich lange warten muss. Das zeigt mir: Ich brauche eine neue Idee."
+      grundschule: "Langeweile fühlt sich an, als ob die Minuten ganz langsam kriechen. Ich spüre sie, wenn ich warten muss oder mich nichts interessiert. Langeweile ist wichtig, weil sie Platz für neue Ideen macht."
+      jugendliche: "Langeweile fühlt sich an, als würde die Zeit zäh wie Kaugummi werden. Ich spüre sie, wenn ich warten muss oder mich etwas nicht packt. Sie ist wichtig, weil sie mir Raum gibt, eigene Ideen zu entwickeln."
+      erwachsene: "Langeweile fühlt sich an wie zähe, leere Zeit, in der meine Aufmerksamkeit keinen Halt findet. Sie entsteht bei Wartezeiten, Routine oder Inhalten, die mich nicht ansprechen. Sie ist wichtig, weil sie Raum für neue Gedanken und eigene Ideen öffnet. Ich kann sie nutzen, um mich zu fragen, was mich wirklich interessiert."
     beispiel_hinweis: Warten, Regentag oder ein langer Vortrag
 
   - id: frustriert
@@ -99,10 +99,10 @@ gefuehle:
       pulling at the own hair, body hunched over a task that keeps failing such as a
       tangled puzzle or a toppled block tower, head thrown back in a groan
     beschreibung_standard:
-      kita: "Ich bin frustriert. Das klappt einfach nicht!"
-      grundschule: "Wenn ich frustriert bin, klappt etwas trotz Mühe nicht. Ich möchte alles hinwerfen und aufgeben."
-      jugendliche: "Ich bin frustriert, wenn ich mir Mühe gebe und es trotzdem nicht klappt. Dann möchte ich am liebsten alles hinschmeißen. Eine kurze Pause hilft mir, neu anzufangen."
-      erwachsene: "Frustration entsteht, wenn ich ein Ziel trotz Anstrengung nicht erreiche. Ich spüre Anspannung und möchte aufgeben. Ein Schritt zurück oder Hilfe von anderen bringt mich wieder weiter."
+      kita: "Frust fühlt sich an wie ein Knoten im Bauch. Ich bin frustriert, wenn etwas immer wieder nicht klappt. Das zeigt mir: Ich möchte es so gern schaffen."
+      grundschule: "Frust fühlt sich an, als ob sich in mir ein Knoten zuzieht. Ich spüre ihn, wenn etwas trotz Mühe immer wieder nicht klappt. Frust ist wichtig, weil er mir zeigt, dass ich etwas wirklich schaffen will."
+      jugendliche: "Frust fühlt sich an, als würde sich in mir Druck aufbauen, der nirgendwohin kann. Ich spüre ihn, wenn ich mich anstrenge und es trotzdem nicht klappt. Er ist wichtig, weil er mir zeigt, dass ich einen anderen Weg oder Hilfe brauche."
+      erwachsene: "Frust spüre ich als wachsenden inneren Druck, oft mit angespanntem Kiefer und harten Schultern. Er entsteht, wenn ich mich anstrenge und trotzdem nicht vorankomme. Er ist wichtig, weil er mir zeigt, dass mein bisheriger Weg nicht funktioniert. Eine kurze Pause oder ein anderer Ansatz helfen mir oft weiter."
     beispiel_hinweis: ein Turm fällt immer wieder um oder eine Aufgabe will nicht gelingen
 
   - id: wuetend
@@ -111,10 +111,10 @@ gefuehle:
       angry expression, furrowed eyebrows, clenched teeth, glaring eyes, flushed cheeks,
       fists clenched, tense shoulders, leaning forward
     beschreibung_standard:
-      kita: "Ich bin wütend. Mein Bauch wird ganz heiß."
-      grundschule: "Wenn ich wütend bin, wird mir heiß und ich möchte laut werden. Wut zeigt mir, dass etwas nicht fair ist."
-      jugendliche: "Wenn ich wütend bin, spüre ich Hitze und Druck im ganzen Körper. Am liebsten würde ich schreien oder weglaufen. Wut zeigt mir, dass jemand meine Grenze überschritten hat."
-      erwachsene: "Wut spüre ich als Hitze, Anspannung und schnellen Puls. Sie zeigt mir, dass eine Grenze verletzt wurde oder etwas ungerecht ist. Ich atme durch und sage dann ruhig, was ich brauche."
+      kita: "Wut fühlt sich heiß an, wie ein Vulkan im Bauch. Ich bin wütend, wenn mir jemand etwas wegnimmt. Das zeigt mir: Das will ich nicht."
+      grundschule: "Wut fühlt sich an, als ob es in mir brodelt und heiß wird. Ich spüre Wut, wenn etwas ungerecht ist oder jemand meine Sachen nimmt. Wut ist wichtig, weil sie mir zeigt, dass jemand meine Grenze überschreitet."
+      jugendliche: "Wut fühlt sich an, als würde in mir etwas kochen und nach außen drängen. Ich spüre sie, wenn etwas unfair ist oder jemand meine Grenzen nicht respektiert. Sie ist wichtig, weil sie mir Kraft gibt, für mich einzustehen."
+      erwachsene: "Wut fühlt sich an wie Hitze und Spannung, die sich im ganzen Körper ausbreiten. Sie entsteht, wenn etwas ungerecht ist oder meine Grenzen überschritten werden. Sie ist wichtig, weil sie mir Kraft gibt, mich für meine Bedürfnisse einzusetzen. Erst durchatmen, dann klar sagen, was mich stört, hilft mir am meisten."
     beispiel_hinweis: etwas wird kaputt gemacht oder weggenommen
 
   - id: stolz
@@ -123,10 +123,10 @@ gefuehle:
       proud expression, chin raised, chest puffed out, broad confident smile, one fist
       raised in triumph, other hand holding up a small trophy or a finished drawing
     beschreibung_standard:
-      kita: "Ich bin stolz. Das habe ich allein geschafft!"
-      grundschule: "Wenn ich stolz bin, habe ich etwas Schwieriges geschafft. Ich fühle mich groß und stark."
-      jugendliche: "Ich bin stolz, wenn ich etwas geschafft habe, wofür ich lange geübt habe. Das fühlt sich warm und stark an. Ich darf das ruhig zeigen."
-      erwachsene: "Stolz spüre ich als Wärme in der Brust und aufrechte Haltung. Er zeigt mir, dass ich etwas durch eigene Anstrengung erreicht habe. Ich darf das anerkennen, ohne mich über andere zu stellen."
+      kita: "Stolz fühlt sich an, als würde ich ganz groß werden. Ich bin stolz, wenn ich etwas allein geschafft habe. Das zeigt mir, was ich schon alles kann."
+      grundschule: "Stolz fühlt sich an, als ob ich innerlich ein Stück wachse. Ich spüre ihn, wenn ich etwas Schwieriges geschafft habe. Stolz ist wichtig, weil er mir zeigt, was ich alles kann."
+      jugendliche: "Stolz fühlt sich an, als würde ich innerlich ein Stück größer werden. Ich spüre ihn, wenn ich etwas geschafft habe, an dem ich lange drangeblieben bin. Er ist wichtig, weil er mir zeigt, was ich selbst bewirken kann."
+      erwachsene: "Stolz fühlt sich an wie eine aufrechte Haltung und Wärme in der Brust. Er entsteht, wenn ich etwas erreicht habe, für das ich mich eingesetzt habe. Er ist wichtig, weil er mein Vertrauen in die eigenen Fähigkeiten stärkt. Ich darf ihn zeigen und meine Erfolge würdigen."
     beispiel_hinweis: etwas Schwieriges geschafft, zum Beispiel Fahrradfahren oder eine Prüfung
 
   - id: aufgeregt
@@ -135,10 +135,10 @@ gefuehle:
       excited expression, wide open eyes, big open smile, raised eyebrows, both fists
       pumped near the chest, bouncing on tiptoes, elbows flapping
     beschreibung_standard:
-      kita: "Ich bin aufgeregt. Mein Herz hüpft ganz schnell!"
-      grundschule: "Wenn ich aufgeregt bin, klopft mein Herz schnell. Ich kann kaum stillsitzen und freue mich riesig."
-      jugendliche: "Wenn ich aufgeregt bin, kribbelt es in meinem ganzen Körper. Ich kann an nichts anderes denken als an das, was kommt. Es ist eine Mischung aus Vorfreude und Spannung."
-      erwachsene: "Aufregung spüre ich als Kribbeln und beschleunigten Herzschlag. Ich bin voller Energie und kann schlecht stillsitzen. Sie zeigt mir, dass mir etwas wichtig ist und bald passiert."
+      kita: "Aufgeregt sein fühlt sich an wie Kribbeln überall. Ich bin aufgeregt, wenn bald etwas Tolles passiert. Das zeigt mir: Ich freue mich sehr darauf."
+      grundschule: "Aufregung fühlt sich an, als ob überall in mir etwas kribbelt. Ich spüre sie, wenn ich mich sehr auf etwas freue. Sie ist wichtig, weil sie mir Energie für Neues gibt."
+      jugendliche: "Aufregung fühlt sich an wie Strom unter der Haut, kribbelig und voller Energie. Ich spüre sie vor Dingen, auf die ich mich sehr freue, etwa eine Reise oder ein Konzert. Sie ist wichtig, weil sie mich wach macht und mir Schwung gibt."
+      erwachsene: "Aufregung spüre ich als Kribbeln und Unruhe im ganzen Körper, voller Energie. Sie entsteht vor Ereignissen, auf die ich mich freue oder die mir viel bedeuten. Sie ist wichtig, weil sie mich wach und bereit macht. Bewusstes Atmen hilft mir, die Energie gut zu nutzen."
     beispiel_hinweis: Vorfreude, zum Beispiel auf Geburtstag, Ausflug oder Urlaub am nächsten Tag
 
   - id: eifersuechtig
@@ -148,10 +148,10 @@ gefuehle:
       arms tightly crossed, body turned slightly away while watching two others play
       together
     beschreibung_standard:
-      kita: "Ich bin eifersüchtig. Ich will auch mitspielen!"
-      grundschule: "Wenn ich eifersüchtig bin, möchte ich haben, was ein anderer hat. Mein Bauch drückt und ich bin mürrisch."
-      jugendliche: "Ich bin eifersüchtig, wenn jemand anderes mehr Aufmerksamkeit bekommt als ich. Dann habe ich Angst, nicht wichtig zu sein. Darüber zu reden hilft mir."
-      erwachsene: "Eifersucht spüre ich als Enge in der Brust und innere Unruhe. Dahinter steckt oft die Angst, jemanden oder etwas zu verlieren. Ich versuche, das offen anzusprechen, statt es zu verstecken."
+      kita: "Eifersucht fühlt sich an wie ein Zwicken im Herzen. Ich bin eifersüchtig, wenn jemand anderes mehr bekommt. Das zeigt mir, wen ich ganz lieb habe."
+      grundschule: "Eifersucht fühlt sich an, als ob mir jemand etwas Liebes wegnimmt. Ich spüre sie, wenn ein anderes Kind mehr Aufmerksamkeit bekommt als ich. Eifersucht ist wichtig, weil sie mir zeigt, wie viel mir jemand bedeutet."
+      jugendliche: "Eifersucht fühlt sich an wie ein enger Griff um mein Herz. Ich spüre sie, wenn jemand, der mir wichtig ist, viel Zeit mit anderen verbringt. Sie ist wichtig, weil sie mir zeigt, wie viel mir diese Beziehung bedeutet."
+      erwachsene: "Eifersucht fühlt sich an wie ein enger Griff in der Brust, gemischt mit Unsicherheit. Sie entsteht, wenn ich fürchte, Zuwendung oder einen wichtigen Menschen zu verlieren. Sie ist wichtig, weil sie mir zeigt, wie viel mir eine Beziehung bedeutet. Es hilft, meine Bedürfnisse offen anzusprechen, statt Vorwürfe zu machen."
     beispiel_hinweis: ein Freund spielt mit jemand anderem oder ein Geschwisterkind bekommt mehr Aufmerksamkeit
 
   - id: aengstlich
@@ -161,10 +161,10 @@ gefuehle:
       trembling mouth, shoulders hunched up, both hands pressed against the chest, body
       leaning backward, knees together
     beschreibung_standard:
-      kita: "Ich bin ängstlich. Ich möchte festgehalten werden."
-      grundschule: "Wenn ich ängstlich bin, zittern meine Knie. Ich möchte weglaufen oder mich verstecken."
-      jugendliche: "Wenn ich ängstlich bin, rast mein Herz und mir wird flau im Magen. Ich male mir aus, was alles schiefgehen könnte. Mit Unterstützung fällt es mir leichter."
-      erwachsene: "Angst spüre ich als Herzrasen, flache Atmung und Anspannung. Sie will mich vor Gefahr schützen, auch wenn sie manchmal übertreibt. Ich prüfe, was wirklich passieren kann, und suche mir Unterstützung."
+      kita: "Angst fühlt sich an, als ob mein Herz rennt. Ich habe Angst im Dunkeln oder bei lautem Donner. Angst passt auf mich auf und zeigt mir Gefahr."
+      grundschule: "Angst fühlt sich an, als ob mein Herz ganz schnell rast. Ich spüre sie im Dunkeln, bei Gewitter oder wenn etwas gefährlich wirkt. Angst ist wichtig, weil sie mich warnt und auf mich aufpasst."
+      jugendliche: "Angst fühlt sich an, als würde mein Körper auf Alarm schalten: Herzrasen, flacher Atem, Anspannung. Ich spüre sie vor Prüfungen, in unbekannten Situationen oder wenn etwas bedrohlich wirkt. Sie ist wichtig, weil sie mich vor Gefahren warnt und vorsichtig macht."
+      erwachsene: "Angst spüre ich als Herzklopfen, flachen Atem und angespannte Muskeln. Sie entsteht in unsicheren oder bedrohlichen Situationen, manchmal schon beim Gedanken daran. Sie ist wichtig, weil sie mich warnt und vor Gefahren schützt. Ruhiges Atmen und kleine Schritte helfen mir, mit ihr umzugehen."
     beispiel_hinweis: Dunkelheit, Gewitter oder ein großer Hund
 
   - id: einsam
@@ -174,10 +174,10 @@ gefuehle:
       bench, arms hugging the knees, small closed-in posture, looking toward a distant
       group of others
     beschreibung_standard:
-      kita: "Ich bin einsam. Ich habe niemanden zum Spielen."
-      grundschule: "Wenn ich einsam bin, fühle ich mich allein. Ich wünsche mir jemanden, der mit mir spielt."
-      jugendliche: "Wenn ich einsam bin, fühle ich mich ausgeschlossen, auch wenn Leute um mich sind. Ich wünsche mir jemanden, der mich wirklich versteht. Den ersten Schritt zu machen ist schwer, aber es lohnt sich."
-      erwachsene: "Einsamkeit spüre ich als Leere und den Wunsch nach Nähe. Sie kann auch mitten unter Menschen auftreten. Ich melde mich bei jemandem, dem ich vertraue, und suche Kontakt."
+      kita: "Einsam sein fühlt sich leer und kalt an. Ich bin einsam, wenn niemand mit mir spielt. Das zeigt mir: Ich brauche andere Kinder um mich."
+      grundschule: "Einsamkeit fühlt sich an, als ob ich allein auf einer kleinen Insel stehe. Ich spüre sie, wenn ich allein bin und gern mit anderen zusammen wäre. Sie ist wichtig, weil sie mir zeigt, dass ich Freunde brauche."
+      jugendliche: "Einsamkeit fühlt sich an, als wäre ich unsichtbar, selbst wenn Leute um mich herum sind. Ich spüre sie, wenn ich nicht dazugehöre oder mich niemand richtig versteht. Sie ist wichtig, weil sie mir zeigt, dass ich echte Verbindung zu anderen brauche."
+      erwachsene: "Einsamkeit fühlt sich an wie eine innere Leere und ein Abstand zu anderen, selbst unter Menschen. Sie entsteht nach Veränderungen, Umzügen oder wenn ich mich nicht verstanden fühle. Sie ist wichtig, weil sie mir zeigt, dass ich echte Verbindung brauche. Ein erster Schritt auf andere zu kann viel verändern."
     beispiel_hinweis: neu in der Gruppe, allein auf dem Pausenhof oder nach einem Umzug
 
   - id: ruhig
@@ -186,10 +186,10 @@ gefuehle:
       calm expression, soft relaxed smile, gently closed eyes, low relaxed shoulders, sitting
       cross-legged with hands resting on the knees, taking a slow deep breath
     beschreibung_standard:
-      kita: "Ich bin ruhig. Ich atme ganz langsam."
-      grundschule: "Wenn ich ruhig bin, ist mein Körper weich und entspannt. Ich atme langsam und fühle mich sicher."
-      jugendliche: "Wenn ich ruhig bin, ist in meinem Kopf nicht viel los. Mein Atem geht langsam und ich bin entspannt. Dieses Gefühl hilft mir, wieder Kraft zu tanken."
-      erwachsene: "Ruhe spüre ich als gleichmäßigen Atem und entspannte Schultern. Ich bin im Moment und nicht von Gedanken getrieben. Ich merke, was mir hilft, dorthin zurückzufinden."
+      kita: "Ruhig sein fühlt sich weich und langsam an. Ich bin ruhig beim Kuscheln oder Vorlesen. Das zeigt mir: Mein Körper kann sich ausruhen."
+      grundschule: "Ruhe fühlt sich an, als ob mein Körper ganz weich und langsam wird. Ich spüre sie beim Kuscheln, beim Vorlesen oder nach dem Toben. Ruhe ist wichtig, weil mein Körper und mein Kopf dabei neue Kraft sammeln."
+      jugendliche: "Ruhe fühlt sich an, als würde mein Atem tiefer und mein Kopf leiser werden. Ich spüre sie beim Musikhören, draußen in der Natur oder ohne Handy. Sie ist wichtig, weil ich dabei neue Energie tanke."
+      erwachsene: "Ruhe spüre ich als tiefen Atem, lockere Schultern und einen klaren Kopf. Sie entsteht in stillen Momenten, in der Natur oder nach getaner Arbeit. Sie ist wichtig, weil Körper und Geist darin neue Kraft schöpfen. Ich kann mir bewusst kleine Inseln der Ruhe im Alltag schaffen."
     beispiel_hinweis: Kuscheln, Vorlesen oder ein ruhiger Spaziergang
 
   - id: beschaemt
@@ -199,10 +199,10 @@ gefuehle:
       cheeks, both hands covering part of the face, shoulders collapsed, body shrinking
       into itself
     beschreibung_standard:
-      kita: "Ich bin beschämt. Ich möchte mich verstecken."
-      grundschule: "Wenn ich beschämt bin, möchte ich im Boden versinken. Mein Gesicht wird heiß und ich schaue nach unten."
-      jugendliche: "Ich bin beschämt, wenn ich glaube, dass andere mich schlecht finden. Ich möchte mich am liebsten verstecken. Dabei machen alle mal Fehler."
-      erwachsene: "Beschämung spüre ich als Hitze im Gesicht und den Impuls, mich zu verstecken. Sie sagt mir, dass ich mich vor anderen bloßgestellt fühle. Ich erinnere mich daran, dass Fehler menschlich sind."
+      kita: "Scham fühlt sich an, als möchte ich mich verstecken. Ich schäme mich, wenn andere über mich lachen. Das zeigt mir: Ich brauche jetzt Trost."
+      grundschule: "Scham fühlt sich an, als ob ich im Boden versinken möchte. Ich spüre sie, wenn mir vor anderen ein Fehler passiert. Scham ist wichtig, weil sie mir zeigt, dass ich jetzt Trost brauche."
+      jugendliche: "Scham fühlt sich an, als würde ich am liebsten im Boden versinken. Ich spüre sie, wenn mir vor anderen etwas Peinliches passiert oder ich ausgelacht werde. Sie ist wichtig, weil sie mir zeigt, wie sehr ich dazugehören will."
+      erwachsene: "Scham fühlt sich an, als würde ich am liebsten im Boden versinken. Sie entsteht, wenn ich mich vor anderen bloßgestellt fühle oder einen Fehler bemerke. Sie ist wichtig, weil sie mir zeigt, wie viel mir Zugehörigkeit und Ansehen bedeuten. Freundlichkeit mir selbst gegenüber hilft mir, sie zu lösen."
     beispiel_hinweis: vor der Klasse einen Fehler machen oder ausgelacht werden
 
   - id: ueberrascht
@@ -211,10 +211,10 @@ gefuehle:
       surprised expression, wide open eyes, high raised eyebrows, mouth open in an O shape,
       both hands raised open beside the face, head pulled back, body jumping back slightly
     beschreibung_standard:
-      kita: "Ich bin überrascht. Huch, damit habe ich nicht gerechnet!"
-      grundschule: "Wenn ich überrascht bin, reiße ich die Augen auf. Mein Mund geht auf und ich muss kurz staunen."
-      jugendliche: "Wenn ich überrascht bin, brauche ich einen Moment, um zu begreifen, was passiert. Mein Herz macht einen kleinen Sprung. Danach merke ich, ob ich mich freue oder erschrocken bin."
-      erwachsene: "Überraschung trifft mich unerwartet und hält mich für einen Augenblick an. Ich reiße die Augen auf und halte kurz den Atem an. Danach ordne ich ein, ob es etwas Gutes oder Schlechtes ist."
+      kita: "Überrascht sein fühlt sich an wie ein kleiner Hüpfer. Ich bin überrascht, wenn plötzlich etwas Unerwartetes passiert. Das zeigt mir: Hier ist etwas Neues."
+      grundschule: "Überraschung fühlt sich an, als ob mein Herz kurz einen Sprung macht. Ich spüre sie, wenn plötzlich etwas passiert, womit ich nicht gerechnet habe. Sie ist wichtig, weil sie mich aufmerksam für Neues macht."
+      jugendliche: "Überraschung fühlt sich an wie ein kurzer Ruck, der mich aus dem Alltag reißt. Ich spüre sie, wenn etwas völlig Unerwartetes passiert, ob gut oder schlecht. Sie ist wichtig, weil sie meine Aufmerksamkeit sofort auf Neues lenkt."
+      erwachsene: "Überraschung spüre ich als kurzen Ruck, weite Augen und einen schnellen Atemzug. Sie entsteht, wenn etwas völlig Unerwartetes geschieht, angenehm oder unangenehm. Sie ist wichtig, weil sie meine volle Aufmerksamkeit auf Neues lenkt. Danach hilft mir ein Moment, um einzuordnen, was passiert ist."
     beispiel_hinweis: eine Geburtstagsüberraschung oder jemand springt hinter der Tür hervor
 
   - id: verliebt
@@ -224,10 +224,10 @@ gefuehle:
       happy smile, hands clasped near the cheek, head tilted, a few small hearts floating
       around the head
     beschreibung_standard:
-      kita: "Ich bin verliebt. Ich mag jemanden ganz doll."
-      grundschule: "Wenn ich verliebt bin, kribbelt es im Bauch. Ich denke ganz oft an diesen einen Menschen."
-      jugendliche: "Wenn ich verliebt bin, schlägt mein Herz schneller. Ich denke ständig an diese Person und werde nervös. Das fühlt sich schön und aufregend zugleich an."
-      erwachsene: "Verliebtheit spüre ich als Kribbeln, Herzklopfen und ständige Gedanken an die Person. Ich bin gleichzeitig glücklich und unsicher. Ich gebe dem Gefühl Raum und bleibe ehrlich zu mir."
+      kita: "Verliebt sein fühlt sich an wie Schmetterlinge im Bauch. Ich bin verliebt, wenn ich jemanden ganz besonders mag. Das zeigt mir, wer mir sehr wichtig ist."
+      grundschule: "Verliebt sein fühlt sich an, als ob Schmetterlinge in meinem Bauch flattern. Ich spüre es, wenn ich ständig an einen besonderen Menschen denke. Es ist wichtig, weil es mir zeigt, wer mir viel bedeutet."
+      jugendliche: "Verliebtsein fühlt sich an wie Kribbeln im Bauch und ein Kopf voller Gedanken an eine Person. Ich spüre es, wenn ich jemanden besonders anziehend finde und die Nähe dieser Person suche. Es ist wichtig, weil es mir zeigt, wer mir sehr viel bedeutet."
+      erwachsene: "Verliebtsein fühlt sich an wie Kribbeln im Bauch und Gedanken, die immer wieder zu einer Person wandern. Es entsteht, wenn mich jemand besonders anzieht und ich die Nähe dieser Person suche. Es ist wichtig, weil es Verbindung und Nähe zwischen Menschen entstehen lässt. Ich darf es genießen und behutsam mit meinen Gefühlen umgehen."
     beispiel_hinweis: jemanden besonders gern haben und ständig an die Person denken
 
   - id: nervoes
@@ -237,10 +237,10 @@ gefuehle:
       hands wringing together or fidgeting with a sleeve, a small sweat drop on the
       temple, tense shoulders, shifting feet
     beschreibung_standard:
-      kita: "Ich bin nervös. Mein Bauch kribbelt komisch."
-      grundschule: "Wenn ich nervös bin, schwitzen meine Hände. Ich zappele herum und mein Bauch grummelt."
-      jugendliche: "Wenn ich nervös bin, schwitze ich und kann kaum stillhalten. Vor einer Prüfung oder einem Auftritt geht mir alles durch den Kopf. Tiefes Atmen beruhigt mich ein bisschen."
-      erwachsene: "Nervosität spüre ich als flatternden Magen, feuchte Hände und Anspannung. Sie tritt auf, wenn etwas Wichtiges bevorsteht. Eine gute Vorbereitung und tiefes Atmen helfen mir."
+      kita: "Nervös sein fühlt sich zappelig und kribbelig an. Ich bin nervös, wenn gleich etwas Wichtiges passiert. Das zeigt mir: Das ist mir wichtig."
+      grundschule: "Nervosität fühlt sich an, als ob mein ganzer Bauch zappelt. Ich spüre sie vor einem Test, einem Auftritt oder beim Arzt. Sie ist wichtig, weil sie mich wach und aufmerksam macht."
+      jugendliche: "Nervosität fühlt sich an wie ein unruhiges Flattern im Bauch und feuchte Hände. Ich spüre sie vor Tests, Auftritten oder wichtigen Gesprächen. Sie ist wichtig, weil sie mich konzentriert und auf das Kommende vorbereitet."
+      erwachsene: "Nervosität spüre ich als Unruhe, flatternden Magen und feuchte Hände. Sie entsteht vor Prüfungen, Präsentationen oder wichtigen Gesprächen. Sie ist wichtig, weil sie mich fokussiert und auf das Kommende vorbereitet. Gute Vorbereitung und ruhiges Atmen helfen mir, gelassener zu werden."
     beispiel_hinweis: vor einem Test, einem Auftritt oder einem Arzttermin
 
   - id: schuldig
@@ -250,10 +250,10 @@ gefuehle:
       together, head lowered, hands hidden behind the back, a broken cup or spilled item
       lying nearby, shoulders sunk
     beschreibung_standard:
-      kita: "Ich fühle mich schuldig. Das war nicht nett von mir."
-      grundschule: "Wenn ich mich schuldig fühle, habe ich etwas falsch gemacht. Mein Bauch drückt und ich möchte es wiedergutmachen."
-      jugendliche: "Ich fühle mich schuldig, wenn ich jemanden verletzt oder etwas falsch gemacht habe. Es nagt an mir, bis ich es klären kann. Eine ehrliche Entschuldigung hilft."
-      erwachsene: "Schuldgefühle spüre ich als Druck im Magen und ständiges Grübeln über mein Verhalten. Sie zeigen mir, dass mir meine Werte wichtig sind. Ich übernehme Verantwortung, entschuldige mich und mache es wieder gut."
+      kita: "Schuld fühlt sich an wie ein Stein im Bauch. Ich fühle mich schuldig, wenn ich etwas kaputt gemacht habe. Das zeigt mir: Ich möchte es wiedergutmachen."
+      grundschule: "Schuld fühlt sich an, als ob ein schwerer Stein in meinem Bauch liegt. Ich spüre sie, wenn ich etwas kaputt gemacht oder jemandem wehgetan habe. Sie ist wichtig, weil sie mir hilft, es wiedergutzumachen."
+      jugendliche: "Schuldgefühle fühlen sich an, als würde etwas Schweres auf mir lasten. Ich spüre sie, wenn ich jemandem geschadet habe und es mir leidtut. Sie sind wichtig, weil sie mir helfen, Verantwortung zu übernehmen und Dinge zu klären."
+      erwachsene: "Schuldgefühle fühlen sich an wie eine Last, die mich innerlich nicht loslässt. Sie entstehen, wenn ich jemandem geschadet oder gegen meine eigenen Werte gehandelt habe. Sie sind wichtig, weil sie mir helfen, Verantwortung zu übernehmen. Eine ehrliche Entschuldigung und Wiedergutmachung können sie lösen."
     beispiel_hinweis: etwas kaputt gemacht oder jemanden verletzt haben und es tut einem leid
 
   - id: angeekelt
@@ -262,10 +262,10 @@ gefuehle:
       disgusted expression, wrinkled nose, raised upper lip, tongue slightly out, squinting
       eyes, head pulled back, one hand pinching the nose, other hand pushing something away
     beschreibung_standard:
-      kita: "Ich bin angeekelt. Bäh, das mag ich nicht!"
-      grundschule: "Wenn ich angeekelt bin, rümpfe ich die Nase. Ich will es nicht anfassen und gehe weg."
-      jugendliche: "Wenn ich angeekelt bin, dreht sich mir der Magen um. Ich möchte nichts damit zu tun haben. Es kann von Essen, Gerüchen oder Verhalten kommen."
-      erwachsene: "Ekel spüre ich als Würgereiz, Abwehr und den Impuls, mich abzuwenden. Er schützt mich vor Verdorbenem oder Unangenehmem. Ich halte Abstand und sorge für frische Luft oder einen Neuanfang."
+      kita: "Ekel fühlt sich an, als ob mein Bauch Nein sagt. Ich ekle mich vor stinkendem oder verdorbenem Essen. Ekel schützt mich vor Dingen, die mir schaden."
+      grundschule: "Ekel fühlt sich an, als ob sich mein Bauch umdreht. Ich spüre ihn bei verdorbenem Essen, schlimmen Gerüchen oder Matsch. Ekel ist wichtig, weil er mich vor Dingen schützt, die krank machen."
+      jugendliche: "Ekel fühlt sich an, als würde sich mein Magen zusammenziehen und mein Gesicht verziehen. Ich spüre ihn bei verdorbenem Essen, widerlichen Gerüchen oder Schmutz. Er ist wichtig, weil er mich vor Dingen schützt, die mir schaden könnten."
+      erwachsene: "Ekel spüre ich als Würgen im Hals und den Impuls, mich abzuwenden. Er entsteht bei verdorbenem Essen, starken Gerüchen oder abstoßenden Dingen. Er ist wichtig, weil er mich vor Krankheit und Schaden schützt. Abstand und frische Luft helfen mir, mich wieder zu beruhigen."
     beispiel_hinweis: verdorbenes Essen, ein schlimmer Geruch oder Matsch
 
   - id: dankbar
@@ -274,10 +274,10 @@ gefuehle:
       grateful expression, warm gentle smile, soft glowing eyes, both hands pressed over
       the heart, a slight bow of the head, relaxed open posture
     beschreibung_standard:
-      kita: "Ich bin dankbar. Danke, dass du mir hilfst!"
-      grundschule: "Wenn ich dankbar bin, wird mir ganz warm ums Herz. Ich freue mich, dass jemand an mich gedacht hat."
-      jugendliche: "Wenn ich dankbar bin, merke ich, dass jemand für mich da war. Das gibt mir ein warmes Gefühl. Ich sage dann gern Danke."
-      erwachsene: "Dankbarkeit spüre ich als Wärme in der Brust und innere Ruhe. Sie zeigt mir, was mir geholfen hat und was ich schätze. Ich sage es dem Menschen, damit es ankommt."
+      kita: "Dankbar sein fühlt sich warm im Herzen an. Ich bin dankbar, wenn mir jemand hilft oder etwas schenkt. Das zeigt mir, wer gut zu mir ist."
+      grundschule: "Dankbarkeit fühlt sich an, als ob es in meinem Herzen warm wird. Ich spüre sie, wenn mir jemand hilft oder mir eine Freude macht. Sie ist wichtig, weil sie mir zeigt, wer gut zu mir ist."
+      jugendliche: "Dankbarkeit fühlt sich an wie ein warmes, ruhiges Gefühl in der Brust. Ich spüre sie, wenn mir jemand hilft oder ich merke, was ich alles habe. Sie ist wichtig, weil sie Beziehungen stärkt und meinen Blick auf das Gute lenkt."
+      erwachsene: "Dankbarkeit fühlt sich an wie Wärme in der Brust und ein Gefühl von Verbundenheit. Sie entsteht, wenn mir jemand hilft oder ich bewusst wahrnehme, was ich habe. Sie ist wichtig, weil sie Beziehungen stärkt und meinen Blick auf das Gute lenkt. Ich kann sie ausdrücken, indem ich Danke sage."
     beispiel_hinweis: jemand hat geholfen oder etwas geschenkt
 
   - id: gestresst
@@ -287,10 +287,10 @@ gefuehle:
       on the forehead, other arm full of papers and objects, hunched shoulders, hurried
       body in motion, small motion lines
     beschreibung_standard:
-      kita: "Ich bin gestresst. Alles geht so schnell!"
-      grundschule: "Wenn ich gestresst bin, muss ich ganz viel auf einmal tun. Mein Kopf ist voll und ich werde hektisch."
-      jugendliche: "Wenn ich gestresst bin, kommt alles auf einmal: Schule, Termine und Erwartungen. Ich werde hektisch und schlafe schlecht. Dann hilft es, Dinge der Reihe nach zu ordnen."
-      erwachsene: "Stress spüre ich als Anspannung in Nacken und Schultern und als Gedankenrasen. Es ist zu viel Druck oder zu wenig Zeit. Ich setze Prioritäten, mache Pausen und sage auch einmal Nein."
+      kita: "Stress fühlt sich an, als ob alles gleichzeitig ruft. Ich bin gestresst, wenn alles ganz schnell gehen muss. Das zeigt mir: Ich brauche eine kleine Pause."
+      grundschule: "Stress fühlt sich an, als ob mein Kopf brummt und alles drängelt. Ich spüre ihn, wenn ich vieles auf einmal und schnell schaffen muss. Stress ist wichtig, weil er mir zeigt, dass ich eine Pause brauche."
+      jugendliche: "Stress fühlt sich an, als würde mein Kopf auf Hochtouren laufen und nie abschalten. Ich spüre ihn bei vielen Terminen, Zeitdruck oder wenn alles gleichzeitig erledigt werden muss. Er ist wichtig, weil er mir zeigt, dass ich Prioritäten setzen und Pausen machen sollte."
+      erwachsene: "Stress spüre ich als Anspannung, schnellen Puls und Gedanken, die nicht zur Ruhe kommen. Er entsteht bei Zeitdruck, vielen Terminen oder widersprüchlichen Anforderungen. Er ist wichtig, weil er mir zeigt, dass ich an meine Grenzen komme. Prioritäten setzen und kurze Pausen helfen mir, wieder Luft zu bekommen."
     beispiel_hinweis: viele Termine, Zeitdruck oder mehrere Aufgaben gleichzeitig
 
   - id: ueberfordert
@@ -300,10 +300,10 @@ gefuehle:
       the head, standing in front of a towering pile of books or tasks, body stepping
       back, shoulders raised high
     beschreibung_standard:
-      kita: "Ich bin überfordert. Das ist mir zu viel."
-      grundschule: "Wenn ich überfordert bin, ist alles zu viel für mich. Ich weiß nicht, womit ich anfangen soll."
-      jugendliche: "Wenn ich überfordert bin, fühle ich mich wie blockiert. Ich weiß nicht, wo ich anfangen soll, und möchte alles liegen lassen. Hilfe zu holen ist dann ein guter Schritt."
-      erwachsene: "Überforderung spüre ich als Lähmung und das Gefühl, den Anforderungen nicht gewachsen zu sein. Ich verliere den Überblick. Ich teile die Aufgabe in kleine Schritte und bitte um Unterstützung."
+      kita: "Überfordert sein fühlt sich an wie zu viel auf einmal. Ich bin überfordert, wenn alles zu laut oder schwer ist. Das zeigt mir: Ich brauche Hilfe oder Ruhe."
+      grundschule: "Überforderung fühlt sich an, als ob mir alles über den Kopf wächst. Ich spüre sie, wenn etwas zu schwer, zu laut oder zu viel ist. Sie ist wichtig, weil sie mir zeigt, dass ich Hilfe brauchen darf."
+      jugendliche: "Überforderung fühlt sich an, als würde alles gleichzeitig auf mich einprasseln. Ich spüre sie, wenn Aufgaben zu groß, Umgebungen zu laut oder Erwartungen zu hoch werden. Sie ist wichtig, weil sie mir zeigt, dass ich Unterstützung oder eine Pause brauche."
+      erwachsene: "Überforderung fühlt sich an, als würde mir alles über den Kopf wachsen. Sie entsteht, wenn Aufgaben, Lärm oder Erwartungen meine Kräfte übersteigen. Sie ist wichtig, weil sie mir zeigt, dass ich Unterstützung oder Entlastung brauche. Es hilft, die Dinge zu sortieren und um Hilfe zu bitten."
     beispiel_hinweis: zu viele Aufgaben, eine laute Umgebung oder eine zu schwierige Aufgabe
 
   - id: neugierig
@@ -313,10 +313,10 @@ gefuehle:
       forward and to the side, body leaning in, one finger pointing, other hand holding a
       magnifying glass
     beschreibung_standard:
-      kita: "Ich bin neugierig. Was ist da drin?"
-      grundschule: "Wenn ich neugierig bin, will ich alles genau wissen. Ich schaue hin, frage nach und probiere es aus."
-      jugendliche: "Wenn ich neugierig bin, möchte ich mehr darüber herausfinden. Ich stelle Fragen und suche nach Antworten. So entdecke ich oft neue Interessen."
-      erwachsene: "Neugier spüre ich als Interesse und innere Spannung, mehr zu verstehen. Sie lässt mich Fragen stellen und Neues ausprobieren. Ich folge ihr, solange es mir und anderen guttut."
+      kita: "Neugier fühlt sich an wie ein Kitzeln im Kopf. Ich bin neugierig, wenn ich etwas Neues entdecke. Neugier hilft mir, die Welt kennenzulernen."
+      grundschule: "Neugier fühlt sich an, als ob es in meinem Kopf kitzelt. Ich spüre sie, wenn ich etwas Neues oder Geheimnisvolles entdecke. Neugier ist wichtig, weil sie mir hilft, die Welt zu verstehen."
+      jugendliche: "Neugier fühlt sich an wie ein Ziehen nach vorne, als müsste ich unbedingt mehr wissen. Ich spüre sie, wenn ich auf etwas Unbekanntes oder Rätselhaftes stoße. Sie ist wichtig, weil sie mich antreibt, Neues zu lernen und auszuprobieren."
+      erwachsene: "Neugier spüre ich als wache Aufmerksamkeit und einen Drang, mehr zu erfahren. Sie entsteht, wenn mir etwas Neues, Unbekanntes oder Rätselhaftes begegnet. Sie ist wichtig, weil sie mich lernen, entdecken und wachsen lässt. Ich kann ihr folgen und mir Zeit zum Ausprobieren nehmen."
     beispiel_hinweis: ein geheimnisvolles Paket oder ein neues Tier entdecken
 
   - id: beleidigt
@@ -325,10 +325,10 @@ gefuehle:
       offended sulking expression, puffed cheeks, lips pushed out in a pout, eyes closed or
       looking away, nose lifted, arms crossed, back half turned away
     beschreibung_standard:
-      kita: "Ich bin beleidigt. Ich spiele nicht mehr mit."
-      grundschule: "Wenn ich beleidigt bin, hat mich jemand verletzt. Ich schmolle und drehe mich weg."
-      jugendliche: "Ich bin beleidigt, wenn jemand etwas gesagt hat, das mich verletzt. Dann ziehe ich mich zurück und schweige. Ich wünsche mir, dass der andere es merkt."
-      erwachsene: "Beleidigtsein zeigt sich bei mir als Rückzug und Schweigen. Ich fühle mich nicht respektiert oder ungerecht behandelt. Ich sage klar, was mich getroffen hat, statt zu schmollen."
+      kita: "Beleidigt sein fühlt sich an wie ein Piks im Herzen. Ich bin beleidigt, wenn jemand gemein zu mir ist. Das zeigt mir: Das hat mir wehgetan."
+      grundschule: "Beleidigt sein fühlt sich an, als ob mich etwas mitten ins Herz pikst. Ich spüre es, wenn jemand gemein zu mir ist oder mich ausschließt. Es ist wichtig, weil es mir zeigt, dass mich etwas verletzt hat."
+      jugendliche: "Beleidigt sein fühlt sich an wie ein Stich, nach dem ich mich zurückziehen will. Ich spüre es nach verletzenden Kommentaren, auch online, oder wenn ich ausgeschlossen werde. Es ist wichtig, weil es mir zeigt, wo meine Grenzen verletzt wurden."
+      erwachsene: "Beleidigt sein fühlt sich an wie ein Stich in der Brust und der Wunsch nach Rückzug. Es entsteht nach verletzenden Worten oder wenn ich mich übergangen fühle. Es ist wichtig, weil es mir zeigt, dass eine Grenze verletzt wurde. Es hilft, offen anzusprechen, was mich getroffen hat."
     beispiel_hinweis: ein unfreundlicher Satz oder nicht mitspielen dürfen
 
   - id: verwirrt
@@ -338,10 +338,10 @@ gefuehle:
       slightly open to one side, head tilted, one hand scratching the head, other hand
       open palm up in a puzzled shrug
     beschreibung_standard:
-      kita: "Ich bin verwirrt. Ich verstehe das nicht."
-      grundschule: "Wenn ich verwirrt bin, drehen sich meine Gedanken im Kreis. Ich verstehe nicht, was gemeint ist."
-      jugendliche: "Wenn ich verwirrt bin, passt für mich gerade nichts zusammen. Ich habe zu viele Informationen oder verstehe die Regeln nicht. Nachfragen bringt mich weiter."
-      erwachsene: "Verwirrung spüre ich als Nebel im Kopf und das Gefühl, den Faden verloren zu haben. Meist fehlen mir Informationen oder die Lage ist widersprüchlich. Ich halte inne, ordne und frage nach."
+      kita: "Verwirrt sein fühlt sich an wie Durcheinander im Kopf. Ich bin verwirrt, wenn ich etwas nicht verstehe. Das zeigt mir: Ich darf nachfragen."
+      grundschule: "Verwirrung fühlt sich an, als ob meine Gedanken Karussell fahren. Ich spüre sie, wenn Regeln unklar sind oder ich etwas nicht verstehe. Sie ist wichtig, weil sie mir zeigt, dass ich nachfragen sollte."
+      jugendliche: "Verwirrung fühlt sich an, als würden in meinem Kopf zu viele Fäden durcheinanderlaufen. Ich spüre sie bei unklaren Regeln, widersprüchlichen Infos oder wenn ich etwas nicht verstehe. Sie ist wichtig, weil sie mir zeigt, dass ich nachfragen oder genauer hinschauen sollte."
+      erwachsene: "Verwirrung fühlt sich an, als würden meine Gedanken durcheinanderlaufen und keinen Halt finden. Sie entsteht bei unklaren Regeln, widersprüchlichen Informationen oder zu vielen Eindrücken. Sie ist wichtig, weil sie mir zeigt, dass ich mehr Klarheit brauche. Nachfragen und die Dinge Schritt für Schritt ordnen helfen mir."
     beispiel_hinweis: unklare Regeln, widersprüchliche Anweisungen oder ein neues Spiel
 
   - id: hoffnungsvoll
@@ -350,10 +350,10 @@ gefuehle:
       hopeful expression, eyes looking up toward the light, gentle smile, slightly raised
       eyebrows, hands clasped in front of the chest with crossed fingers, chin lifted
     beschreibung_standard:
-      kita: "Ich bin hoffnungsvoll. Bestimmt wird es gut!"
-      grundschule: "Wenn ich hoffnungsvoll bin, glaube ich fest daran, dass es klappt. Ich drücke mir selbst die Daumen."
-      jugendliche: "Wenn ich hoffnungsvoll bin, glaube ich daran, dass etwas gut ausgeht. Auch wenn es gerade schwer ist, sehe ich einen Lichtblick. Das gibt mir Kraft weiterzumachen."
-      erwachsene: "Hoffnung spüre ich als leichte Wärme und den Blick nach vorn. Sie hält mich in schwierigen Zeiten in Bewegung. Ich tue, was ich kann, und vertraue darauf, dass es sich zum Guten wendet."
+      kita: "Hoffnung fühlt sich an wie ein kleines Licht in mir. Ich hoffe, wenn ich mir etwas ganz fest wünsche. Hoffnung hilft mir, gut zu warten."
+      grundschule: "Hoffnung fühlt sich an, als ob ein kleines Licht in mir leuchtet. Ich spüre sie, wenn ich mir etwas wünsche, das bald wahr werden kann. Hoffnung ist wichtig, weil sie mir beim Warten Mut macht."
+      jugendliche: "Hoffnung fühlt sich an, als würde sich in mir ein Fenster nach vorne öffnen. Ich spüre sie, wenn ich auf ein Ergebnis warte oder mir etwas sehr wünsche. Sie ist wichtig, weil sie mir Kraft gibt, dranzubleiben, auch wenn es schwierig ist."
+      erwachsene: "Hoffnung fühlt sich an wie ein Licht, das meinen Blick nach vorne richtet. Sie entsteht, wenn ich auf etwas warte oder mir eine Veränderung wünsche. Sie ist wichtig, weil sie mir Kraft gibt, auch in schweren Zeiten durchzuhalten. Ich kann sie stärken, indem ich kleine Fortschritte bewusst wahrnehme."
     beispiel_hinweis: auf ein Ergebnis warten oder einen Wunsch haben, der bald wahr werden könnte
 
   - id: mutig
@@ -363,10 +363,10 @@ gefuehle:
       eyebrows, chest out, standing tall, one fist over the heart, one foot stepping
       forward toward a challenge such as a high diving board
     beschreibung_standard:
-      kita: "Ich bin mutig. Ich traue mich jetzt!"
-      grundschule: "Wenn ich mutig bin, mache ich etwas, obwohl ich Angst habe. Ich atme tief ein und traue mich."
-      jugendliche: "Wenn ich mutig bin, tue ich etwas, obwohl ich Angst habe. Mein Herz klopft, aber ich gehe trotzdem los. Danach bin ich stolz auf mich."
-      erwachsene: "Mut spüre ich als Entschlossenheit trotz Herzklopfen. Er bedeutet nicht, keine Angst zu haben, sondern trotzdem zu handeln. Ich gehe den ersten Schritt und vertraue mir."
+      kita: "Mut fühlt sich an, als wäre ich ein starker Löwe. Ich bin mutig, wenn ich etwas Neues ausprobiere. Mut hilft mir, auch mit Angst loszulegen."
+      grundschule: "Mut fühlt sich an, als ob ich trotz Herzklopfen ganz stark bin. Ich spüre ihn, wenn ich etwas Neues wage oder für jemanden einstehe. Mut ist wichtig, weil er mir hilft, über meine Angst hinauszuwachsen."
+      jugendliche: "Mut fühlt sich an, als würde ich trotz Herzklopfen einen Schritt nach vorne machen. Ich spüre ihn, wenn ich etwas Neues wage oder für jemanden einstehe. Er ist wichtig, weil er mir hilft, über mich hinauszuwachsen."
+      erwachsene: "Mut fühlt sich an wie Herzklopfen, verbunden mit fester Entschlossenheit. Er zeigt sich, wenn ich trotz Angst etwas Neues wage oder für andere einstehe. Er ist wichtig, weil er mich wachsen und für meine Werte eintreten lässt. Jeder kleine mutige Schritt macht den nächsten leichter."
     beispiel_hinweis: vom Sprungbrett springen, etwas Neues ausprobieren oder für jemanden einstehen
 
   - id: genervt
@@ -376,10 +376,10 @@ gefuehle:
       the side, head tilted back, arms crossed, audible sigh, one hand raised palm out
       as if saying enough
     beschreibung_standard:
-      kita: "Ich bin genervt. Das nervt mich jetzt!"
-      grundschule: "Wenn ich genervt bin, verdrehe ich die Augen. Mich stört etwas immer wieder und ich seufze."
-      jugendliche: "Wenn ich genervt bin, rolle ich mit den Augen und stöhne. Dieselbe Sache stört mich schon zum zehnten Mal. Dann brauche ich kurz meine Ruhe."
-      erwachsene: "Genervtheit spüre ich als gereizte Ungeduld und leichte Anspannung im Kiefer. Sie entsteht durch wiederholte Störungen oder Kleinigkeiten. Ich benenne, was mich stört, bevor es sich anstaut."
+      kita: "Genervt sein fühlt sich kribbelig und grummelig an. Ich bin genervt, wenn mich etwas immer wieder stört. Das zeigt mir: Ich brauche jetzt Ruhe."
+      grundschule: "Genervt sein fühlt sich an, als ob mich etwas ständig piekst. Ich spüre es, wenn mich etwas immer wieder stört. Es ist wichtig, weil es mir zeigt, was ich gerade nicht mag."
+      jugendliche: "Genervt sein fühlt sich an, als würde meine Geduld langsam dünn werden. Ich spüre es bei ständigen Störungen, Unterbrechungen oder lauten Geräuschen. Es ist wichtig, weil es mir zeigt, dass ich etwas ändern oder Abstand brauche."
+      erwachsene: "Genervt sein spüre ich als Gereiztheit, Unruhe und schwindende Geduld. Es entsteht bei ständigen Störungen, Unterbrechungen oder wiederkehrenden Geräuschen. Es ist wichtig, weil es mir zeigt, dass ich etwas ändern oder Abstand brauche. Kurz rausgehen oder eine klare Bitte helfen mir oft."
     beispiel_hinweis: ein ständiges Geräusch, Unterbrechungen oder ein Geschwisterkind, das immer wieder stört
 
   - id: zufrieden
@@ -388,10 +388,10 @@ gefuehle:
       content expression, soft satisfied smile, relaxed face, eyes gently closed, leaning
       back with hands clasped behind the head, relaxed shoulders
     beschreibung_standard:
-      kita: "Ich bin zufrieden. Alles ist gut so."
-      grundschule: "Wenn ich zufrieden bin, ist alles gut so, wie es ist. Ich lehne mich zurück und lächle."
-      jugendliche: "Wenn ich zufrieden bin, brauche ich gerade nichts anderes. Ich bin mit mir und meinem Tag im Reinen. Das Gefühl ist ruhig und warm."
-      erwachsene: "Zufriedenheit spüre ich als ruhige Wärme und das Gefühl, angekommen zu sein. Ich vergleiche mich nicht und brauche nichts anderes. Ich nehme mir einen Moment, um das bewusst zu genießen."
+      kita: "Zufrieden sein fühlt sich ruhig und warm an. Ich bin zufrieden nach einem schönen Tag. Das zeigt mir: Gerade ist alles gut."
+      grundschule: "Zufriedenheit fühlt sich an, als ob in mir alles ruhig und warm ist. Ich spüre sie nach einem schönen Tag oder einem leckeren Essen. Sie ist wichtig, weil sie mir zeigt, dass gerade alles gut ist."
+      jugendliche: "Zufriedenheit fühlt sich an, als wäre gerade nichts zu wenig und nichts zu viel. Ich spüre sie nach einem guten Tag oder wenn ich mit mir im Reinen bin. Sie ist wichtig, weil ich in ihr zur Ruhe kommen und Kraft sammeln kann."
+      erwachsene: "Zufriedenheit fühlt sich an wie ruhige Wärme und das Gefühl, dass gerade alles stimmt. Sie entsteht nach einem gelungenen Tag oder wenn ich mit mir im Reinen bin. Sie ist wichtig, weil ich in ihr zur Ruhe komme und Kraft sammle. Ich darf sie bewusst spüren, statt gleich weiterzuhetzen."
     beispiel_hinweis: nach einem gelungenen Tag oder einem leckeren Essen
 
   - id: erleichtert
@@ -401,8 +401,8 @@ gefuehle:
       exhale, one hand on the chest, shoulders dropping down from a raised position, body
       loosening
     beschreibung_standard:
-      kita: "Ich bin erleichtert. Puh, das ist gut gegangen!"
-      grundschule: "Wenn ich erleichtert bin, falle ich in mich zusammen. Ich atme tief aus und denke: Puh!"
-      jugendliche: "Wenn ich erleichtert bin, fällt eine große Last von mir ab. Ich atme tief aus und kann wieder locker sein. Vorher hatte ich mir mehr Sorgen gemacht."
-      erwachsene: "Erleichterung spüre ich als tiefes Ausatmen und nachlassende Anspannung. Eine Sorge ist weg, und mein Körper darf loslassen. Ich gönne mir einen Moment, bevor ich weitermache."
+      kita: "Erleichtert sein fühlt sich an, als ob ein Stein runterfällt. Ich bin erleichtert, wenn etwas Verlorenes wieder da ist. Das zeigt mir: Die Sorge ist vorbei."
+      grundschule: "Erleichterung fühlt sich an, als ob mir ein schwerer Rucksack abfällt. Ich spüre sie, wenn eine Sorge vorbei ist oder etwas gut ausgeht. Sie ist wichtig, weil sie mir zeigt: Jetzt darf ich entspannen."
+      jugendliche: "Erleichterung fühlt sich an, als würde mir eine schwere Last von den Schultern fallen. Ich spüre sie, wenn etwas Befürchtetes nicht eintritt oder eine Prüfung gut ausgeht. Sie ist wichtig, weil sie meinem Körper zeigt, dass die Anspannung vorbei ist."
+      erwachsene: "Erleichterung spüre ich als tiefen Atemzug und Schultern, die locker werden. Sie entsteht, wenn sich eine Sorge auflöst oder etwas gut ausgeht. Sie ist wichtig, weil sie meinem Körper zeigt, dass die Anspannung vorbei ist. Ich darf den Moment bewusst genießen und durchatmen."
     beispiel_hinweis: nach einem bestandenen Test oder weil etwas Verlorenes wiedergefunden wurde

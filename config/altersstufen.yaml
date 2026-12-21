@@ -1,32 +1,36 @@
+# max_saetze / max_woerter_pro_satz: Regeln für die feste Erklärung (beschreibung_standard).
+# beispiel_max_woerter: Länge des personalisierten Beispielsatzes vom Textmodell.
 stufen:
   - name: kita
     alter_von: 2
     alter_bis: 5
-    max_saetze: 2
-    max_woerter_pro_satz: 8
+    max_saetze: 3
+    max_woerter_pro_satz: 10
+    beispiel_max_woerter: 12
     perspektive: Ich-Form, wird vorgelesen
     schriftgroesse_pt: 18
     stilhinweise: >
       Sehr kurze, einfache Sätze mit Wörtern, die ein Kita-Kind kennt. Konkrete
-      Alltagssituation (Spielen, Essen, Schlafen, Kuscheln, Bauklötze). Körpergefühl
-      benennen, zum Beispiel "Mein Bauch kribbelt."
+      Alltagssituation (Spielen, Essen, Schlafen, Kuscheln, Bauklötze).
 
   - name: grundschule
     alter_von: 6
     alter_bis: 10
     max_saetze: 3
-    max_woerter_pro_satz: 12
+    max_woerter_pro_satz: 13
+    beispiel_max_woerter: 15
     perspektive: Ich-Form, zum Selbstlesen
     schriftgroesse_pt: 16
     stilhinweise: >
       Einfache Wörter, kurze Sätze. Beispiele aus Schule, Pause, Freunden, Familie und
-      Hobbys. Das Gefühl kurz erklären, ohne zu bewerten.
+      Hobbys. Konkret und ohne zu bewerten.
 
   - name: jugendliche
     alter_von: 11
     alter_bis: 15
     max_saetze: 3
     max_woerter_pro_satz: 20
+    beispiel_max_woerter: 20
     perspektive: Ich-Form, nicht kindlich
     schriftgroesse_pt: 12
     stilhinweise: >
@@ -37,9 +41,9 @@ stufen:
     alter_von: 16
     alter_bis:
     max_saetze: 4
-    max_woerter_pro_satz: 28
+    max_woerter_pro_satz: 26
+    beispiel_max_woerter: 25
     perspektive: Ich-Form, differenziert
     schriftgroesse_pt: 11
     stilhinweise: >
-      Differenzierte, sachliche Sprache. Körperempfindung, typischer Auslöser und ein
-      Hinweis zum Umgang mit dem Gefühl. Situationen aus Arbeit, Familie und Alltag.
+      Differenzierte, sachliche Sprache. Situationen aus Arbeit, Familie und Alltag.

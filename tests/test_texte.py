@@ -14,6 +14,7 @@ from feelings_flashcards.providers.text import (
     TextGenerator,
     TextProvider,
     erstelle_text_provider,
+    fallback_beispiel,
     parse_antwort,
 )
 from feelings_flashcards.render import FONT_REGULAR, fits
@@ -42,8 +43,8 @@ class Skript(TextProvider):
         return a
 
 
-def gut(beschreibung="Ich bin wütend. Mein Bauch wird heiß.", beispiel="Der Turm fällt um."):
-    return json.dumps({"beschreibung": beschreibung, "beispiel": beispiel}, ensure_ascii=False)
+def gut(beispiel="Zum Beispiel, wenn ich den Turm baue und er umfällt."):
+    return json.dumps({"beispiel": beispiel}, ensure_ascii=False)
 
 
 def gen(provider, **kw):
@@ -56,15 +57,26 @@ def gen(provider, **kw):
 @pytest.mark.parametrize(
     ("stufe", "regel"),
     [
-        ("kita", "höchstens 2 Sätze, jeder Satz höchstens 8 Wörter"),
-        ("grundschule", "höchstens 3 Sätze, jeder Satz höchstens 12 Wörter"),
-        ("jugendliche", "höchstens 3 Sätze, jeder Satz höchstens 20 Wörter"),
-        ("erwachsene", "höchstens 4 Sätze, jeder Satz höchstens 28 Wörter"),
+        ("kita", "genau einen Satz, höchstens 12 Wörter"),
+        ("grundschule", "genau einen Satz, höchstens 15 Wörter"),
+        ("jugendliche", "genau einen Satz, höchstens 20 Wörter"),
+        ("erwachsene", "genau einen Satz, höchstens 25 Wörter"),
     ],
 )
 def test_prompt_nutzt_regeln_der_altersstufe(stufe, regel):
     p = build_text_prompt(PERSON, STUFEN[stufe], EMOTION)
     assert regel in p and "Ich-Form" in p and stufe in p
+
+
+def test_prompt_nennt_feste_erklaerung_und_verlangt_nur_beispiel():
+    p = build_text_prompt(PERSON, KITA, EMOTION)
+    assert EMOTION.beschreibung_standard.fuer("kita") in p
+    assert "nicht wiederholen" in p and "Zum Beispiel, wenn ich" in p
+
+
+def test_prompt_haelt_hobbys_und_umfeld_zurueck():
+    p = build_text_prompt(PERSON, KITA, EMOTION, Kontext(hobbys=("Fußball",), umfeld="schule"))
+    assert "nie mehr als eines" in p and 'nicht "in der Schule"' in p
 
 
 def test_prompt_enthaelt_hobbys_und_umfeld():
@@ -74,7 +86,7 @@ def test_prompt_enthaelt_hobbys_und_umfeld():
 
 def test_prompt_verlangt_json_und_keine_wertung():
     p = build_text_prompt(PERSON, KITA, EMOTION)
-    assert '"beschreibung"' in p and '"beispiel"' in p and "nicht als falsch" in p
+    assert '{"beispiel": "..."}' in p and '"beschreibung"' not in p and "nicht als falsch" in p
 
 
 def test_kuerzungsauftrag_steht_im_prompt():
@@ -85,17 +97,17 @@ def test_kuerzungsauftrag_steht_im_prompt():
 
 
 def test_parse_antwort_akzeptiert_markdown_zaun():
-    texte = parse_antwort("```json\n" + gut() + "\n```")
-    assert texte.beispiel == "Der Turm fällt um."
+    beispiel = parse_antwort("```json\n" + gut() + "\n```")
+    assert beispiel == "Zum Beispiel, wenn ich den Turm baue und er umfällt."
 
 
 @pytest.mark.parametrize(
     "roh",
     [
         "kein json",
-        json.dumps({"beschreibung": "a"}),  # fehlt beispiel
-        json.dumps({"beschreibung": "a", "beispiel": "b", "zusatz": 1}),  # extra Feld
-        json.dumps({"beschreibung": "  ", "beispiel": "b"}),  # leer
+        json.dumps({"text": "a"}),  # fehlt beispiel
+        json.dumps({"beschreibung": "a", "beispiel": "b"}),  # extra Feld
+        json.dumps({"beispiel": "  "}),  # leer
     ],
 )
 def test_ungueltige_antwort_wird_erkannt(roh):
@@ -106,7 +118,8 @@ def test_ungueltige_antwort_wird_erkannt(roh):
 def test_gueltige_antwort_wird_verwendet():
     ergebnis = gen(Skript(gut())).erzeuge(PERSON, KITA, EMOTION)
     assert ergebnis.quelle == "modell"
-    assert ergebnis.texte.beschreibung == "Ich bin wütend. Mein Bauch wird heiß."
+    assert ergebnis.texte.beschreibung == EMOTION.beschreibung_standard.fuer("kita")
+    assert ergebnis.texte.beispiel == "Zum Beispiel, wenn ich den Turm baue und er umfällt."
 
 
 def test_gemini_provider_nutzt_json_modus():
@@ -170,6 +183,19 @@ def test_fallback_nutzt_standardtext_und_beispielhinweis():
     assert EMOTION.beispiel_hinweis in ergebnis.texte.beispiel
 
 
+def test_fallback_beispiel_ohne_doppeltes_zum_beispiel():
+    assert fallback_beispiel("nach einem langen Tag") == "Zum Beispiel: nach einem langen Tag."
+    assert (
+        fallback_beispiel("Vorfreude, zum Beispiel auf Geburtstag")
+        == "Vorfreude, zum Beispiel auf Geburtstag."
+    )
+    assert fallback_beispiel("etwas Schönes, zum Beispiel ein Spiel") == (
+        "Etwas Schönes, zum Beispiel ein Spiel."
+    )
+    for emotion in lade_emotion_set().gefuehle:
+        assert fallback_beispiel(emotion.beispiel_hinweis).lower().count("zum beispiel") <= 1
+
+
 def test_wiederholung_nur_wenn_ausdruecklich_gesetzt():
     p = Skript("kein json", gut())
     ergebnis = gen(p, max_wiederholungen=1).erzeuge(PERSON, KITA, EMOTION)
@@ -181,7 +207,7 @@ def test_wiederholung_nur_wenn_ausdruecklich_gesetzt():
 
 def test_zu_langer_text_wird_ohne_kuerzung_durch_fallback_ersetzt():
     lang = " ".join(["Wort"] * 500)
-    p = Skript(gut(beschreibung=lang))
+    p = Skript(gut(beispiel=lang))
     ergebnis = gen(p).erzeuge(PERSON, KITA, EMOTION)
     assert ergebnis.quelle == "fallback"
     assert len(p.aufrufe) == 1
@@ -189,7 +215,7 @@ def test_zu_langer_text_wird_ohne_kuerzung_durch_fallback_ersetzt():
 
 def test_kuerzung_einmal_mit_kuerzungsauftrag():
     lang = " ".join(["Wort"] * 500)
-    p = Skript(gut(beschreibung=lang), gut())
+    p = Skript(gut(beispiel=lang), gut())
     ergebnis = gen(p, kuerzen=1).erzeuge(PERSON, KITA, EMOTION)
     assert ergebnis.quelle == "kuerzung"
     assert "deutlich kürzer" in p.aufrufe[1]

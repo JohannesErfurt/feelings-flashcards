@@ -135,9 +135,10 @@ Abhängig von: T2.3
 
 ### T2.5 Testdruck
 Abhängig von: T2.4
-- [ ] Testbogen mit Platzhalterkarten doppelseitig gedruckt (lange Kante, 100 % Skalierung).
-- [ ] Gemessen: Karten 80 × 120 mm (± 0,5 mm); Rückseiten sitzen hinter den richtigen Vorderseiten; Versatz nach Korrektur < 1,5 mm.
-- [ ] Druckereinstellungen und gemessener Versatz in `docs/druckanleitung.md` festgehalten.
+- [x] Testbogen mit Platzhalterkarten doppelseitig gedruckt (lange Kante, 100 % Skalierung).
+- [x] Gemessen: Karten 80 × 120 mm (± 0,5 mm); Rückseiten sitzen hinter den richtigen Vorderseiten; Versatz nach Korrektur < 1,5 mm.
+- [x] Druckereinstellungen und gemessener Versatz in `docs/druckanleitung.md` festgehalten.
+  Stand 21.12.2026 (HP Smart Tank 7000, 80 g/m², vom PC mit „Tatsächliche Größe“): Karten etwa 80,4–80,5 × 120 mm, Korrektur x −0,25 mm, y +5 mm. Der y-Wert ist am farbigen Testbogen ermittelt; die Kalibrierseite zeigt diesen Versatz nicht. Kontrolldruck des Testbogens mit Korrektur passt.
 
 ---
 
@@ -146,7 +147,7 @@ Abhängig von: T2.4
 ### T3.1 Text-Anbindung: Claude über Vertex AI
 Abhängig von: T0.5
 - [x] `TextProvider.generate(person, altersstufe, emotion, kontext) -> {beschreibung, beispiel}` über `AnthropicVertex` mit Projekt, Region und Modell aus den Einstellungen. (Gemini über google-genai, Claude über AnthropicVertex; Gemini ist das aktive Modell)
-- [ ] Antwort wird gegen ein Pydantic-Schema validiert; ungültige Antwort → 1 Wiederholung, danach Fallback.
+- [x] Antwort wird gegen ein Pydantic-Schema validiert; ungültige Antwort → direkt Fallback, ohne Wiederholung (Entscheidung vom 21.12.2026, wegen der Regel „keine automatischen Wiederholungen bei Google“; per `max_wiederholungen` weiterhin einstellbar).
 - [x] Fallback bei jedem Fehler: `beschreibung_standard` der Altersstufe und ein allgemeines Beispiel aus `beispiel_hinweis`; der Lauf bricht nicht ab, der Fallback wird protokolliert.
 - [x] Unit-Tests mit gemocktem Client für Erfolg, ungültiges JSON und Ausfall.
 
@@ -155,13 +156,15 @@ Abhängig von: T3.1, T0.6, T2.2
 - [x] Prompt-Vorlage nutzt die Regeln der Altersstufe aus `altersstufen.yaml` (Satzanzahl, Wörter pro Satz, Perspektive, Stilhinweise).
 - [x] Beschreibung und Beispiel sind für alle Altersstufen in der Ich-Form; wo die Grammatik ein Geschlecht verlangt, passt es zur Angabe, bei `divers` wird neutral formuliert.
 - [x] Der Beispielsatz greift, wenn vorhanden, eine Angabe zu Hobbys oder Umfeld auf.
+- [x] Neuer Aufbau (Entscheidung vom 21.12.2026): Die Rückseite beginnt mit einer festen Erklärung je Gefühl und Altersstufe (`beschreibung_standard`, Ich-Form): wie es sich anfühlt, wann ich es spüre, warum es wichtig ist, bei Erwachsenen zusätzlich, was hilft. Das Textmodell schreibt nur noch den persönlichen Satz „Zum Beispiel, wenn ich …“ (Länge: `beispiel_max_woerter` je Stufe). Hobbys höchstens eines und nur, wenn es passt; das Umfeld wird nicht ausdrücklich genannt.
 - [ ] Beispiele passen zur Lebenswelt der Stufe (Kita-Alltag, Schule, Freundeskreis/Online, Arbeit/Familie).
-- [ ] Texte werden mit `fits()` aus T2.2 geprüft; zu lange Texte werden einmal mit Kürzungsauftrag neu erzeugt.
+- [x] Texte werden mit `fits()` aus T2.2 geprüft; zu lange Texte werden direkt durch den Fallback ersetzt, ohne Kürzungsauftrag (Entscheidung vom 21.12.2026, keine zweite Anfrage an Google; per `kuerzen` weiterhin einstellbar).
 - [x] Texte bewerten Gefühle nicht als „falsch“ oder „schlecht“.
 
 ### T3.3 Textprüfung durch Menschen
 Abhängig von: T3.2, T0.3
 - [ ] Für je eine Beispielperson pro Altersstufe alle 32 Texte erzeugt und gelesen.
+  Stand 21.12.2026: Grundschule (8 Jahre, weiblich) mit altem Aufbau erzeugt; Befund: Hobby „Basteln“ in 20 von 32 Beispielen, fast jedes Beispiel mit „In der Schule …“. Daraufhin neuer Aufbau (siehe T3.2); Prototyp mit 4 Gefühlen sah gut aus. Mit dem umgesetzten Aufbau noch nicht neu erzeugt.
 - [ ] Höchstens 3 Texte pro Altersstufe müssen nachgebessert werden; Befunde fließen in die Prompts ein.
 
 ---

@@ -6,5 +6,7 @@ dpi: 300
 schnittmarken: true
 duplex: lange_kante
 # Versatzkorrektur nur für Rückseiten (mm); wird mit der Kalibrierseite ermittelt
-versatz_x_mm: 0
-versatz_y_mm: 0
+# Gemessen am 09.12.2026 (Mittel aus 5 Messstellen, siehe docs/druckanleitung.md)
+versatz_x_mm: -0.25
+# y: am 21.12.2026 aus dem farbigen Testbogen ermittelt (Rückseite lag ~5 mm zu hoch)
+versatz_y_mm: 5

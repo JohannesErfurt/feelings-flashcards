@@ -73,42 +73,47 @@ def build_text_prompt(
     kontext: Kontext | None = None,
     kuerzen: bool = False,
 ) -> str:
-    """Prompt für die Rückseite: JSON mit `beschreibung` und `beispiel` auf Deutsch."""
+    """Prompt für den persönlichen Beispielsatz der Rückseite: JSON mit `beispiel`.
+
+    Die allgemeine Erklärung des Gefühls ist fest (`beschreibung_standard`) und steht auf der
+    Karte davor; das Modell schreibt nur das Beispiel am Ende.
+    """
     kontext = kontext or Kontext()
-    beschreibung = emotion.beschreibung_standard.fuer(stufe.name)
+    erklaerung = emotion.beschreibung_standard.fuer(stufe.name)
     teile = [
-        "Du schreibst die Rückseite einer Gefühlskarte für Kinder und Erwachsene auf Deutsch.",
-        f"Gefühl: {emotion.adjektiv}. Inhalt als Anhaltspunkt (nicht wörtlich übernehmen): "
-        f"{beschreibung}",
+        "Du schreibst den Beispielsatz für die Rückseite einer Gefühlskarte auf Deutsch.",
+        f"Gefühl: {emotion.adjektiv}.",
+        "Auf der Karte steht davor schon diese allgemeine Erklärung (nicht wiederholen): "
+        f'"{erklaerung}"',
         f"Die Karte gehört zu einer Person: {person_beschreibung(person)}. "
         f"Geschlecht: {GESCHLECHT_TEXT[person.geschlecht.value]}. Das Geschlecht nur "
         "verwenden, wenn die Grammatik es verlangt.",
         f"Altersstufe: {stufe.name}. Erzählperspektive: {stufe.perspektive}.",
-        f"Beschreibung und Beispiel zusammen höchstens {stufe.max_saetze} Sätze, "
-        f"jeder Satz höchstens {stufe.max_woerter_pro_satz} Wörter.",
-        f"Stilhinweise: {stufe.stilhinweise.strip()}",
-        "Beschreibung: erklärt, wie sich das Gefühl im Körper und im Verhalten zeigt.",
-        f"Beispiel: ein konkreter Satz in Ich-Form, in dem ich {emotion.adjektiv} bin. "
+        f"Schreibe genau einen Satz, höchstens {stufe.beispiel_max_woerter} Wörter, der mit "
+        '"Zum Beispiel, wenn ich" beginnt und eine konkrete, alltägliche Situation '
+        f"beschreibt, in der ich {emotion.adjektiv} bin.",
         f"Auslöser-Hinweis: {emotion.beispiel_hinweis}.",
+        f"Stilhinweise: {stufe.stilhinweise.strip()}",
     ]
     if kontext.hobbys:
         teile.append(
-            "Das Beispiel soll, wenn es passt, auf diese Hobbys oder Lieblingsdinge "
-            f"eingehen: {', '.join(kontext.hobbys)}."
+            f"Hobbys oder Lieblingsdinge: {', '.join(kontext.hobbys)}. Ein Hobby nur "
+            "aufgreifen, wenn es ganz natürlich passt; nie mehr als eines; lieber gar keins "
+            "als ein erzwungenes."
         )
     if kontext.umfeld:
+        umfeld = UMFELD_TEXT.get(kontext.umfeld, kontext.umfeld)
         teile.append(
-            f"Das Beispiel soll aus dem Umfeld {UMFELD_TEXT.get(kontext.umfeld, kontext.umfeld)} "
-            "stammen."
+            f"Umfeld: {umfeld}. Die Situation darf aus diesem Umfeld stammen; nenne es aber "
+            f'nicht ausdrücklich (also nicht "in der {umfeld}" oder Ähnliches).'
         )
     teile.append("Bewerte das Gefühl nicht als falsch oder schlecht. Verwende keine Namen.")
     if kuerzen:
         teile.append(
-            "Der vorherige Text war zu lang für die Karte. Formuliere deutlich kürzer, "
+            "Der vorherige Satz war zu lang für die Karte. Formuliere deutlich kürzer, "
             "halte alle Regeln ein."
         )
     teile.append(
-        'Antworte ausschließlich mit JSON im Format {"beschreibung": "...", "beispiel": "..."}, '
-        "ohne weiteren Text."
+        'Antworte ausschließlich mit JSON im Format {"beispiel": "..."}, ohne weiteren Text.'
     )
     return "\n".join(teile)
