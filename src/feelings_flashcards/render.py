@@ -43,7 +43,7 @@ UEBERSCHRIFT_PT = 18
 BOX_RAND_MM = 8  # Beispielbox zur Schnittkante (seitlich)
 BOX_UNTEN_MM = 6
 BOX_INNEN_MM = 5  # Text in der Box zum Boxrand (seitlich)
-BOX_KOPF_MM = 6  # Platz für „ZUM BEISPIEL“
+BOX_KOPF_MM = 7.5  # Platz für „ZUM BEISPIEL“ samt Abstand zum Beispieltext
 BOX_FUSS_MM = 2
 LUECKE_MM = 3  # mindestens zwischen Erklärung und Box
 
