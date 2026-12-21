@@ -21,6 +21,7 @@ from .config import (
     lade_yaml,
 )
 from .layout import baue_bogen_pdf, kalibrier_pdf, testkarte
+from .providers.bild import erstelle_bild_provider
 from .providers.vertex_gemini import VertexGeminiProvider
 from .providers.vertex_imagen import VertexImagenProvider
 from .settings import SettingsError, load_settings
@@ -249,7 +250,7 @@ def create(
     pipeline = pl.Pipeline(
         run,
         ordner,
-        VertexGeminiProvider(settings.image_model, settings.project_id, settings.location),
+        erstelle_bild_provider(settings),
         TextGenerator(
             erstelle_text_provider(settings.text_model, settings.project_id, settings.location),
             settings=druck,

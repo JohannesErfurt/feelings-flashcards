@@ -41,7 +41,7 @@ def umgebung(tmp_path, monkeypatch):
     monkeypatch.setattr(
         cli, "load_settings", lambda: Settings("projekt", "global", "mock-bild", "mock-text")
     )
-    monkeypatch.setattr(cli, "VertexGeminiProvider", lambda *a, **k: zustand["bild"])
+    monkeypatch.setattr(cli, "erstelle_bild_provider", lambda *a, **k: zustand["bild"])
     monkeypatch.setattr(
         "feelings_flashcards.providers.text.erstelle_text_provider",
         lambda *a, **k: zustand["text"],

@@ -20,6 +20,7 @@ _HINWEISE = {
     "VERTEX_AI_LOCATION": "Region, z. B. 'global'",
     "VERTEX_AI_IMAGE_MODEL": "Bildmodell auf Vertex AI (wird in Meilenstein M1 festgelegt)",
     "VERTEX_AI_TEXT_MODEL": "Textmodell auf Vertex AI (Gemini oder Claude)",
+    "OPENAI_API_KEY": "API-Schlüssel von OpenAI (nötig, weil ein OpenAI-Bildmodell gewählt ist)",
 }
 
 
@@ -33,6 +34,7 @@ class Settings:
     location: str
     image_model: str
     text_model: str
+    openai_api_key: str = ""  # nur für OpenAI-Bildmodelle (gpt-image-…)
 
 
 def _lade_dotenv(pfad: Path | None) -> None:
@@ -49,6 +51,11 @@ def load_settings(
     _lade_dotenv(dotenv_pfad)
     werte = {name: os.environ.get(name, "").strip() for name in VARIABLEN}
     fehlend = [name for name in benoetigt if not werte[name]]
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    from .providers.openai_image import ist_openai_bildmodell
+
+    if ist_openai_bildmodell(werte["VERTEX_AI_IMAGE_MODEL"]) and not openai_key:
+        fehlend.append("OPENAI_API_KEY")
     if fehlend:
         zeilen = ["Es fehlen Einstellungen:"]
         zeilen += [f"  - {name}: {_HINWEISE[name]}" for name in fehlend]
@@ -62,4 +69,5 @@ def load_settings(
         location=werte["VERTEX_AI_LOCATION"] or "global",
         image_model=werte["VERTEX_AI_IMAGE_MODEL"],
         text_model=werte["VERTEX_AI_TEXT_MODEL"],
+        openai_api_key=openai_key,
     )

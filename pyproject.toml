@@ -25,6 +25,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.5", "pypdf>=4.0"]
+# Nur für OpenAI-Bildmodelle (VERTEX_AI_IMAGE_MODEL=gpt-image-…)
+openai = ["openai>=1.60"]
 
 [project.scripts]
 flashcards = "feelings_flashcards.cli:app"

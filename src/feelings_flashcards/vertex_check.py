@@ -55,6 +55,21 @@ def uebersetze_fehler(exc: Exception, bereich: str, settings: Settings) -> Verte
 
 def teste_bild(settings: Settings, ausgabe: Path) -> Path:
     """Erzeugt ein Testbild ohne Personenbezug und speichert es als PNG/Bilddatei."""
+    from .providers.openai_image import OpenAIImageProvider, ist_openai_bildmodell
+
+    if ist_openai_bildmodell(settings.image_model):
+        try:
+            provider = OpenAIImageProvider(settings.image_model, api_key=settings.openai_api_key)
+            daten = provider.generate(TESTBILD_PROMPT, [], "1:1")
+        except Exception as exc:  # noqa: BLE001 - wird verständlich weitergereicht
+            raise VertexCheckError(
+                f"Bild (OpenAI, {settings.image_model}): {exc}\n"
+                "Prüfe OPENAI_API_KEY und ob das Modell für deine Organisation freigeschaltet ist."
+            ) from exc
+        ausgabe.mkdir(parents=True, exist_ok=True)
+        ziel = ausgabe / "testbild.png"
+        ziel.write_bytes(daten)
+        return ziel
     try:
         from google import genai
         from google.genai import types

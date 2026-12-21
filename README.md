@@ -58,6 +58,10 @@ Einmalig, mit einem Google-Konto, das ein Cloud-Projekt mit Abrechnung hat:
      automatisch den Anthropic-Client.
    - Nur mit Service-Account statt persönlicher Anmeldung: `GOOGLE_APPLICATION_CREDENTIALS`
      auf die JSON-Schlüsseldatei setzen (liegt außerhalb des Repos oder in `secrets/`).
+   - **OpenAI statt Nano Banana (optional):** `VERTEX_AI_IMAGE_MODEL` auf ein OpenAI-Bildmodell
+     setzen, z. B. `gpt-image-2.6-flare` (Namen mit „gpt-image“ oder „dall-e“ gehen an
+     OpenAI), `OPENAI_API_KEY` eintragen und `pip install -e .[openai]` ausführen. Die Texte
+     kommen weiter von Vertex AI. Fotos und Referenzfiguren gehen dann an OpenAI.
 4. `flashcards check-vertex` sendet ein Testbild ohne Personenbezug und eine kurze Textanfrage
    und meldet je Modell „OK“ oder den Fehler mit Hinweis, was fehlt.
 
