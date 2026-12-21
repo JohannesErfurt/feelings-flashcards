@@ -43,7 +43,7 @@ class Skript(TextProvider):
         return a
 
 
-def gut(beispiel="Zum Beispiel, wenn ich den Turm baue und er umfällt."):
+def gut(beispiel="Wenn ich den Turm baue und er umfällt."):
     return json.dumps({"beispiel": beispiel}, ensure_ascii=False)
 
 
@@ -71,7 +71,8 @@ def test_prompt_nutzt_regeln_der_altersstufe(stufe, regel):
 def test_prompt_nennt_feste_erklaerung_und_verlangt_nur_beispiel():
     p = build_text_prompt(PERSON, KITA, EMOTION)
     assert EMOTION.beschreibung_standard.fuer("kita") in p
-    assert "nicht wiederholen" in p and "Zum Beispiel, wenn ich" in p
+    assert "nicht wiederholen" in p and '"Wenn ich" beginnt' in p and "ZUM BEISPIEL" in p
+    assert f'Das Gefühlswort "{EMOTION.adjektiv}"' in p and 'genau einem "wenn"' in p
 
 
 def test_prompt_haelt_hobbys_und_umfeld_zurueck():
@@ -98,7 +99,7 @@ def test_kuerzungsauftrag_steht_im_prompt():
 
 def test_parse_antwort_akzeptiert_markdown_zaun():
     beispiel = parse_antwort("```json\n" + gut() + "\n```")
-    assert beispiel == "Zum Beispiel, wenn ich den Turm baue und er umfällt."
+    assert beispiel == "Wenn ich den Turm baue und er umfällt."
 
 
 @pytest.mark.parametrize(
@@ -119,7 +120,7 @@ def test_gueltige_antwort_wird_verwendet():
     ergebnis = gen(Skript(gut())).erzeuge(PERSON, KITA, EMOTION)
     assert ergebnis.quelle == "modell"
     assert ergebnis.texte.beschreibung == EMOTION.beschreibung_standard.fuer("kita")
-    assert ergebnis.texte.beispiel == "Zum Beispiel, wenn ich den Turm baue und er umfällt."
+    assert ergebnis.texte.beispiel == "Wenn ich den Turm baue und er umfällt."
 
 
 def test_gemini_provider_nutzt_json_modus():
@@ -180,20 +181,18 @@ def test_fallback_nutzt_standardtext_und_beispielhinweis():
     p = Skript(RuntimeError("x"))
     ergebnis = gen(p).erzeuge(PERSON, KITA, EMOTION)
     assert ergebnis.texte.beschreibung == EMOTION.beschreibung_standard.fuer("kita")
-    assert EMOTION.beispiel_hinweis in ergebnis.texte.beispiel
+    assert EMOTION.beispiel_hinweis[1:] in ergebnis.texte.beispiel
 
 
-def test_fallback_beispiel_ohne_doppeltes_zum_beispiel():
-    assert fallback_beispiel("nach einem langen Tag") == "Zum Beispiel: nach einem langen Tag."
+def test_fallback_beispiel_ohne_zum_beispiel():
+    # „ZUM BEISPIEL“ steht als Überschrift über der Box, nicht im Satz
+    assert fallback_beispiel("nach einem langen Tag") == "Nach einem langen Tag."
     assert (
         fallback_beispiel("Vorfreude, zum Beispiel auf Geburtstag")
-        == "Vorfreude, zum Beispiel auf Geburtstag."
-    )
-    assert fallback_beispiel("etwas Schönes, zum Beispiel ein Spiel") == (
-        "Etwas Schönes, zum Beispiel ein Spiel."
+        == "Vorfreude, etwa auf Geburtstag."
     )
     for emotion in lade_emotion_set().gefuehle:
-        assert fallback_beispiel(emotion.beispiel_hinweis).lower().count("zum beispiel") <= 1
+        assert "zum beispiel" not in fallback_beispiel(emotion.beispiel_hinweis).lower()
 
 
 def test_wiederholung_nur_wenn_ausdruecklich_gesetzt():

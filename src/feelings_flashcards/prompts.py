@@ -90,8 +90,13 @@ def build_text_prompt(
         "verwenden, wenn die Grammatik es verlangt.",
         f"Altersstufe: {stufe.name}. Erzählperspektive: {stufe.perspektive}.",
         f"Schreibe genau einen Satz, höchstens {stufe.beispiel_max_woerter} Wörter, der mit "
-        '"Zum Beispiel, wenn ich" beginnt und eine konkrete, alltägliche Situation '
-        f"beschreibt, in der ich {emotion.adjektiv} bin.",
+        '"Wenn ich" beginnt und eine konkrete, alltägliche Situation beschreibt, in der ich '
+        f'{emotion.adjektiv} bin. Er steht in einer Box mit der Überschrift "ZUM BEISPIEL"; '
+        'schreibe "zum Beispiel" deshalb nicht selbst.',
+        f'Das Gefühlswort "{emotion.adjektiv}" steht schon als Überschrift auf der Karte: '
+        "nenne es nicht noch einmal, auch nicht umschrieben (kein Hauptsatz wie "
+        f'"…, bin ich {emotion.adjektiv}"). Der Satz besteht nur aus dem "Wenn"-Teil, '
+        'mit genau einem "wenn", natürlich und grammatisch richtig.',
         f"Auslöser-Hinweis: {emotion.beispiel_hinweis}.",
         f"Stilhinweise: {stufe.stilhinweise.strip()}",
     ]

@@ -61,7 +61,7 @@ class TextMock(TextProvider):
 
     def aufruf(self, prompt):
         self.aufrufe.append(prompt)
-        return json.dumps({"beispiel": "Zum Beispiel, wenn ich heute spiele."})
+        return json.dumps({"beispiel": "Wenn ich heute spiele."})
 
 
 def ein_gesicht(bild):

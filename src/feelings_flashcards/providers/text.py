@@ -132,13 +132,12 @@ class TextErgebnis:
 def fallback_beispiel(hinweis: str) -> str:
     """Beispielsatz für den Fallback aus `beispiel_hinweis`.
 
-    Enthält der Hinweis selbst schon „zum Beispiel“, entfällt das vorangestellte
-    „Zum Beispiel:“, damit es nicht doppelt im Satz steht.
+    Die Karte schreibt „ZUM BEISPIEL“ als Überschrift über die Box; der Satz selbst
+    enthält es deshalb nicht noch einmal („, zum Beispiel“ im Hinweis wird zu „, etwa“).
     """
     hinweis = hinweis.strip().rstrip(".")
-    if "zum beispiel" in hinweis.lower():
-        return f"{hinweis[:1].upper()}{hinweis[1:]}."
-    return f"Zum Beispiel: {hinweis}."
+    hinweis = re.sub(r",?\s*zum Beispiel\b", ", etwa", hinweis, flags=re.IGNORECASE)
+    return f"{hinweis[:1].upper()}{hinweis[1:]}."
 
 
 class TextGenerator:
