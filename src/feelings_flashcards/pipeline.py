@@ -116,6 +116,7 @@ class Manifest(BaseModel):
     manuelle_zuweisungen: dict[str, int] = Field(default_factory=dict)
     karten: dict[str, KartenEintrag] = Field(default_factory=dict)
     fehlschlaege: dict[str, Fehlschlag] = Field(default_factory=dict)
+    probe_freigegeben: bool = False  # Probekarten in der Web-Oberfläche angesehen und ok
     pdf: str | None = None
     aktualisiert: str = ""
 
@@ -198,6 +199,28 @@ def referenz_freigeben(ordner: Path, nr: int) -> None:
     if not p.referenz_schluessel:
         raise LaufFehler(f"Person {nr} hat noch keine Referenzfigur.")
     p.referenz_freigegeben = p.referenz_schluessel
+    speichere_manifest(ordner, m)
+
+
+PROBE_ANZAHL = 2
+
+
+def probe_auswahl(m: Manifest) -> list[str]:
+    """Gefühle für die Probekarten: bei mehreren Personen die erste Karte von Person 1 und 2,
+    sonst die ersten beiden Karten des Sets (sie stammen aus verschiedenen Gruppen)."""
+    reihenfolge = sorted(m.karten, key=lambda eid: m.karten[eid].nr)
+    if len(m.personen) >= PROBE_ANZAHL:
+        return [
+            next(eid for eid in reihenfolge if m.karten[eid].person == nr)
+            for nr in range(1, PROBE_ANZAHL + 1)
+        ]
+    return reihenfolge[:PROBE_ANZAHL]
+
+
+def probe_freigeben(ordner: Path) -> None:
+    """Merkt vor, dass die Probekarten passen; danach dürfen alle Karten erzeugt werden."""
+    m = _manifest_oder_fehler(ordner)
+    m.probe_freigegeben = True
     speichere_manifest(ordner, m)
 
 
@@ -308,6 +331,7 @@ class Pipeline:
         self._quota_in_folge = 0
         self.ergebnis = LaufErgebnis(ordner=ordner, pdf=None)
         self.manifest: Manifest | None = None
+        self._auswahl: set[str] | None = None  # nur diese Karten erzeugen (Probekarten)
         self._style_hash = schluessel(style.model_dump_json())
 
     # -- Ablauf
@@ -323,12 +347,14 @@ class Pipeline:
         bilder_neu: Iterable[str] = (),
         texte_neu: Iterable[str] = (),
         nur_referenzen: bool = False,
+        nur_karten: Iterable[str] | None = None,
     ) -> LaufErgebnis:
         """Führt den Lauf aus.
 
         regenerieren: Gefühls-IDs, deren Bild und Text neu erzeugt werden.
         bilder_neu / texte_neu: nur Bild bzw. nur Text neu erzeugen.
         nur_referenzen: nach den Referenzfiguren aufhören (Web-Oberfläche: Freigabe danach).
+        nur_karten: nur Text, Bild und Karte dieser Gefühle erzeugen, ohne PDF (Probekarten).
         """
         self.ordner.mkdir(parents=True, exist_ok=True)
         alt = lade_manifest(self.ordner)
@@ -337,6 +363,11 @@ class Pipeline:
         self.manifest = self._baue_manifest(
             alt, zuschnitte, regenerieren | set(bilder_neu), regenerieren | set(texte_neu)
         )
+        if nur_karten is not None:
+            self._auswahl = set(nur_karten)
+            unbekannt = sorted(self._auswahl - set(self.manifest.karten))
+            if unbekannt:
+                raise LaufFehler(f"Unbekannte Gefühls-ID: {', '.join(unbekannt)}.")
         self._speichern()
         self._stufe_referenzen(zuschnitte)
         if nur_referenzen:
@@ -406,6 +437,7 @@ class Pipeline:
             zuweisung=zuteilung,
             manuelle_zuweisungen=dict(self.run.zuweisungen),
             fehlschlaege=dict(alt.fehlschlaege) if alt else {},
+            probe_freigegeben=alt.probe_freigegeben if alt else False,
         )
         alte_personen = {p.nr: p for p in alt.personen} if alt else {}
         for nr, person in enumerate(self.run.personen, 1):
@@ -562,14 +594,20 @@ class Pipeline:
             return None, f"Referenzfigur von Person {nr} ist nicht freigegeben"
         return datei, ""
 
+    def _karten(self) -> list[tuple[str, KartenEintrag]]:
+        """Die Karten dieses Laufs: alle oder nur die Auswahl (Probekarten)."""
+        assert self.manifest is not None
+        return [(eid, k) for eid, k in self.manifest.karten.items()
+                if self._auswahl is None or eid in self._auswahl]  # fmt: skip
+
     # -- Stufe 3: Texte
 
     def _stufe_texte(self) -> None:
         assert self.manifest is not None
         kontext = Kontext(hobbys=tuple(self.run.hobbys), umfeld=self.manifest.umfeld)
-        gesamt = len(self.manifest.karten)
-        for eid, karte in self.manifest.karten.items():
-            self._fortschritt("Texte", karte.nr, gesamt, eid)
+        karten = self._karten()
+        for i, (eid, karte) in enumerate(karten, 1):
+            self._fortschritt("Texte", i, len(karten), eid)
             person = self.run.personen[karte.person - 1]
             stufe = self._stufe_von(karte.person)
             emotion = self.emotion_set.nach_id(eid)
@@ -606,7 +644,7 @@ class Pipeline:
     def _stufe_bilder(self) -> None:
         assert self.manifest is not None
         aufgaben: list[tuple[str, KartenEintrag, str, Path, Path]] = []
-        for eid, karte in self.manifest.karten.items():
+        for eid, karte in self._karten():
             ref, grund = self._referenz_bereit(karte.person)
             if ref is None:
                 karte.bild_schluessel = None
@@ -662,8 +700,8 @@ class Pipeline:
         pdf = self.ordner / PDF_NAME
         vorne: list[bytes] = []
         hinten: list[bytes] = []
-        gesamt = len(self.manifest.karten)
-        for eid, karte in self.manifest.karten.items():
+        karten = self._karten()
+        for i, (eid, karte) in enumerate(karten, 1):
             bild = self.ordner / "bilder" / f"{karte.bild_schluessel}.png"
             texte = lies_text(self.ordner, karte)
             if not karte.bild_schluessel or not bild.exists():
@@ -676,7 +714,7 @@ class Pipeline:
                 karte.grund = "Text fehlt (Lauf gestoppt)"
                 self.ergebnis.fehlend[eid] = karte.grund
                 continue
-            self._fortschritt("Karten", karte.nr, gesamt, eid)
+            self._fortschritt("Karten", i, len(karten), eid)
             emotion = self.emotion_set.nach_id(eid)
             stufe = self._stufe_von(karte.person)
             render_key = schluessel(
@@ -703,7 +741,9 @@ class Pipeline:
             vorne.append(v.read_bytes())
             hinten.append(h.read_bytes())
 
-        if self.ergebnis.fehlend:
+        if self._auswahl is not None:
+            pass  # Probekarten: kein PDF, ein vorhandenes bleibt unberührt
+        elif self.ergebnis.fehlend:
             # Nie ein unvollständiges PDF stehen lassen, das wie fertig aussieht.
             pdf.unlink(missing_ok=True)
             self.manifest.pdf = None

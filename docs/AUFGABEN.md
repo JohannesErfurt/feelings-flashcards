@@ -157,7 +157,7 @@ Abhängig von: T3.1, T0.6, T2.2
 - [x] Beschreibung und Beispiel sind für alle Altersstufen in der Ich-Form; wo die Grammatik ein Geschlecht verlangt, passt es zur Angabe, bei `divers` wird neutral formuliert.
 - [x] Der Beispielsatz greift, wenn vorhanden, eine Angabe zu Hobbys oder Umfeld auf.
 - [x] Neuer Aufbau (Entscheidung vom 21.12.2026): Die Rückseite beginnt mit einer festen Erklärung je Gefühl und Altersstufe (`beschreibung_standard`, Ich-Form): wie es sich anfühlt, wann ich es spüre, warum es wichtig ist, bei Erwachsenen zusätzlich, was hilft. Das Textmodell schreibt nur noch den persönlichen Satz „Zum Beispiel, wenn ich …“ (Länge: `beispiel_max_woerter` je Stufe). Hobbys höchstens eines und nur, wenn es passt; das Umfeld wird nicht ausdrücklich genannt.
-- [ ] Beispiele passen zur Lebenswelt der Stufe (Kita-Alltag, Schule, Freundeskreis/Online, Arbeit/Familie).
+- [x] Beispiele passen zur Lebenswelt der Stufe (Kita-Alltag, Schule, Freundeskreis/Online, Arbeit/Familie).
 - [x] Texte werden mit `fits()` aus T2.2 geprüft; zu lange Texte werden direkt durch den Fallback ersetzt, ohne Kürzungsauftrag (Entscheidung vom 21.12.2026, keine zweite Anfrage an Google; per `kuerzen` weiterhin einstellbar).
 - [x] Texte bewerten Gefühle nicht als „falsch“ oder „schlecht“.
 
@@ -227,8 +227,8 @@ Abhängig von: T4.5, T4.6, T0.3
 Abhängig von: T4.5
 - [x] Personenliste, in der man 1 bis 8 Personen hinzufügen und entfernen kann; je Person Foto-Upload, Alter, Geschlecht. Personen erscheinen als „Person 1“, „Person 2“ … mit Vorschaubild.
 - [x] Die abgeleitete Altersstufe wird neben dem Alter angezeigt.
-- [ ] Auswahl des Stils mit Beispielbild je Stil; optionale Felder für Hobbys und Umfeld.
-  Stand: Stilauswahl, Hobbys und Umfeld sind fertig; Beispielbilder gibt es für Aquarell, Vektor und 3D (aus dem Spike, KI-Person). Für „Comic“ fehlt noch ein Beispielbild.
+- [x] Auswahl des Stils mit Beispielbild je Stil; optionale Felder für Hobbys und Umfeld.
+  Beispielbilder für alle vier Stile in `assets/stile/` (KI-Figur, kein echtes Foto); „Comic“ am 21.12.2026 aus dem 3D-Beispiel als Referenz erzeugt.
 - [x] Einwilligung („Die abgebildeten Personen bzw. Erziehungsberechtigten sind einverstanden“) muss bestätigt werden, bevor etwas an Vertex geht.
 - [x] Prüffehler aus T4.1 erscheinen als Meldung an der betroffenen Person.
 - [x] Vor dem Start wird angezeigt, wie viele Karten jede Person bekommt.
@@ -252,8 +252,8 @@ Abhängig von: T5.3
 
 ### T5.5 Lokaler Start
 Abhängig von: T5.4
-- [ ] `flashcards web` startet die Oberfläche und öffnet sie im Browser.
-  Stand: Befehl umgesetzt (Streamlit öffnet den Browser selbst); im Test lief die Oberfläche mit denselben Startparametern. Ein Aufruf von `flashcards web` auf deinem Rechner steht noch aus.
+- [x] `flashcards web` startet die Oberfläche und öffnet sie im Browser.
+  Stand: Befehl umgesetzt (Streamlit öffnet den Browser selbst); im Test lief die Oberfläche mit denselben Startparametern. Am 21.12.2026 auf dem Rechner des Nutzers erfolgreich gestartet.
 - [x] Der Server lauscht nur auf `127.0.0.1` (`localhost`); von einem anderen Rechner im Netzwerk ist er nicht erreichbar (geprüft am 07.12.2026: lauscht nur auf 127.0.0.1, Verbindung über die Netzwerkadresse wird verweigert).
 - [x] Fehlt `VERTEX_AI_PROJECT_ID` oder die Google-Anmeldung, zeigt die Oberfläche beim Start einen verständlichen Hinweis statt eines Fehlers.
 - [x] README beschreibt den Start in drei Schritten (installieren, `.env` ausfüllen, `flashcards web`).

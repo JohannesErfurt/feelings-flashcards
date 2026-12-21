@@ -1,7 +1,8 @@
 """Web-Oberfläche (Streamlit). Start: `flashcards web` (lauscht nur auf 127.0.0.1).
 
-Ablauf: 1. Personen und Einstellungen → 2. Referenzfiguren freigeben → 3. Karten ansehen,
-nachbessern, herunterladen. Lange Schritte laufen im Hintergrund (siehe web.Auftraege).
+Ablauf: 1. Personen und Einstellungen → 2. Referenzfiguren freigeben → 3. zwei Probekarten
+prüfen → 4. alle Karten ansehen, nachbessern, herunterladen. Lange Schritte laufen im
+Hintergrund (siehe web.Auftraege).
 """
 
 from __future__ import annotations
@@ -105,7 +106,10 @@ def fortschritt(lauf_id: str) -> None:
     if a is None or not a.laeuft:
         st.rerun(scope="app")
         return
-    titel = "Referenzfiguren werden erzeugt" if a.art == "referenzen" else "Karten werden erzeugt"
+    titel = {
+        "referenzen": "Referenzfiguren werden erzeugt",
+        "probe": "Probekarten werden erzeugt",
+    }.get(a.art, "Karten werden erzeugt")
     st.info(f"{titel} … Zwischen zwei Bildern liegt eine Pause, das dauert etwas.")
     anteil = a.aktuell / a.gesamt if a.gesamt else 0.0
     st.progress(anteil, text=f"{a.stufe}: {a.aktuell}/{a.gesamt} {a.text}")
@@ -213,7 +217,7 @@ def stilwahl() -> str:
     return st.radio(
         "Stil wählen",
         ids,
-        index=ids.index("aquarell") if "aquarell" in ids else 0,
+        index=ids.index("3d") if "3d" in ids else 0,
         format_func=lambda i: stile[i].name,
         horizontal=True,
         label_visibility="collapsed",
@@ -304,8 +308,9 @@ def seite_referenzen(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
                 elif st.button("Freigeben", key=f"frei_{p.nr}", type="primary",
                                disabled=laeuft):  # fmt: skip
                     pl.referenz_freigeben(ordner, p.nr)
-                    if alle_freigegeben(pl.lade_manifest(ordner)):
-                        starte(lauf_id, "karten")
+                    m_neu = pl.lade_manifest(ordner)
+                    if alle_freigegeben(m_neu):
+                        weiter_nach_referenzen(lauf_id, m_neu)
                     st.rerun()
                 if st.button("Neu erzeugen", key=f"neu_{p.nr}", disabled=laeuft):
                     pl.referenz_neu_anfordern(ordner, p.nr)
@@ -321,10 +326,74 @@ def seite_referenzen(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
                     starte(lauf_id, "referenzen")
     if alle_freigegeben(m) and not laeuft:
         if st.button("Karten erzeugen", type="primary"):
-            starte(lauf_id, "karten")
+            weiter_nach_referenzen(lauf_id, m)
 
 
-# --- Schritt 3: Vorschau, Nachbesserung, Export (T5.3, T5.4) --------------------------------
+def weiter_nach_referenzen(lauf_id: str, m: pl.Manifest) -> None:
+    """Nach der Freigabe: erst die Probekarten, nach deren Freigabe alle Karten."""
+    if probe_noetig(m):
+        starte(lauf_id, "probe", nur_karten=tuple(pl.probe_auswahl(m)))
+    else:
+        starte(lauf_id, "karten")
+
+
+# --- Schritt 3: Probekarten -----------------------------------------------------------------
+
+
+def probe_noetig(m: pl.Manifest) -> bool:
+    """Probekarten sind offen, solange sie nicht freigegeben sind. Ältere Kartensätze, die
+    schon weitere Karten haben, überspringen den Schritt."""
+    if m.probe_freigegeben:
+        return False
+    probe = set(pl.probe_auswahl(m))
+    return not any(k.status == "fertig" for eid, k in m.karten.items() if eid not in probe)
+
+
+def seite_probe(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
+    ordner = ordner_von(lauf_id)
+    gefuehle = lade_emotion_set(m.gefuehle_set)
+    probe = pl.probe_auswahl(m)
+    st.title("Probekarten prüfen")
+    st.write(
+        f"Bevor alle {len(m.karten)} Karten entstehen, siehst du hier zwei Karten mit Vorder- "
+        "und Rückseite. Passt Stil, Bild und Text, erzeugst du die übrigen Karten. Sonst "
+        "lässt du Bild oder Text einer Probekarte neu erzeugen."
+    )
+    karten = [(eid, m.karten[eid]) for eid in probe]
+    for eid, k in karten:
+        with st.container(border=True):
+            st.subheader(f"{gefuehle.nach_id(eid).adjektiv} · Person {k.person}")
+            if k.status == "fertig" and k.vorne and k.hinten:
+                vorne, hinten = st.columns(2)
+                vorne.image(str(ordner / k.vorne), caption="Vorderseite")
+                hinten.image(str(ordner / k.hinten), caption="Rückseite")
+                if k.text_quelle == "fallback":
+                    st.caption("Standardtext verwendet")
+            elif laeuft:
+                st.caption("Wird erzeugt …")
+            else:
+                st.warning(k.grund or "Noch nicht erzeugt")
+            a, b, _ = st.columns([1, 1, 3])
+            if a.button("Bild neu", key=f"pbn_{eid}", disabled=laeuft):
+                starte(lauf_id, "probe", bilder_neu=(eid,), nur_karten=tuple(probe))
+            if b.button("Text neu", key=f"ptn_{eid}", disabled=laeuft):
+                starte(lauf_id, "probe", texte_neu=(eid,), nur_karten=tuple(probe))
+
+    fertig = all(k.status == "fertig" for _, k in karten)
+    if not laeuft and not fertig:
+        if st.button("Probekarten erzeugen", type="primary"):
+            starte(lauf_id, "probe", nur_karten=tuple(probe))
+    rest = len(m.karten) - len(probe)
+    if st.button(
+        f"Passt – die übrigen {rest} Karten erzeugen",
+        type="primary",
+        disabled=laeuft or not fertig,
+    ):
+        pl.probe_freigeben(ordner)
+        starte(lauf_id, "karten")
+
+
+# --- Schritt 4: Vorschau, Nachbesserung, Export (T5.3, T5.4) --------------------------------
 
 
 def karte_bearbeiten(
@@ -491,6 +560,8 @@ def main() -> None:
         return
     if not alle_freigegeben(m):
         seite_referenzen(lauf_id, m, laeuft)
+    elif probe_noetig(m):
+        seite_probe(lauf_id, m, laeuft)
     else:
         seite_karten(lauf_id, m, laeuft)
 

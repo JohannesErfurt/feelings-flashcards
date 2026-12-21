@@ -208,3 +208,66 @@ def test_kartenseite_mit_download(ausgabe):
     assert at.title[0].value == "Deine Gefühlskarten"
     assert any("32 von 32 Karten fertig" in m.value for m in at.markdown)
     assert any("langen Kante" in c.value for c in at.caption)
+
+
+# --- Probekarten -------------------------------------------------------------------------
+
+
+def _probe_lauf(ausgabe, anzahl=2):
+    lauf_id, auftraege, opt = _lauf(ausgabe, anzahl)
+    auftraege.starte(lauf_id, "referenzen", opt, warten=True)
+    for nr in range(1, anzahl + 1):
+        pl.referenz_freigeben(ausgabe / lauf_id, nr)
+    m = pl.lade_manifest(ausgabe / lauf_id)
+    probe = tuple(pl.probe_auswahl(m))
+    a = auftraege.starte(lauf_id, "probe", opt, nur_karten=probe, warten=True)
+    assert not a.fehler, a.fehler
+    return lauf_id, auftraege, opt, probe, a
+
+
+def test_probe_auswahl_je_person_oder_erste_beiden(ausgabe):
+    lauf_id, _, _, probe, _ = _probe_lauf(ausgabe, anzahl=2)
+    m = pl.lade_manifest(ausgabe / lauf_id)
+    assert [m.karten[eid].person for eid in probe] == [1, 2]
+    lauf1, auftraege, opt = _lauf(ausgabe, anzahl=1, lauf_id="eine-person")
+    auftraege.starte(lauf1, "referenzen", opt, warten=True)
+    assert pl.probe_auswahl(pl.lade_manifest(ausgabe / lauf1)) == ["froehlich", "schuechtern"]
+
+
+def test_probekarten_erzeugen_nur_zwei_karten_ohne_pdf(ausgabe):
+    lauf_id, _, _, probe, a = _probe_lauf(ausgabe)
+    m = pl.lade_manifest(ausgabe / lauf_id)
+    fertig = sorted(eid for eid, k in m.karten.items() if k.status == "fertig")
+    assert fertig == sorted(probe)
+    assert all(m.karten[eid].vorne and m.karten[eid].hinten for eid in probe)
+    assert a.ergebnis.bild_aufrufe == 2 and a.ergebnis.text_aufrufe == 2
+    assert not (ausgabe / lauf_id / pl.PDF_NAME).exists() and m.pdf is None
+    assert not m.probe_freigegeben
+
+
+def test_nach_probefreigabe_entstehen_die_uebrigen_karten(ausgabe):
+    lauf_id, auftraege, opt, probe, _ = _probe_lauf(ausgabe)
+    pl.probe_freigeben(ausgabe / lauf_id)
+    a = auftraege.starte(lauf_id, "karten", opt, warten=True)
+    assert a.ergebnis.fertig
+    assert a.ergebnis.bild_aufrufe == 30  # die Probekarten werden wiederverwendet
+    assert pl.lade_manifest(ausgabe / lauf_id).probe_freigegeben  # bleibt erhalten
+
+
+def test_probeseite_zeigt_zwei_karten_und_freigabe(ausgabe):
+    lauf_id, _, _, probe, _ = _probe_lauf(ausgabe)
+    at = _app()
+    at.session_state["lauf_id"] = lauf_id
+    at.run()
+    assert not at.exception
+    assert at.title[0].value == "Probekarten prüfen"
+    assert len(at.subheader) == 2
+    weiter = next(b for b in at.button if b.label.startswith("Passt"))
+    assert "übrigen 30 Karten" in weiter.label and not weiter.disabled
+    assert [b.label for b in at.button].count("Bild neu") == 2
+
+
+def test_probemodus_liefert_gueltige_texte(ausgabe):
+    lauf_id, _, _, probe, _ = _probe_lauf(ausgabe)
+    m = pl.lade_manifest(ausgabe / lauf_id)
+    assert all(m.karten[eid].text_quelle == "modell" for eid in probe)

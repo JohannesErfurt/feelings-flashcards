@@ -155,7 +155,7 @@ class Run(_Strikt):
     """Ein Lauf: 1 bis 8 Personen, ein Stil, ein Gefühls-Set, optionale Angaben."""
 
     personen: list[Person] = Field(min_length=MIN_PERSONEN, max_length=MAX_PERSONEN)
-    stil: str
+    stil: str = "3d"  # Standard: 3D animated, wenn nichts gewählt ist
     gefuehle_set: str = "standard_32"
     hobbys: list[str] = Field(default_factory=list)
     umfeld: Umfeld | None = None

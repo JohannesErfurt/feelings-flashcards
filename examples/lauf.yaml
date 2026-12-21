@@ -9,7 +9,7 @@ personen:
     alter: 38
     geschlecht: maennlich
 
-stil: aquarell                # Datei unter config/styles/: aquarell, vektor, comic, 3d
+stil: 3d                      # Datei unter config/styles/: aquarell, vektor, comic, 3d
 gefuehle_set: standard_32
 
 # Optional: für passendere Beispiele auf den Rückseiten

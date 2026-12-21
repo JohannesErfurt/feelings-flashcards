@@ -140,8 +140,7 @@ def probe_dienste() -> Dienste:
 
         def aufruf(self, prompt):
             return json.dumps(
-                {"beschreibung": "Probetext: So fühlt es sich an.", "beispiel": "Ein Beispiel."},
-                ensure_ascii=False,
+                {"beispiel": "Wenn ich etwas ausprobiere (Probetext)."}, ensure_ascii=False
             )
 
     return Dienste(ProbeBild(), TextGenerator(ProbeText(), settings=lade_print_settings()))
@@ -268,7 +267,7 @@ class Auftrag:
     """Ein Pipeline-Lauf in einem Hintergrund-Thread; die Oberfläche fragt den Stand ab."""
 
     lauf_id: str
-    art: str  # "referenzen" | "karten"
+    art: str  # "referenzen" | "probe" | "karten"
     stufe: str = "Start"
     aktuell: int = 0
     gesamt: int = 0
@@ -322,9 +321,11 @@ class Auftraege:
         optionen: Optionen | None = None,
         bilder_neu: tuple[str, ...] = (),
         texte_neu: tuple[str, ...] = (),
+        nur_karten: tuple[str, ...] | None = None,
         warten: bool = False,
     ) -> Auftrag:
-        """Startet Referenzen (`art="referenzen"`) oder Karten (`"karten"`) im Hintergrund.
+        """Startet Referenzen (`art="referenzen"`), Probekarten (`"probe"`, nur `nur_karten`)
+        oder alle Karten (`"karten"`) im Hintergrund.
 
         Referenzen werden nie automatisch freigegeben; die Freigabe kommt aus der Oberfläche.
         """
@@ -336,7 +337,7 @@ class Auftraege:
             self._auftraege[lauf_id] = auftrag
         thread = threading.Thread(
             target=self._ausfuehren,
-            args=(auftrag, optionen, bilder_neu, texte_neu),
+            args=(auftrag, optionen, bilder_neu, texte_neu, nur_karten),
             daemon=True,
             name=f"lauf-{lauf_id}",
         )
@@ -351,6 +352,7 @@ class Auftraege:
         optionen: Optionen,
         bilder_neu: tuple[str, ...],
         texte_neu: tuple[str, ...],
+        nur_karten: tuple[str, ...] | None = None,
     ) -> None:
         try:
             ordner = self.ausgabe / auftrag.lauf_id
@@ -375,6 +377,7 @@ class Auftraege:
                 bilder_neu=bilder_neu,
                 texte_neu=texte_neu,
                 nur_referenzen=auftrag.art == "referenzen",
+                nur_karten=nur_karten,
             )
         except Exception as exc:  # noqa: BLE001 - Fehler wird in der Oberfläche angezeigt
             auftrag.fehler = str(exc) or type(exc).__name__
