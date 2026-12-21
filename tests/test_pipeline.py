@@ -283,6 +283,20 @@ def test_andere_prompt_fassung_nur_fuer_blockierte_bilder(tmp_path):
         naechste_prompt_fassung(u.ordner, "muede")
 
 
+def test_neue_layout_version_zeichnet_karten_neu_ohne_anfragen(tmp_path, monkeypatch):
+    import feelings_flashcards.pipeline as pipeline_modul
+
+    u = Umgebung(tmp_path)
+    assert u.lauf().fertig
+    vorne = u.ordner / "karten" / "01_froehlich_vorne.png"
+    vorher = vorne.stat().st_mtime_ns
+    assert u.lauf().fertig and vorne.stat().st_mtime_ns == vorher  # gleiche Version: Cache
+    monkeypatch.setattr(pipeline_modul, "LAYOUT_VERSION", pipeline_modul.LAYOUT_VERSION + 1)
+    assert u.lauf().fertig
+    assert vorne.stat().st_mtime_ns != vorher
+    assert u.bild.aufrufe == [] and u.text.aufrufe == []
+
+
 def test_unvollstaendiges_pdf_wird_entfernt(tmp_path):
     u = Umgebung(tmp_path)
     assert u.lauf().fertig

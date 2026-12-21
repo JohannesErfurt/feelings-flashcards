@@ -83,14 +83,33 @@ def test_vorderseite_bild_wird_nicht_verzerrt():
     quadrat.save(buf, "PNG")
     png = render_front(buf.getvalue(), _emotion(), settings, font_pfad=TESTFONT_BOLD)
     img = Image.open(io.BytesIO(png)).convert("RGB")
-    # Bildbereich 815 × 998 px ab (89, 89); Quadrat 400 px skaliert auf 2,495 → Kreis
-    # Radius ≈ 250 px um (496, 588), waagerecht und senkrecht gleich (kein Strecken).
+    # Bildbereich 815 × 998 px ab (89, 89); Quadrat 400 px eingepasst mit 815/400 → Kreis
+    # Radius ≈ 204 px um (496, 588), waagerecht und senkrecht gleich (kein Strecken).
     mx, my = 89 + 407, 89 + 499
     assert img.getpixel((mx, my)) == (0, 0, 0)
-    for dx, dy in ((240, 0), (0, 240)):
+    for dx, dy in ((195, 0), (0, 195)):
         assert img.getpixel((mx - dx, my - dy)) == (0, 0, 0)  # innerhalb des Radius
-    for dx, dy in ((260, 0), (0, 260)):
+    for dx, dy in ((215, 0), (0, 215)):
         assert img.getpixel((mx - dx, my - dy)) == CREME  # außerhalb: Weiß wird Kartenfläche
+
+
+def test_vorderseite_zeigt_das_ganze_bild_ohne_zuschnitt():
+    settings = lade_print_settings()
+    # 3:4-Bild wie vom Bildmodell; schwarze Balken ganz oben und ganz unten müssen sichtbar sein
+    bild = Image.new("RGB", (896, 1200), "white")
+    from PIL import ImageDraw
+
+    zeichnen = ImageDraw.Draw(bild)
+    zeichnen.rectangle((300, 0, 596, 20), fill="black")
+    zeichnen.rectangle((300, 1179, 596, 1199), fill="black")
+    buf = io.BytesIO()
+    bild.save(buf, "PNG")
+    png = render_front(buf.getvalue(), _emotion(), settings, font_pfad=TESTFONT_BOLD)
+    img = Image.open(io.BytesIO(png)).convert("L")
+    # Bildbereich 815 × 998 px ab (89, 89): Bild auf 998 px Höhe eingepasst
+    oben = [img.getpixel((89 + 407, y)) for y in range(89, 89 + 12)]
+    unten = [img.getpixel((89 + 407, y)) for y in range(89 + 998 - 12, 89 + 998)]
+    assert min(oben) < 30 and min(unten) < 30
 
 
 @needs_font

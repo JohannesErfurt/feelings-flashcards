@@ -45,7 +45,7 @@ from .prompts import (
 )
 from .providers.image_base import ImageBlockedError, ImageGenerationError, ImageProvider
 from .providers.text import TextGenerator
-from .render import Texte, render_back, render_front
+from .render import LAYOUT_VERSION, Texte, render_back, render_front
 
 log = logging.getLogger("feelings_flashcards.pipeline")
 
@@ -763,6 +763,7 @@ class Pipeline:
             emotion = self.emotion_set.nach_id(eid)
             stufe = self._stufe_von(karte.person)
             render_key = schluessel(
+                f"layout{LAYOUT_VERSION}",
                 karte.bild_schluessel,
                 texte.beschreibung,
                 texte.beispiel,

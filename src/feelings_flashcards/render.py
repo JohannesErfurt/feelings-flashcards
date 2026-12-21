@@ -32,6 +32,9 @@ SCHRITT_PT = 0.5
 TEXTFARBE = (60, 50, 42)
 BRAUN = (123, 92, 64)
 CREME = (251, 247, 240)
+# Bei jeder sichtbaren Änderung am Kartenbild erhöhen: fertige Karten bestehender Läufe
+# werden dann neu gezeichnet (ohne Anfrage an Google).
+LAYOUT_VERSION = 2  # 2: Vorderseite zeigt das ganze Bild statt zuzuschneiden
 RAHMEN_MM = 3.5  # farbiger Rand innerhalb der Schnittkante (läuft in den Beschnitt)
 INNEN_RADIUS_MM = 3
 BILD_ABSTAND_MM = 2  # Bild zum farbigen Rand
@@ -102,13 +105,20 @@ def _aufhellen(farbe: tuple[int, int, int], anteil: float = 0.75) -> tuple[int, 
     return r, g, b
 
 
-def _cover(bild: Image.Image, breite: int, hoehe: int) -> Image.Image:
-    """Füllt die Fläche ohne Verzerrung und schneidet mittig zu."""
-    skala = max(breite / bild.width, hoehe / bild.height)
-    neu = bild.resize((round(bild.width * skala), round(bild.height * skala)), Image.LANCZOS)
-    left = (neu.width - breite) // 2
-    top = (neu.height - hoehe) // 2
-    return neu.crop((left, top, left + breite, top + hoehe))
+def _einpassen(bild: Image.Image, breite: int, hoehe: int) -> Image.Image:
+    """Zeigt das ganze Bild ohne Verzerrung und ohne Zuschnitt, mittig auf weißer Fläche.
+
+    Die freien Streifen (beim 3:4-Bild links und rechts je etwa 3 mm) sind weiß und werden
+    beim Rendern wie der Bildhintergrund zur Kartenfläche, sind also nicht zu sehen.
+    """
+    skala = min(breite / bild.width, hoehe / bild.height)
+    neu = bild.resize(
+        (min(breite, round(bild.width * skala)), min(hoehe, round(bild.height * skala))),
+        Image.LANCZOS,
+    )
+    flaeche = Image.new("RGB", (breite, hoehe), "white")
+    flaeche.paste(neu, ((breite - neu.width) // 2, (hoehe - neu.height) // 2))
+    return flaeche
 
 
 def passende_adjektivgroesse(
@@ -164,7 +174,7 @@ def render_front(
     settings: PrintSettings,
     font_pfad: Path = FONT_BOLD,
 ) -> bytes:
-    """Vorderseite: farbiger Rand, Bild oben (unverzerrt, runde Ecken), Adjektiv darunter."""
+    """Vorderseite: farbiger Rand, Bild oben (ganz, unverzerrt, runde Ecken), Adjektiv darunter."""
     _, _, tw, th = karte_masse(settings)
     dpi = settings.dpi
     karte, b = _grundkarte(emotion, settings)
@@ -172,7 +182,7 @@ def render_front(
     bild_w = tw - 2 * innen
     bild_h = mm_zu_px(BILD_UNTEN_MM, dpi) - innen
     with Image.open(io.BytesIO(bild_png)) as src:
-        zuschnitt = _cover(src.convert("RGB"), bild_w, bild_h)
+        zuschnitt = _einpassen(src.convert("RGB"), bild_w, bild_h)
     # Weißer Bildhintergrund wird zur Kartenfläche: Multiplizieren mit Creme macht Weiß exakt
     # zu CREME, die Figur ändert sich kaum. So steht sie direkt auf der Karte.
     zuschnitt = ImageChops.multiply(zuschnitt, Image.new("RGB", zuschnitt.size, CREME))
