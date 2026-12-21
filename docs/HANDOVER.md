@@ -32,10 +32,13 @@ ruff (Zeilenlänge 100), pytest (188 Tests, zuletzt grün).
   Fallback.
 - Neuer Aufbau der Rückseite: feste Erklärung je Gefühl und Altersstufe in
   `config/emotions/standard_32.yaml` (`beschreibung_standard`, 128 Texte, Ich-Form), danach ein
-  persönlicher Satz „Zum Beispiel, wenn ich …“ vom Textmodell. Regeln in `config/altersstufen.yaml`
-  (`max_saetze`/`max_woerter_pro_satz` für die Erklärung, `beispiel_max_woerter` für das Beispiel).
-- Testläufe liegen in `output/t3_3/`. Nächster Schritt: T3.3 mit dem neuen Aufbau, nur mit
-  Freigabe des Nutzers (echte Textanfragen).
+  persönlicher Satz „Wenn ich …“ vom Textmodell für die Box „ZUM BEISPIEL“ (ohne Gefühlswort).
+  Regeln in `config/altersstufen.yaml` (`max_saetze`/`max_woerter_pro_satz` für die Erklärung,
+  `beispiel_max_woerter` für das Beispiel).
+- T3.3 erledigt (21.12.2026): je eine Beispielperson pro Altersstufe, 4 × 32 Karten in
+  `output/t3_3/neuer_aufbau_*`; der Nutzer hat alle Texte für in Ordnung befunden.
+- Offen als Beobachtung: Bei Erwachsenen wird die Rückseitenschrift bis 9,5 pt verkleinert
+  (Soll 11), bei der Grundschule bis 12,5 pt (Soll 16); ggf. beim Testdruck prüfen.
 
 ## Nicht committet (Arbeitsverzeichnis, Branch main)
 `config/print.yaml`, `docs/AUFGABEN.md`, `src/feelings_flashcards/cli.py`,

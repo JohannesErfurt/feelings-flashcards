@@ -156,16 +156,17 @@ Abhängig von: T3.1, T0.6, T2.2
 - [x] Prompt-Vorlage nutzt die Regeln der Altersstufe aus `altersstufen.yaml` (Satzanzahl, Wörter pro Satz, Perspektive, Stilhinweise).
 - [x] Beschreibung und Beispiel sind für alle Altersstufen in der Ich-Form; wo die Grammatik ein Geschlecht verlangt, passt es zur Angabe, bei `divers` wird neutral formuliert.
 - [x] Der Beispielsatz greift, wenn vorhanden, eine Angabe zu Hobbys oder Umfeld auf.
-- [x] Neuer Aufbau (Entscheidung vom 21.12.2026): Die Rückseite beginnt mit einer festen Erklärung je Gefühl und Altersstufe (`beschreibung_standard`, Ich-Form): wie es sich anfühlt, wann ich es spüre, warum es wichtig ist, bei Erwachsenen zusätzlich, was hilft. Das Textmodell schreibt nur noch den persönlichen Satz „Zum Beispiel, wenn ich …“ (Länge: `beispiel_max_woerter` je Stufe). Hobbys höchstens eines und nur, wenn es passt; das Umfeld wird nicht ausdrücklich genannt.
+- [x] Neuer Aufbau (Entscheidung vom 21.12.2026): Die Rückseite beginnt mit einer festen Erklärung je Gefühl und Altersstufe (`beschreibung_standard`, Ich-Form): wie es sich anfühlt, wann ich es spüre, warum es wichtig ist, bei Erwachsenen zusätzlich, was hilft. Das Textmodell schreibt nur noch den persönlichen Satz „Wenn ich …“ für die Box „ZUM BEISPIEL“, ohne das Gefühlswort zu wiederholen (Länge: `beispiel_max_woerter` je Stufe). Hobbys höchstens eines und nur, wenn es passt; das Umfeld wird nicht ausdrücklich genannt.
 - [x] Beispiele passen zur Lebenswelt der Stufe (Kita-Alltag, Schule, Freundeskreis/Online, Arbeit/Familie).
 - [x] Texte werden mit `fits()` aus T2.2 geprüft; zu lange Texte werden direkt durch den Fallback ersetzt, ohne Kürzungsauftrag (Entscheidung vom 21.12.2026, keine zweite Anfrage an Google; per `kuerzen` weiterhin einstellbar).
 - [x] Texte bewerten Gefühle nicht als „falsch“ oder „schlecht“.
 
 ### T3.3 Textprüfung durch Menschen
 Abhängig von: T3.2, T0.3
-- [ ] Für je eine Beispielperson pro Altersstufe alle 32 Texte erzeugt und gelesen.
-  Stand 21.12.2026: Grundschule (8 Jahre, weiblich) mit altem Aufbau erzeugt; Befund: Hobby „Basteln“ in 20 von 32 Beispielen, fast jedes Beispiel mit „In der Schule …“. Daraufhin neuer Aufbau (siehe T3.2); Prototyp mit 4 Gefühlen sah gut aus. Mit dem umgesetzten Aufbau noch nicht neu erzeugt.
-- [ ] Höchstens 3 Texte pro Altersstufe müssen nachgebessert werden; Befunde fließen in die Prompts ein.
+- [x] Für je eine Beispielperson pro Altersstufe alle 32 Texte erzeugt und gelesen.
+  21.12.2026 mit `gemini-3.8-flash`, je 32 Karten im Kartendesign gerendert (`output/t3_3/neuer_aufbau_*`): Kita (4 Jahre, männlich, Bauklötze/Sandkasten, Kita), Grundschule (8 Jahre, weiblich, Basteln/Rennen/Klettern, Schule), Jugendliche (13 Jahre, divers, Gaming/Zeichnen, ohne Umfeld), Erwachsene (38 Jahre, weiblich, Laufen/Kochen, Arbeit). Kein Fehler, kein Fallback, alle Texte passen auf die Karte.
+- [x] Höchstens 3 Texte pro Altersstufe müssen nachgebessert werden; Befunde fließen in die Prompts ein.
+  Vom Nutzer am 21.12.2026 geprüft: alle Texte aller vier Stufen in Ordnung. Befunde aus den Vorläufen sind eingeflossen (alter Aufbau: Hobby zu oft, „In der Schule …“ → neuer Aufbau; Grundschule: Gefühlswort wiederholt, doppeltes „wenn“ → Prompt nachgeschärft).
 
 ---
 
