@@ -5,5 +5,5 @@ prompt: >
   hand-painted texture, warm friendly colors, delicate pencil outlines, charming and expressive character design
 negativ: >
   photorealistic, photo, 3d render, harsh shadows, text, letters, watermark, logo,
-  extra limbs, deformed hands, cluttered background
-hintergrund: Plain, solid, very light cream background without any scenery or shadows.
+  extra limbs, deformed hands, cluttered background, colored background, tinted background, gradient
+hintergrund: Plain, solid, pure white background (#FFFFFF) without any scenery, color tint, gradient or shadows.

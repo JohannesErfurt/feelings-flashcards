@@ -5,5 +5,5 @@ prompt: >
   light cel shading, expressive exaggerated faces and body language
 negativ: >
   photorealistic, photo, 3d render, painterly blur, text, letters, speech bubbles,
-  watermark, logo, extra limbs, deformed hands, cluttered background
-hintergrund: Plain, solid, very light pastel yellow background without any scenery or shadows.
+  watermark, logo, extra limbs, deformed hands, cluttered background, colored background, tinted background, gradient
+hintergrund: Plain, solid, pure white background (#FFFFFF) without any scenery, color tint, gradient or shadows.

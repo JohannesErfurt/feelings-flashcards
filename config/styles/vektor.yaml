@@ -5,5 +5,5 @@ prompt: >
   or very thin ones, minimal shading, simple friendly character design
 negativ: >
   photorealistic, photo, 3d render, gradients, realistic skin texture, text, letters,
-  watermark, logo, extra limbs, deformed hands, cluttered background
-hintergrund: Plain, solid, very light grey-white background without any scenery or shadows.
+  watermark, logo, extra limbs, deformed hands, cluttered background, colored background, tinted background, gradient
+hintergrund: Plain, solid, pure white background (#FFFFFF) without any scenery, color tint, gradient or shadows.

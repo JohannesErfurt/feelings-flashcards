@@ -5,5 +5,5 @@ prompt: >
   materials, soft studio lighting, gentle subsurface skin, big expressive eyes
 negativ: >
   photorealistic, photo, uncanny, creepy, harsh shadows, text, letters, watermark, logo,
-  extra limbs, deformed hands, cluttered background
-hintergrund: Plain, solid, very light blue-white background without any scenery or hard shadows.
+  extra limbs, deformed hands, cluttered background, colored background, tinted background, gradient
+hintergrund: Plain, solid, pure white background (#FFFFFF) without any scenery, color tint, gradient or shadows.
