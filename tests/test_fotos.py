@@ -86,6 +86,20 @@ def test_png_wird_akzeptiert_und_gif_abgelehnt(tmp_path):
         pruefe_und_zuschneiden(gif, 1, _gesichter(EIN_GESICHT))
 
 
+def test_mpo_jpg_wird_akzeptiert(tmp_path):
+    # JPG mit eingebettetem Zusatzbild, wie es viele Smartphones speichern; Pillow meldet "MPO".
+    foto = tmp_path / "handy.jpg"
+    hauptbild = Image.new("RGB", (1200, 1600), (200, 180, 160))
+    zusatz = Image.new("RGB", (300, 400), (0, 0, 255))
+    hauptbild.save(foto, "MPO", save_all=True, append_images=[zusatz])
+    with Image.open(foto) as pruefung:
+        assert pruefung.format == "MPO"
+    erkenner = _gesichter()
+    ergebnis = pruefe_und_zuschneiden(foto, 1, erkenner)
+    assert ergebnis
+    assert erkenner.groesse == (1200, 1600)  # das Hauptbild, nicht das Zusatzbild
+
+
 def test_heic_wird_akzeptiert(tmp_path):
     pillow_heif = pytest.importorskip("pillow_heif")
     foto = tmp_path / "a.heic"

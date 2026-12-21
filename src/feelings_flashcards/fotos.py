@@ -26,7 +26,9 @@ except ImportError:  # pragma: no cover - Abhängigkeit fehlt nur in Sonderfäll
 MAX_KANTE = 2048
 ERKENNUNG_MAX_KANTE = 1024  # Erkennung auf verkleinertem Bild: schneller, gleich gut
 NEBENGESICHT_ANTEIL = 0.35  # kleinere Treffer gelten als Fehlerkennung im Hintergrund
-FORMATE = {"JPEG": "JPG", "PNG": "PNG", "HEIF": "HEIC"}
+# MPO: JPG mit eingebetteten Zusatzbildern (viele Smartphones, z. B. Samsung); verwendet wird
+# nur das erste Bild, das eigentliche Foto.
+FORMATE = {"JPEG": "JPG", "MPO": "JPG", "PNG": "PNG", "HEIF": "HEIC"}
 
 Gesicht = tuple[int, int, int, int]  # x, y, breite, höhe in Pixeln des Fotos
 GesichtsErkenner = Callable[[Image.Image], list[Gesicht]]
@@ -82,6 +84,7 @@ def oeffne_foto(pfad: Path, person_nr: int) -> Image.Image:
                     f"Format {roh.format} wird nicht unterstützt ({pfad.name}). "
                     "Erlaubt sind JPG, PNG und HEIC.",
                 )
+            roh.seek(0)  # bei mehreren Bildern (MPO) das erste
             return ImageOps.exif_transpose(roh).convert("RGB")
     except FileNotFoundError:
         raise FotoFehler(person_nr, f"Foto nicht gefunden: {pfad}") from None
