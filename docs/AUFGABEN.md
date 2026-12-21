@@ -191,7 +191,7 @@ Abhängig von: T1.5, T2.3, T3.2, T4.1, T4.2
 - [x] Jeder Lauf hat einen Ordner `output/<lauf-id>/` mit `manifest.json` (Personen, Zuteilung, Eingabe-Hashes, Modelle, Status je Karte).
 - [x] Erneuter Aufruf mit gleichen Eingaben erzeugt keine neuen Bilder oder Texte (0 API-Aufrufe, per Test mit Mock nachgewiesen).
 - [x] Änderung an Stil erzeugt alle Bilder neu; Änderung an der Referenz einer Person nur deren Karten; Änderung an Angaben einer Person nur deren Texte; Umzuweisung einer Karte nur diese Karte.
-- [x] Fällt eine Karte aus (blockiert/Fehler), laufen die übrigen weiter (mit `--weiter-bei-fehler`; Standard ist nach Absprache Stopp ohne weitere Anfragen); am Ende werden die fehlenden Karten gelistet und kein unvollständiges PDF als fertig gemeldet.
+- [x] Fällt eine Karte aus (blockiert/Fehler), laufen die übrigen weiter (mit `--weiter-bei-fehler`; Standard ist nach Absprache Stopp ohne weitere Anfragen); am Ende werden die fehlenden Karten gelistet und kein unvollständiges PDF als fertig gemeldet. Geändert am 21.12.2026: Eine Blockade stoppt nie; nach dem ersten Durchgang werden blockierte Bilder automatisch mit zwei anderen Prompt-Fassungen versucht. `--weiter-bei-fehler` gilt nur noch für andere Fehler.
 - [x] Bilder werden parallel erzeugt (konfigurierbare Anzahl gleichzeitiger Aufrufe).
 
 ### T4.4 Freigabe der Referenzfiguren

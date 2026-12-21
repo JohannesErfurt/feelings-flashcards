@@ -14,6 +14,9 @@ ruff (Zeilenlänge 100), pytest (188 Tests, zuletzt grün).
 - **Vertex/Google:** Bei Abbruch nie automatisch denselben Prompt wiederholen (Kontosperre).
   Bild für Bild, wenig parallel, feste Pause 60 s zwischen Bildanfragen. Schlägt ein Bild fehl:
   erst den Grund prüfen und den Nutzer fragen. Nur 429 (Quota) darf mit dem nächsten Bild weitergehen.
+  Ausnahme Blockade (Nutzerentscheidung 21.12.2026): Der Lauf macht mit den übrigen Karten weiter
+  und versucht blockierte Bilder danach automatisch mit Prompt-Fassung 1 und 2 (je ein anderer
+  Prompt, nie derselbe); was nach drei Prompts fehlt, wird angezeigt.
 - Nur Nano Banana 2.1, kein Imagen. Leonies Foto nicht noch einmal versuchen.
 - Echte Vertex-Läufe (T4.7) nur mit Freigabe des Nutzers.
 - Commit/Push nur auf Anfrage. Nie committen: `.env`, Fotos (`spike_fotos/`), `output/`.

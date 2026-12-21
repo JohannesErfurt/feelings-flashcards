@@ -4,13 +4,16 @@ Alles Erzeugte liegt unter `output/<lauf-id>/`, abgelegt nach einem Schlüssel a
 (Hash). Ein erneuter Lauf mit gleichen Eingaben findet alles wieder und ruft keinen Dienst auf.
 
 Regeln für Anfragen an Vertex AI (vereinbart):
-- Keine automatische Wiederholung eines fehlgeschlagenen Prompts.
+- Derselbe Prompt wird nie automatisch erneut gesendet.
 - Feste Pause zwischen zwei Bildanfragen (Standard 60 s), auch bei paralleler Erzeugung.
 - 429 (Quota): weiter mit dem nächsten Bild; nach 3 Quota-Fehlern in Folge Stopp.
-- Blockade oder anderer Fehler: Standard ist Stopp ohne weitere Anfragen
-  (`weiter_bei_fehler=True` lässt die übrigen Karten weiterlaufen).
-- Ein blockiertes oder fehlgeschlagenes Bild wird auch in späteren Läufen nicht von selbst
-  erneut angefragt, sondern erst nach ausdrücklichem `regenerieren`.
+- Blockade (Entscheidung vom 21.12.2026): weiter mit den übrigen Karten. Erst wenn alle Karten
+  einmal versucht wurden, werden die blockierten automatisch mit Prompt-Fassung 1 angefragt,
+  danach die weiterhin blockierten mit Fassung 2 (höchstens 3 verschiedene Prompts je Bild).
+- Anderer Fehler: Standard ist Stopp ohne weitere Anfragen (`weiter_bei_fehler=True` lässt die
+  übrigen Karten weiterlaufen).
+- Ein fehlgeschlagenes Bild wird auch in späteren Läufen nicht von selbst erneut angefragt,
+  sondern erst nach ausdrücklichem `regenerieren`.
 """
 
 from __future__ import annotations
@@ -135,12 +138,34 @@ def lade_manifest(ordner: Path) -> Manifest | None:
     return Manifest.model_validate_json(pfad.read_text(encoding="utf-8"))
 
 
+# Unter Windows schlägt das Ersetzen fehl („Zugriff verweigert“), solange ein anderer Prozess
+# manifest.json gerade liest, z. B. die Web-Oberfläche beim Anzeigen des Fortschritts oder ein
+# Virenscanner. Dann kurz warten und erneut versuchen.
+ERSETZEN_VERSUCHE = 20
+ERSETZEN_PAUSE_S = 0.1
+
+
+def _ersetzen(tmp: Path, ziel: Path, sleep: Callable[[float], None] = time.sleep) -> None:
+    for versuch in range(1, ERSETZEN_VERSUCHE + 1):
+        try:
+            tmp.replace(ziel)
+            return
+        except PermissionError:
+            if versuch == ERSETZEN_VERSUCHE:
+                raise
+            sleep(ERSETZEN_PAUSE_S)
+
+
 def speichere_manifest(ordner: Path, manifest: Manifest) -> None:
     manifest.aktualisiert = _jetzt()
     ziel = ordner / MANIFEST_NAME
-    tmp = ziel.with_suffix(".tmp")
+    # Eigene Zwischendatei je Thread, damit sich Pipeline und Oberfläche nicht in die Quere kommen
+    tmp = ziel.with_suffix(f".{threading.get_ident()}.tmp")
     tmp.write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
-    tmp.replace(ziel)
+    try:
+        _ersetzen(tmp, ziel)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 # --- Hilfen -------------------------------------------------------------------
@@ -557,7 +582,8 @@ class Pipeline:
                     self._stoppe(f"{MAX_QUOTA_IN_FOLGE} Quota-Fehler (429) in Folge")
             else:
                 self._quota_in_folge = 0
-                if not self.weiter_bei_fehler:
+                # Blockaden betreffen nur diesen Prompt: die übrigen Karten laufen weiter.
+                if art != "blockiert" and not self.weiter_bei_fehler:
                     self._stoppe(f"Bild {art}: {grund}")
         log.warning("bild %s: %s (%s)", key, art, grund)
         self._speichern()
@@ -681,30 +707,63 @@ class Pipeline:
 
     # -- Stufe 4: Bilder (parallel, im Takt)
 
+    def _bild_schluessel(self, eid: str, karte: KartenEintrag, ref: Path) -> str:
+        teile: list[object] = [
+            "bild",
+            ref.stem,
+            self._style_hash,
+            self.emotion_set.nach_id(eid).pose,
+            self.bild.modell,
+            karte.bild_variante,
+        ]
+        if karte.prompt_fassung:  # Fassung 0 hält bestehende Schlüssel unverändert
+            teile.append(f"fassung{karte.prompt_fassung}")
+        return schluessel(*teile)
+
     def _stufe_bilder(self) -> None:
+        """Erst alle Karten einmal, dann die blockierten mit Fassung 1, dann mit Fassung 2."""
+        assert self.manifest is not None
+        karten = self._karten()
+        for runde in range(MAX_PROMPT_FASSUNG + 1):
+            if runde:
+                if self._stopp.is_set():
+                    break
+                karten = self._naechste_fassung_fuer_blockierte()
+                if not karten:
+                    break
+                log.info("Runde %d: %d blockierte Bilder mit Prompt-Fassung", runde, len(karten))
+            self._bilder_runde(karten, runde)
+        self._speichern()
+
+    def _naechste_fassung_fuer_blockierte(self) -> list[tuple[str, KartenEintrag]]:
+        """Stellt blockierte Karten auf die nächste Prompt-Fassung um (nie derselbe Prompt)."""
+        assert self.manifest is not None
+        weiter = []
+        for eid, karte in self._karten():
+            ref, _ = self._referenz_bereit(karte.person)
+            if ref is None or karte.prompt_fassung >= MAX_PROMPT_FASSUNG:
+                continue
+            f = self.manifest.fehlschlaege.get(self._bild_schluessel(eid, karte, ref))
+            if f and f.art == "blockiert":
+                karte.prompt_fassung += 1
+                karte.grund = ""
+                weiter.append((eid, karte))
+        return weiter
+
+    def _bilder_runde(self, karten: list[tuple[str, KartenEintrag]], runde: int) -> None:
         assert self.manifest is not None
         aufgaben: list[tuple[str, KartenEintrag, str, Path, Path]] = []
-        for eid, karte in self._karten():
+        for eid, karte in karten:
             ref, grund = self._referenz_bereit(karte.person)
             if ref is None:
                 karte.bild_schluessel = None
                 karte.grund = grund
                 continue
-            emotion = self.emotion_set.nach_id(eid)
-            teile: list[object] = [
-                "bild",
-                ref.stem,
-                self._style_hash,
-                emotion.pose,
-                self.bild.modell,
-                karte.bild_variante,
-            ]
-            if karte.prompt_fassung:  # Fassung 0 hält bestehende Schlüssel unverändert
-                teile.append(f"fassung{karte.prompt_fassung}")
-            key = schluessel(*teile)
+            key = self._bild_schluessel(eid, karte, ref)
             datei = self.ordner / "bilder" / f"{key}.png"
             if datei.exists():
                 karte.bild_schluessel = key
+                karte.grund = ""
                 continue
             frueher = self._frueher_gescheitert(key)
             if frueher:
@@ -714,12 +773,13 @@ class Pipeline:
 
         gesamt = len(aufgaben)
         zaehler = iter(range(1, gesamt + 1))
+        schritt = "Bilder" if runde == 0 else f"Bilder (anderer Prompt, Versuch {runde + 1})"
 
         def erzeuge(aufgabe: tuple[str, KartenEintrag, str, Path, Path]) -> None:
             eid, karte, key, datei, ref = aufgabe
             with self._lock:
                 nr = next(zaehler)
-            self._fortschritt("Bilder", nr, gesamt, eid)
+            self._fortschritt(schritt, nr, gesamt, eid)
             person = self.run.personen[karte.person - 1]
             prompt = build_emotion_prompt(
                 self.style, person, self.emotion_set.nach_id(eid), karte.prompt_fassung

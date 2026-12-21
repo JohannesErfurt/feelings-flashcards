@@ -91,10 +91,12 @@ def seitenleiste() -> None:
             )
             o.parallel = st.number_input("Gleichzeitige Bildanfragen", 1, 4, o.parallel)
             o.weiter_bei_fehler = st.checkbox(
-                "Bei blockiertem Bild weitermachen",
+                "Bei Fehler weitermachen",
                 o.weiter_bei_fehler,
-                help="Standard: Nach einem blockierten oder fehlgeschlagenen Bild werden keine "
-                "weiteren Anfragen gesendet.",
+                help="Standard: Nach einem Fehler (nicht Blockade, nicht Quota) werden keine "
+                "weiteren Anfragen gesendet. Blockierte Bilder halten den Lauf nie an: Erst "
+                "werden alle Karten versucht, danach die blockierten automatisch mit zwei "
+                "anderen Prompt-Fassungen.",
             )
 
 
@@ -343,11 +345,12 @@ def weiter_nach_referenzen(lauf_id: str, m: pl.Manifest) -> None:
 
 HINWEIS_ANDERER_PROMPT = (
     "Google hat dieses Bild blockiert. Derselbe Prompt wird nicht noch einmal gesendet "
-    "(Risiko einer Kontosperre). „Mit anderem Prompt neu“ fragt das Bild mit einer anders "
-    "formulierten Fassung an (Fassung {naechste} von {maximal})."
+    "(Risiko einer Kontosperre). Normalerweise versucht der Lauf die anderen Fassungen "
+    "automatisch; wurde er vorher angehalten, fragt „Mit anderem Prompt neu“ das Bild mit "
+    "der nächsten Fassung an (Fassung {naechste} von {maximal})."
 )
 HINWEIS_AUSGESCHOEPFT = (
-    "Google hat dieses Bild auch mit den anderen Prompt-Fassungen blockiert. Es wird nicht "
+    "Google hat dieses Bild mit allen drei Prompt-Fassungen blockiert. Es wird nicht "
     "weiter angefragt. Möglich: einen anderen Stil wählen oder die Blockade mit dem "
     "Support-Code bei Google melden."
 )
@@ -485,10 +488,9 @@ def seite_karten(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
             for eid, k in fehlend.items():
                 st.write(f"**{gefuehle.nach_id(eid).adjektiv}** (Person {k.person}): {k.grund}")
             st.caption(
-                "Blockierte oder fehlgeschlagene Bilder werden nie automatisch wiederholt. "
-                "Fehlgeschlagene Bilder kannst du über „Ändern → Bild neu“ erneut anfragen. "
-                "Blockierte Bilder fragst du über „Ändern → Mit anderem Prompt neu“ mit einer "
-                "anders formulierten Fassung an; derselbe Prompt wird nie erneut gesendet."
+                "Derselbe Prompt wird nie automatisch erneut gesendet. Blockierte Bilder hat "
+                "der Lauf bereits mit drei verschiedenen Prompt-Fassungen versucht. "
+                "Fehlgeschlagene Bilder kannst du über „Ändern → Bild neu“ erneut anfragen."
             )
     if fertig < len(m.karten) and not laeuft:
         if st.button("Fehlende Karten erzeugen", type="primary"):

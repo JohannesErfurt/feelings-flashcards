@@ -81,12 +81,16 @@ Wichtige Optionen:
 - `--regenerate <gefühl-id>` erzeugt nur diese Karte neu und setzt das PDF neu zusammen.
 - `--pause 60` feste Pause zwischen zwei Bildanfragen (Sekunden), `--parallel 1` gleichzeitige
   Anfragen.
-- `--weiter-bei-fehler`: Standard ist, nach einem blockierten oder fehlgeschlagenen Bild keine
-  weiteren Anfragen zu senden. Mit diesem Schalter laufen die übrigen Karten weiter.
+- `--weiter-bei-fehler`: Standard ist, nach einem fehlgeschlagenen Bild (Fehler, nicht Blockade)
+  keine weiteren Anfragen zu senden. Mit diesem Schalter laufen die übrigen Karten weiter.
+
+Blockiert Google ein Bild, laufen die übrigen Karten weiter. Sind alle Karten einmal versucht,
+fragt der Lauf die blockierten automatisch mit einer anders formulierten Prompt-Fassung an und
+die dann noch blockierten mit einer zweiten. Was nach diesen drei verschiedenen Prompts fehlt,
+wird am Ende gelistet. Derselbe Prompt wird nie erneut gesendet.
 
 Ein erneuter Aufruf mit gleichen Angaben ruft keinen Dienst auf; alles liegt im Laufordner
-(`manifest.json`). Fehlgeschlagene Prompts werden nie automatisch wiederholt; ein blockiertes
-Bild wird erst mit `--regenerate` erneut angefragt.
+(`manifest.json`). Ein fehlgeschlagenes Bild wird erst mit `--regenerate` erneut angefragt.
 
 ## Drucken
 Ausführlich in [docs/druckanleitung.md](docs/druckanleitung.md). Kurz:

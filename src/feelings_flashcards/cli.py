@@ -215,7 +215,10 @@ def create(
     pause: Annotated[float, typer.Option(help="Feste Pause (s) zwischen Bildanfragen.")] = 60.0,
     weiter_bei_fehler: Annotated[
         bool,
-        typer.Option(help="Bei blockiertem Bild die übrigen Karten weiter erzeugen statt stoppen."),
+        typer.Option(
+            help="Bei einem Fehler die übrigen Karten weiter erzeugen statt stoppen "
+            "(Blockaden stoppen nie; blockierte Bilder bekommen automatisch 2 andere Prompts)."
+        ),
     ] = False,
     fotos_loeschen: Annotated[
         bool, typer.Option(help="Zuschnitte der Fotos nach dem Lauf löschen.")

@@ -101,10 +101,13 @@ def test_create_regenerate(umgebung):
 
 
 def test_create_meldet_fehlende_karten_ohne_pdf(umgebung):
-    umgebung["bild"] = BildMock([(POSE["traurig"], ImageBlockedError("SAFETY"))])
+    from feelings_flashcards.prompts import _kurze_pose
+
+    # blockiert mit allen drei Prompt-Fassungen
+    umgebung["bild"] = BildMock([(_kurze_pose(POSE["traurig"]), ImageBlockedError("SAFETY"))])
     erg = _create(umgebung, "--yes")
     assert erg.exit_code == 1
-    assert "Kein PDF" in erg.output and "traurig" in erg.output and "Gestoppt" in erg.output
+    assert "Kein PDF" in erg.output and "traurig" in erg.output
     assert not (umgebung["ausgabe"] / "familie" / "gefuehlskarten.pdf").exists()
 
 

@@ -96,7 +96,11 @@ class Umgebung:
         self.stil = lade_style(stil)
 
     def lauf(self, bild=None, regenerieren=(), sleep=lambda s: None, **kw):
-        auftrag = {k: kw.pop(k) for k in ("bilder_neu", "texte_neu", "nur_referenzen") if k in kw}
+        auftrag = {
+            k: kw.pop(k)
+            for k in ("bilder_neu", "texte_neu", "nur_referenzen", "nur_karten")
+            if k in kw
+        }
         self.bild = bild or BildMock()
         self.text = TextMock()
         p = Pipeline(
@@ -209,29 +213,81 @@ def test_regenerate_unbekannte_id(tmp_path):
 # --- T4.3 Fehlerregeln -------------------------------------------------------------
 
 
-def test_blockade_stoppt_ohne_weitere_anfragen(tmp_path):
+# Teil, der nur im Prompt der Fassung 0 vorkommt (Fassung 1 formuliert die Pose anders)
+def _nur_fassung0(eid):
+    return f"expression and body language: {POSE[eid]}"
+
+
+def _alle_fassungen(eid):
+    from feelings_flashcards.prompts import _kurze_pose
+
+    return _kurze_pose(POSE[eid])
+
+
+def test_blockade_laesst_uebrige_karten_laufen_und_versucht_zwei_fassungen(tmp_path):
     u = Umgebung(tmp_path)
-    blockiert = BildMock([(POSE["muede"], ImageBlockedError("IMAGE_PROHIBITED_CONTENT"))])
+    blockiert = BildMock([(_alle_fassungen("muede"), ImageBlockedError("IMAGE_PROHIBITED"))])
     erg = u.lauf(bild=blockiert)
+    # Referenz + alle 32 Karten, danach muede mit Fassung 1 und mit Fassung 2
+    assert blockiert.anzahl() == 1 + 32 + 2
+    muede = [p for p in blockiert.aufrufe if _alle_fassungen("muede") in p]
+    assert len(set(muede)) == 3  # nie derselbe Prompt
+    assert blockiert.aufrufe[-2:] == muede[1:]  # Fassungen erst nach dem ersten Durchgang
+    assert list(erg.fehlend) == ["muede"] and not erg.gestoppt
+    assert "IMAGE_PROHIBITED" in erg.fehlend["muede"]
+    assert erg.pdf is None and not (u.ordner / "gefuehlskarten.pdf").exists()
+    m = lade_manifest(u.ordner)
+    assert m.karten["muede"].prompt_fassung == 2
+    assert not andere_prompt_fassung_moeglich(m, "muede")
+    with pytest.raises(LaufFehler, match="ausgeschöpft"):
+        naechste_prompt_fassung(u.ordner, "muede")
+
+
+def test_blockiertes_bild_klappt_mit_fassung_1(tmp_path):
+    u = Umgebung(tmp_path)
+    blockiert = BildMock([(_nur_fassung0("muede"), ImageBlockedError("SAFETY"))])
+    erg = u.lauf(bild=blockiert)
+    assert blockiert.anzahl() == 1 + 32 + 1
+    assert erg.fertig and erg.pdf
+    assert lade_manifest(u.ordner).karten["muede"].prompt_fassung == 1
+    assert u.lauf().fertig and u.bild.aufrufe == []  # Fassung bleibt, Bild aus dem Cache
+
+
+def test_mehrere_blockaden_werden_gemeinsam_nachgeholt(tmp_path):
+    u = Umgebung(tmp_path)
+    blockiert = BildMock([
+        (_nur_fassung0("muede"), ImageBlockedError("SAFETY")),
+        (_alle_fassungen("traurig"), ImageBlockedError("SAFETY")),
+    ])  # fmt: skip
+    erg = u.lauf(bild=blockiert)
+    # 1 + 32, Runde 2: muede (ok) und traurig, Runde 3: nur traurig
+    assert blockiert.anzahl() == 1 + 32 + 2 + 1
+    assert list(erg.fehlend) == ["traurig"]
+
+
+def test_fehler_stoppt_ohne_weitere_anfragen(tmp_path):
+    u = Umgebung(tmp_path)
+    kaputt = BildMock([(POSE["muede"], ImageGenerationError("Serverfehler", code=500))])
+    erg = u.lauf(bild=kaputt)
     # Referenz, froehlich, schuechtern, muede → danach keine Anfrage mehr
-    assert blockiert.anzahl() == 4
-    assert erg.pdf is None and not erg.fertig and "blockiert" in erg.gestoppt
-    assert "IMAGE_PROHIBITED_CONTENT" in erg.fehlend["muede"]
+    assert kaputt.anzahl() == 4
+    assert erg.pdf is None and not erg.fertig and "fehler" in erg.gestoppt
+    assert "Serverfehler" in erg.fehlend["muede"]
     assert erg.fehlend["traurig"] == "nicht versucht (Lauf gestoppt)"
 
 
 def test_weiter_bei_fehler_laesst_uebrige_karten_laufen(tmp_path):
     u = Umgebung(tmp_path)
-    blockiert = BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))])
-    erg = u.lauf(bild=blockiert, weiter_bei_fehler=True)
-    assert blockiert.anzahl() == 1 + 32
+    kaputt = BildMock([(POSE["muede"], ImageGenerationError("Serverfehler", code=500))])
+    erg = u.lauf(bild=kaputt, weiter_bei_fehler=True)
+    assert kaputt.anzahl() == 1 + 32
     assert list(erg.fehlend) == ["muede"] and erg.pdf is None
     assert not (u.ordner / "gefuehlskarten.pdf").exists()
 
 
-def test_frueher_blockiertes_bild_wird_nicht_von_selbst_wiederholt(tmp_path):
+def test_frueher_fehlgeschlagenes_bild_wird_nicht_von_selbst_wiederholt(tmp_path):
     u = Umgebung(tmp_path)
-    u.lauf(bild=BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))]),
+    u.lauf(bild=BildMock([(POSE["muede"], ImageGenerationError("Serverfehler", code=500))]),
            weiter_bei_fehler=True)  # fmt: skip
     erg = u.lauf()
     assert u.bild.aufrufe == []
@@ -240,40 +296,23 @@ def test_frueher_blockiertes_bild_wird_nicht_von_selbst_wiederholt(tmp_path):
     assert u.bild.anzahl() == 1 and erg.fertig
 
 
-def test_blockiertes_bild_mit_anderer_prompt_fassung(tmp_path):
+def test_angehaltener_lauf_holt_blockierte_bilder_von_hand_nach(tmp_path):
+    # Blockade bei muede, danach ein Fehler bei traurig: der Lauf stoppt vor den Fassungen
     u = Umgebung(tmp_path)
-    u.lauf(bild=BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))]),
-           weiter_bei_fehler=True)  # fmt: skip
+    u.lauf(bild=BildMock([
+        (_nur_fassung0("muede"), ImageBlockedError("SAFETY")),
+        (POSE["traurig"], ImageGenerationError("Serverfehler", code=500)),
+    ]))  # fmt: skip
     blockierter_prompt = next(p for p in u.bild.aufrufe if POSE["muede"] in p)
     m = lade_manifest(u.ordner)
+    assert m.karten["muede"].prompt_fassung == 0
     assert andere_prompt_fassung_moeglich(m, "muede")
     assert not andere_prompt_fassung_moeglich(m, "froehlich")
     assert naechste_prompt_fassung(u.ordner, "muede") == 1
-    erg = u.lauf()
-    # nur das blockierte Bild wird angefragt, mit einem anderen Prompt
+    u.lauf(nur_karten=("muede",))
     assert len(u.bild.aufrufe) == 1 and u.bild.aufrufe[0] != blockierter_prompt
     assert "original" in u.bild.aufrufe[0]
-    assert erg.fertig
     assert lade_manifest(u.ordner).karten["muede"].prompt_fassung == 1
-    assert u.lauf().fertig and u.bild.aufrufe == []  # Fassung bleibt, Bild aus dem Cache
-
-
-def test_prompt_fassungen_sind_begrenzt(tmp_path):
-    from feelings_flashcards.prompts import MAX_PROMPT_FASSUNG, _kurze_pose
-
-    u = Umgebung(tmp_path)
-    immer = BildMock([(_kurze_pose(POSE["muede"]), ImageBlockedError("SAFETY"))])
-    u.lauf(bild=immer, weiter_bei_fehler=True)
-    gesendet = [p for p in immer.aufrufe if _kurze_pose(POSE["muede"]) in p]
-    for fassung in range(1, MAX_PROMPT_FASSUNG + 1):
-        assert naechste_prompt_fassung(u.ordner, "muede") == fassung
-        blockiert = BildMock([(_kurze_pose(POSE["muede"]), ImageBlockedError("SAFETY"))])
-        u.lauf(bild=blockiert, weiter_bei_fehler=True)
-        assert len(blockiert.aufrufe) == 1 and blockiert.aufrufe[0] not in gesendet
-        gesendet.append(blockiert.aufrufe[0])
-    assert not andere_prompt_fassung_moeglich(lade_manifest(u.ordner), "muede")
-    with pytest.raises(LaufFehler, match="ausgeschöpft"):
-        naechste_prompt_fassung(u.ordner, "muede")
 
 
 def test_andere_prompt_fassung_nur_fuer_blockierte_bilder(tmp_path):
@@ -297,10 +336,54 @@ def test_neue_layout_version_zeichnet_karten_neu_ohne_anfragen(tmp_path, monkeyp
     assert u.bild.aufrufe == [] and u.text.aufrufe == []
 
 
+def test_manifest_speichern_wartet_bei_zugriff_verweigert(tmp_path, monkeypatch):
+    import pathlib
+
+    import feelings_flashcards.pipeline as pipeline_modul
+
+    u = Umgebung(tmp_path)
+    assert u.lauf().fertig
+    m = lade_manifest(u.ordner)
+    m.pdf = "geaendert.pdf"
+    echtes_replace = pathlib.Path.replace
+    versuche = []
+
+    def gesperrt(self, ziel):
+        versuche.append(1)
+        if len(versuche) < 3:  # wie unter Windows, wenn die Oberfläche die Datei gerade liest
+            raise PermissionError(5, "Zugriff verweigert")
+        return echtes_replace(self, ziel)
+
+    monkeypatch.setattr(pathlib.Path, "replace", gesperrt)
+    monkeypatch.setattr(pipeline_modul.time, "sleep", lambda s: None)
+    pipeline_modul.speichere_manifest(u.ordner, m)
+    assert len(versuche) == 3
+    assert lade_manifest(u.ordner).pdf == "geaendert.pdf"
+    assert not list(u.ordner.glob("*.tmp"))
+
+
+def test_manifest_speichern_gibt_nach_vielen_versuchen_auf(tmp_path, monkeypatch):
+    import pathlib
+
+    import feelings_flashcards.pipeline as pipeline_modul
+
+    u = Umgebung(tmp_path)
+    assert u.lauf().fertig
+
+    def immer_gesperrt(self, ziel):
+        raise PermissionError(5, "Zugriff verweigert")
+
+    monkeypatch.setattr(pathlib.Path, "replace", immer_gesperrt)
+    monkeypatch.setattr(pipeline_modul.time, "sleep", lambda s: None)
+    with pytest.raises(PermissionError):
+        pipeline_modul.speichere_manifest(u.ordner, lade_manifest(u.ordner))
+    assert not list(u.ordner.glob("*.tmp"))
+
+
 def test_unvollstaendiges_pdf_wird_entfernt(tmp_path):
     u = Umgebung(tmp_path)
     assert u.lauf().fertig
-    erg = u.lauf(bild=BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))]),
+    erg = u.lauf(bild=BildMock([(_alle_fassungen("muede"), ImageBlockedError("SAFETY"))]),
                  regenerieren=["muede"])  # fmt: skip
     assert erg.pdf is None and not (u.ordner / "gefuehlskarten.pdf").exists()
     assert lade_manifest(u.ordner).pdf is None
