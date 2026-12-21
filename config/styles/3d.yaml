@@ -1,9 +1,13 @@
 id: 3d
 name: Weicher 3D-Animationsstil
+# Bewusst ohne Bezug auf Animationsfilme („animated movie“ o. ä.): Damit gab es Blockaden
+# IMAGE_PROHIBITED_CONTENT („third-party content providers“), vor allem bei Kindern (21.12.2026).
 prompt: >
-  Soft 3D animated movie character style, rounded friendly proportions, smooth matte
-  materials, soft studio lighting, gentle subsurface skin, big expressive eyes
+  Soft 3D illustrated character with an original design, rounded friendly proportions,
+  smooth matte clay-like materials, soft studio lighting, gentle subsurface skin,
+  expressive eyes
 negativ: >
   photorealistic, photo, uncanny, creepy, harsh shadows, text, letters, watermark, logo,
+  resemblance to existing film, game or franchise characters, brand mascots,
   extra limbs, deformed hands, cluttered background, colored background, tinted background, gradient
 hintergrund: Plain, solid, pure white background (#FFFFFF) without any scenery, color tint, gradient or shadows.

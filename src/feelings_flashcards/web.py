@@ -98,8 +98,8 @@ class Dienste:
 
 
 def echte_dienste() -> Dienste:
+    from .providers.bild import erstelle_bild_provider
     from .providers.text import erstelle_text_provider
-    from .providers.vertex_gemini import VertexGeminiProvider
     from .settings import load_settings
 
     if probemodus():
@@ -107,7 +107,7 @@ def echte_dienste() -> Dienste:
     s = load_settings()
     druck = lade_print_settings()
     return Dienste(
-        VertexGeminiProvider(s.image_model, s.project_id, s.location),
+        erstelle_bild_provider(s),
         TextGenerator(
             erstelle_text_provider(s.text_model, s.project_id, s.location), settings=druck
         ),  # fmt: skip
@@ -147,6 +147,18 @@ def probe_dienste() -> Dienste:
 
 
 # --- Eingaben -------------------------------------------------------------------------
+
+
+BLOCKIERT_HINWEIS = (
+    "Google hat dieses Bild blockiert. Derselbe Prompt wird nicht noch einmal gesendet "
+    "(Risiko einer Kontosperre). Ein neuer Versuch ist erst mit geändertem Stil oder Gefühl "
+    "möglich."
+)
+
+
+def bild_blockiert(grund: str | None) -> bool:
+    """True, wenn das Bild der Karte mit dem aktuellen Prompt blockiert wurde."""
+    return bool(grund) and grund.startswith(("blockiert:", "früher blockiert:"))
 
 
 def neue_lauf_id(jetzt: datetime | None = None) -> str:

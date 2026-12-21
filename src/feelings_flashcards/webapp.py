@@ -373,8 +373,11 @@ def seite_probe(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
                 st.caption("Wird erzeugt …")
             else:
                 st.warning(k.grund or "Noch nicht erzeugt")
+            blockiert = web.bild_blockiert(k.grund)
+            if blockiert:
+                st.caption(web.BLOCKIERT_HINWEIS)
             a, b, _ = st.columns([1, 1, 3])
-            if a.button("Bild neu", key=f"pbn_{eid}", disabled=laeuft):
+            if a.button("Bild neu", key=f"pbn_{eid}", disabled=laeuft or blockiert):
                 starte(lauf_id, "probe", bilder_neu=(eid,), nur_karten=tuple(probe))
             if b.button("Text neu", key=f"ptn_{eid}", disabled=laeuft):
                 starte(lauf_id, "probe", texte_neu=(eid,), nur_karten=tuple(probe))
@@ -402,10 +405,13 @@ def karte_bearbeiten(
     ordner = ordner_von(lauf_id)
     with st.popover("Ändern", use_container_width=True, disabled=laeuft):
         a, b = st.columns(2)
-        if a.button("Bild neu", key=f"bn_{eid}"):
+        blockiert = web.bild_blockiert(karte.grund)
+        if a.button("Bild neu", key=f"bn_{eid}", disabled=blockiert):
             starte(lauf_id, "karten", bilder_neu=(eid,))
         if b.button("Text neu", key=f"tn_{eid}"):
             starte(lauf_id, "karten", texte_neu=(eid,))
+        if blockiert:
+            st.caption(web.BLOCKIERT_HINWEIS)
 
         texte = pl.lies_text(ordner, karte)
         with st.form(f"text_{eid}"):
@@ -452,7 +458,8 @@ def seite_karten(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
                 st.write(f"**{gefuehle.nach_id(eid).adjektiv}** (Person {k.person}): {k.grund}")
             st.caption(
                 "Blockierte oder fehlgeschlagene Bilder werden nie automatisch wiederholt. "
-                "Über „Ändern → Bild neu“ kannst du einen neuen Versuch starten."
+                "Fehlgeschlagene Bilder kannst du über „Ändern → Bild neu“ erneut anfragen; "
+                "blockierte nicht, weil derselbe Prompt wieder blockiert würde."
             )
     if fertig < len(m.karten) and not laeuft:
         if st.button("Fehlende Karten erzeugen", type="primary"):
