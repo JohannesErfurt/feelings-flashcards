@@ -43,7 +43,10 @@ UEBERSCHRIFT_PT = 18
 BOX_RAND_MM = 8  # Beispielbox zur Schnittkante (seitlich)
 BOX_UNTEN_MM = 6
 BOX_INNEN_MM = 5  # Text in der Box zum Boxrand (seitlich)
-BOX_KOPF_MM = 7.5  # Platz für „ZUM BEISPIEL“ samt Abstand zum Beispieltext
+BOX_KOPF_OBEN_MM = 2.5  # Boxrand oben bis „ZUM BEISPIEL“
+BOX_KOPF_ABSTAND_MM = 3.0  # „ZUM BEISPIEL“ bis Beispieltext
+KOPF_FAKTOR = 0.72  # Schriftgröße „ZUM BEISPIEL“ relativ zum Text
+KOPF_MIN_PT = 8.0
 BOX_FUSS_MM = 2
 LUECKE_MM = 3  # mindestens zwischen Erklärung und Box
 
@@ -241,6 +244,18 @@ class RueckseitenLayout:
     beispiel: list[str]
 
 
+def _kopf_pt(pt: float) -> float:
+    """Schriftgröße der Überschrift „ZUM BEISPIEL“ zur Textgröße."""
+    return max(KOPF_MIN_PT, pt * KOPF_FAKTOR)
+
+
+def _box_kopf_px(pt: float, dpi: int) -> int:
+    """Höhe vom oberen Boxrand bis zur ersten Beispielzeile; wächst mit der Schrift."""
+    return mm_zu_px(BOX_KOPF_OBEN_MM + BOX_KOPF_ABSTAND_MM, dpi) + round(
+        pt_zu_px(_kopf_pt(pt), dpi)
+    )
+
+
 def _layout_rueckseite(
     texte: Texte,
     altersstufe: Altersstufe,
@@ -255,11 +270,7 @@ def _layout_rueckseite(
     dpi = settings.dpi
     breite = tw - 2 * mm_zu_px(RAHMEN_MM + TEXT_RAND_MM, dpi)
     breite_box = tw - 2 * mm_zu_px(BOX_RAND_MM + BOX_INNEN_MM, dpi)
-    verfuegbar = (
-        th
-        - _kopf_hoehe_px(dpi)
-        - mm_zu_px(BOX_UNTEN_MM + BOX_KOPF_MM + BOX_FUSS_MM + LUECKE_MM, dpi)
-    )
+    verfuegbar = th - _kopf_hoehe_px(dpi) - mm_zu_px(BOX_UNTEN_MM + BOX_FUSS_MM + LUECKE_MM, dpi)
     minimum = MIN_PT_KLEIN if altersstufe.name in KLEINE_STUFEN else MIN_PT_STANDARD
     pt = float(altersstufe.schriftgroesse_pt)
     draw = ImageDraw.Draw(Image.new("RGB", (1, 1)))
@@ -268,7 +279,8 @@ def _layout_rueckseite(
         erklaerung = _umbrechen(texte.beschreibung, font, breite, draw)
         beispiel = _umbrechen(texte.beispiel, font, breite_box, draw)
         zeilenhoehe = pt_zu_px(pt, dpi) * ZEILEN_FAKTOR
-        if (len(erklaerung) + len(beispiel)) * zeilenhoehe <= verfuegbar:
+        platz = verfuegbar - _box_kopf_px(pt, dpi)
+        if (len(erklaerung) + len(beispiel)) * zeilenhoehe <= platz:
             return RueckseitenLayout(pt, erklaerung, beispiel)
         pt -= SCHRITT_PT
     raise TextTooLongError(
@@ -334,7 +346,8 @@ def render_back(
         y += zeilenhoehe
 
     # Beispielbox unten
-    box_h = round(mm_zu_px(BOX_KOPF_MM + BOX_FUSS_MM, dpi) + len(layout.beispiel) * zeilenhoehe)
+    box_kopf = _box_kopf_px(layout.pt, dpi)
+    box_h = round(box_kopf + mm_zu_px(BOX_FUSS_MM, dpi) + len(layout.beispiel) * zeilenhoehe)
     box_unten = b + th - mm_zu_px(BOX_UNTEN_MM, dpi)
     box_oben = box_unten - box_h
     rand = mm_zu_px(BOX_RAND_MM, dpi)
@@ -343,12 +356,10 @@ def render_back(
         radius=mm_zu_px(INNEN_RADIUS_MM, dpi),
         fill=_aufhellen(farbe),
     )
-    kopf_font = _font(font_bold, pt_zu_px(max(8.0, layout.pt * 0.72), dpi))
-    draw.text(
-        (mitte, box_oben + mm_zu_px(2.5, dpi)), "ZUM BEISPIEL", font=kopf_font, fill=BRAUN,
-        anchor="mt",
-    )  # fmt: skip
-    yb = box_oben + mm_zu_px(BOX_KOPF_MM, dpi)
+    kopf_font = _font(font_bold, pt_zu_px(_kopf_pt(layout.pt), dpi))
+    kopf_y = box_oben + mm_zu_px(BOX_KOPF_OBEN_MM, dpi)
+    draw.text((mitte, kopf_y), "ZUM BEISPIEL", font=kopf_font, fill=BRAUN, anchor="mt")
+    yb = box_oben + box_kopf
     for zeile in layout.beispiel:
         draw.text((mitte, yb), zeile, font=font, fill=TEXTFARBE, anchor="mt")
         yb += zeilenhoehe
