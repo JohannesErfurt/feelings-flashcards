@@ -149,18 +149,6 @@ def probe_dienste() -> Dienste:
 # --- Eingaben -------------------------------------------------------------------------
 
 
-BLOCKIERT_HINWEIS = (
-    "Google hat dieses Bild blockiert. Derselbe Prompt wird nicht noch einmal gesendet "
-    "(Risiko einer Kontosperre). Ein neuer Versuch ist erst mit geändertem Stil oder Gefühl "
-    "möglich."
-)
-
-
-def bild_blockiert(grund: str | None) -> bool:
-    """True, wenn das Bild der Karte mit dem aktuellen Prompt blockiert wurde."""
-    return bool(grund) and grund.startswith(("blockiert:", "früher blockiert:"))
-
-
 def neue_lauf_id(jetzt: datetime | None = None) -> str:
     return (jetzt or datetime.now()).strftime("web-%Y%m%d-%H%M%S")
 

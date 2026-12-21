@@ -36,7 +36,13 @@ from .assignment import assign
 from .fotos import GesichtsErkenner, haar_erkenner, pruefe_und_zuschneiden
 from .layout import baue_bogen_pdf
 from .models import Altersstufe, EmotionSet, PrintSettings, Run, Style
-from .prompts import Kontext, build_emotion_prompt, build_reference_prompt, build_text_prompt
+from .prompts import (
+    MAX_PROMPT_FASSUNG,
+    Kontext,
+    build_emotion_prompt,
+    build_reference_prompt,
+    build_text_prompt,
+)
 from .providers.image_base import ImageBlockedError, ImageGenerationError, ImageProvider
 from .providers.text import TextGenerator
 from .render import Texte, render_back, render_front
@@ -85,6 +91,7 @@ class KartenEintrag(BaseModel):
     nr: int  # Position im Set, 1 … 32
     person: int
     bild_variante: int = 0  # wird beim Neuerzeugen des Bildes erhöht
+    prompt_fassung: int = 0  # andere Prompt-Fassung nach einer Blockade (prompts.py)
     text_variante: int = 0  # wird beim Neuerzeugen des Textes erhöht
     text_manuell: TextManuell | None = None  # von Hand bearbeiteter Text, hat Vorrang
     bild_schluessel: str | None = None
@@ -200,6 +207,38 @@ def referenz_freigeben(ordner: Path, nr: int) -> None:
         raise LaufFehler(f"Person {nr} hat noch keine Referenzfigur.")
     p.referenz_freigegeben = p.referenz_schluessel
     speichere_manifest(ordner, m)
+
+
+def bild_blockiert(m: Manifest, emotion_id: str) -> bool:
+    """True, wenn das Bild der Karte mit ihrem aktuellen Prompt blockiert wurde."""
+    grund = m.karten[emotion_id].grund
+    return grund.startswith(("blockiert:", "früher blockiert:"))
+
+
+def andere_prompt_fassung_moeglich(m: Manifest, emotion_id: str) -> bool:
+    """Blockiert und es gibt noch eine ungenutzte Prompt-Fassung."""
+    karte = m.karten[emotion_id]
+    return bild_blockiert(m, emotion_id) and karte.prompt_fassung < MAX_PROMPT_FASSUNG
+
+
+def naechste_prompt_fassung(ordner: Path, emotion_id: str) -> int:
+    """Stellt eine blockierte Karte auf die nächste Prompt-Fassung um (Web-Oberfläche).
+
+    Der blockierte Prompt wird damit nie erneut gesendet; der nächste Lauf fragt das Bild mit
+    der neuen Fassung an.
+    """
+    m = _manifest_oder_fehler(ordner)
+    if emotion_id not in m.karten:
+        raise LaufFehler(f"Unbekanntes Gefühl: {emotion_id}")
+    if not bild_blockiert(m, emotion_id):
+        raise LaufFehler("Eine andere Prompt-Fassung gibt es nur für blockierte Bilder.")
+    karte = m.karten[emotion_id]
+    if karte.prompt_fassung >= MAX_PROMPT_FASSUNG:
+        raise LaufFehler("Alle Prompt-Fassungen für dieses Bild sind ausgeschöpft.")
+    karte.prompt_fassung += 1
+    karte.grund = ""
+    speichere_manifest(ordner, m)
+    return karte.prompt_fassung
 
 
 PROBE_ANZAHL = 2
@@ -460,6 +499,7 @@ class Pipeline:
             karte = KartenEintrag(nr=pos, person=zuteilung[eid])
             if vorher_k:
                 karte.bild_variante = vorher_k.bild_variante
+                karte.prompt_fassung = vorher_k.prompt_fassung
                 karte.text_variante = vorher_k.text_variante
                 karte.render_schluessel = vorher_k.render_schluessel
                 # Ein von Hand bearbeiteter Text gilt nur für dieselbe Person.
@@ -651,14 +691,17 @@ class Pipeline:
                 karte.grund = grund
                 continue
             emotion = self.emotion_set.nach_id(eid)
-            key = schluessel(
+            teile: list[object] = [
                 "bild",
                 ref.stem,
                 self._style_hash,
                 emotion.pose,
                 self.bild.modell,
                 karte.bild_variante,
-            )
+            ]
+            if karte.prompt_fassung:  # Fassung 0 hält bestehende Schlüssel unverändert
+                teile.append(f"fassung{karte.prompt_fassung}")
+            key = schluessel(*teile)
             datei = self.ordner / "bilder" / f"{key}.png"
             if datei.exists():
                 karte.bild_schluessel = key
@@ -678,7 +721,9 @@ class Pipeline:
                 nr = next(zaehler)
             self._fortschritt("Bilder", nr, gesamt, eid)
             person = self.run.personen[karte.person - 1]
-            prompt = build_emotion_prompt(self.style, person, self.emotion_set.nach_id(eid))
+            prompt = build_emotion_prompt(
+                self.style, person, self.emotion_set.nach_id(eid), karte.prompt_fassung
+            )
             ok = self._bild_anfragen(key, prompt, [ref.read_bytes()], datei)
             with self._lock:
                 if ok:

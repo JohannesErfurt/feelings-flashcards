@@ -15,9 +15,11 @@ from feelings_flashcards.pipeline import (
     LaufAbgebrochen,
     LaufFehler,
     Pipeline,
+    andere_prompt_fassung_moeglich,
     lade_manifest,
     lauf_ordner,
     loesche_fotos,
+    naechste_prompt_fassung,
     purge,
 )
 from feelings_flashcards.providers.image_base import (
@@ -236,6 +238,49 @@ def test_frueher_blockiertes_bild_wird_nicht_von_selbst_wiederholt(tmp_path):
     assert "--regenerate muede" in erg.fehlend["muede"]
     erg = u.lauf(regenerieren=["muede"])
     assert u.bild.anzahl() == 1 and erg.fertig
+
+
+def test_blockiertes_bild_mit_anderer_prompt_fassung(tmp_path):
+    u = Umgebung(tmp_path)
+    u.lauf(bild=BildMock([(POSE["muede"], ImageBlockedError("SAFETY"))]),
+           weiter_bei_fehler=True)  # fmt: skip
+    blockierter_prompt = next(p for p in u.bild.aufrufe if POSE["muede"] in p)
+    m = lade_manifest(u.ordner)
+    assert andere_prompt_fassung_moeglich(m, "muede")
+    assert not andere_prompt_fassung_moeglich(m, "froehlich")
+    assert naechste_prompt_fassung(u.ordner, "muede") == 1
+    erg = u.lauf()
+    # nur das blockierte Bild wird angefragt, mit einem anderen Prompt
+    assert len(u.bild.aufrufe) == 1 and u.bild.aufrufe[0] != blockierter_prompt
+    assert "original" in u.bild.aufrufe[0]
+    assert erg.fertig
+    assert lade_manifest(u.ordner).karten["muede"].prompt_fassung == 1
+    assert u.lauf().fertig and u.bild.aufrufe == []  # Fassung bleibt, Bild aus dem Cache
+
+
+def test_prompt_fassungen_sind_begrenzt(tmp_path):
+    from feelings_flashcards.prompts import MAX_PROMPT_FASSUNG, _kurze_pose
+
+    u = Umgebung(tmp_path)
+    immer = BildMock([(_kurze_pose(POSE["muede"]), ImageBlockedError("SAFETY"))])
+    u.lauf(bild=immer, weiter_bei_fehler=True)
+    gesendet = [p for p in immer.aufrufe if _kurze_pose(POSE["muede"]) in p]
+    for fassung in range(1, MAX_PROMPT_FASSUNG + 1):
+        assert naechste_prompt_fassung(u.ordner, "muede") == fassung
+        blockiert = BildMock([(_kurze_pose(POSE["muede"]), ImageBlockedError("SAFETY"))])
+        u.lauf(bild=blockiert, weiter_bei_fehler=True)
+        assert len(blockiert.aufrufe) == 1 and blockiert.aufrufe[0] not in gesendet
+        gesendet.append(blockiert.aufrufe[0])
+    assert not andere_prompt_fassung_moeglich(lade_manifest(u.ordner), "muede")
+    with pytest.raises(LaufFehler, match="ausgeschöpft"):
+        naechste_prompt_fassung(u.ordner, "muede")
+
+
+def test_andere_prompt_fassung_nur_fuer_blockierte_bilder(tmp_path):
+    u = Umgebung(tmp_path)
+    assert u.lauf().fertig
+    with pytest.raises(LaufFehler, match="nur für blockierte"):
+        naechste_prompt_fassung(u.ordner, "muede")
 
 
 def test_unvollstaendiges_pdf_wird_entfernt(tmp_path):

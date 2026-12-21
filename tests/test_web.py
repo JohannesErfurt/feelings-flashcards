@@ -268,16 +268,7 @@ def test_probeseite_zeigt_zwei_karten_und_freigabe(ausgabe):
     assert [b.label for b in at.button].count("Bild neu") == 2
 
 
-def test_bild_blockiert_erkennt_nur_blockaden():
-    assert web.bild_blockiert("blockiert: IMAGE_PROHIBITED_CONTENT")
-    assert web.bild_blockiert("früher blockiert: x – nur ausdrücklich neu erzeugen")
-    assert not web.bild_blockiert("fehler: Zeitüberschreitung")
-    assert not web.bild_blockiert("früher fehler: x")
-    assert not web.bild_blockiert("")
-    assert not web.bild_blockiert(None)
-
-
-def test_bild_neu_ist_bei_blockierter_probekarte_gesperrt(ausgabe):
+def test_blockierte_probekarte_bietet_anderen_prompt(ausgabe):
     lauf_id, _, _, probe, _ = _probe_lauf(ausgabe)
     ordner = ausgabe / lauf_id
     m = pl.lade_manifest(ordner)
@@ -293,6 +284,29 @@ def test_bild_neu_ist_bei_blockierter_probekarte_gesperrt(ausgabe):
     bild_neu = [b for b in at.button if b.label == "Bild neu"]
     assert [b.disabled for b in bild_neu] == [True, False]
     assert any("nicht noch einmal gesendet" in c.value for c in at.caption)
+    anders = [b for b in at.button if b.label == "Mit anderem Prompt neu"]
+    assert len(anders) == 1
+    anders[0].click().run()
+    assert pl.lade_manifest(ordner).karten[probe[0]].prompt_fassung == 1
+
+
+def test_ausgeschoepfte_fassungen_zeigen_keinen_knopf(ausgabe):
+    from feelings_flashcards.prompts import MAX_PROMPT_FASSUNG
+
+    lauf_id, _, _, probe, _ = _probe_lauf(ausgabe)
+    ordner = ausgabe / lauf_id
+    m = pl.lade_manifest(ordner)
+    karte = m.karten[probe[0]]
+    karte.status = "fehlt"
+    karte.grund = "blockiert: IMAGE_PROHIBITED_CONTENT"
+    karte.prompt_fassung = MAX_PROMPT_FASSUNG
+    pl.speichere_manifest(ordner, m)
+    at = _app()
+    at.session_state["lauf_id"] = lauf_id
+    at.run()
+    assert not at.exception
+    assert not [b for b in at.button if b.label == "Mit anderem Prompt neu"]
+    assert any("Support-Code" in c.value for c in at.caption)
 
 
 def test_probemodus_liefert_gueltige_texte(ausgabe):

@@ -7,6 +7,7 @@ from PIL import Image
 from feelings_flashcards.config import lade_alle_styles, lade_emotion_set, lade_style
 from feelings_flashcards.models import Person
 from feelings_flashcards.prompts import (
+    MAX_PROMPT_FASSUNG,
     build_emotion_prompt,
     build_reference_prompt,
     person_beschreibung,
@@ -187,3 +188,19 @@ def test_vorhandene_bilder_werden_nicht_neu_erzeugt(tmp_path):
     erg2 = _lauf(tmp_path, p2, SpikeErgebnis(sleep=lambda s: pausen.append(s)))
     assert p2.n == 0 and all(z.ergebnis == "vorhanden" for z in erg2.zeilen)
     assert len(erg1.zeilen) == len(erg2.zeilen)
+
+
+def test_prompt_fassungen_unterscheiden_sich_und_behalten_stil():
+    stil = lade_style("3d")
+    person = Person(foto=Path("x.jpg"), alter=4, geschlecht="maennlich")
+    e = lade_emotion_set().nach_id("schuechtern")
+    fassungen = [build_emotion_prompt(stil, person, e, f) for f in range(MAX_PROMPT_FASSUNG + 1)]
+    assert len(set(fassungen)) == len(fassungen)
+    assert fassungen[0] == build_emotion_prompt(stil, person, e)
+    for prompt in fassungen:
+        assert stil.prompt in prompt and stil.hintergrund in prompt
+        assert "4-year-old boy" in prompt
+    assert "original" in fassungen[1] and "original" in fassungen[2]
+    assert e.pose not in fassungen[2]  # Fassung 2 beschreibt die Pose knapper
+    with pytest.raises(ValueError):
+        build_emotion_prompt(stil, person, e, MAX_PROMPT_FASSUNG + 1)

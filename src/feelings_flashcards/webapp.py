@@ -23,6 +23,7 @@ from feelings_flashcards.config import (
     lade_print_settings,
 )
 from feelings_flashcards.models import MAX_PERSONEN, Umfeld
+from feelings_flashcards.prompts import MAX_PROMPT_FASSUNG
 from feelings_flashcards.render import Texte, fits
 
 STILBILDER = Path(__file__).resolve().parents[2] / "assets" / "stile"
@@ -340,6 +341,33 @@ def weiter_nach_referenzen(lauf_id: str, m: pl.Manifest) -> None:
 # --- Schritt 3: Probekarten -----------------------------------------------------------------
 
 
+HINWEIS_ANDERER_PROMPT = (
+    "Google hat dieses Bild blockiert. Derselbe Prompt wird nicht noch einmal gesendet "
+    "(Risiko einer Kontosperre). „Mit anderem Prompt neu“ fragt das Bild mit einer anders "
+    "formulierten Fassung an (Fassung {naechste} von {maximal})."
+)
+HINWEIS_AUSGESCHOEPFT = (
+    "Google hat dieses Bild auch mit den anderen Prompt-Fassungen blockiert. Es wird nicht "
+    "weiter angefragt. Möglich: einen anderen Stil wählen oder die Blockade mit dem "
+    "Support-Code bei Google melden."
+)
+
+
+def blockiert_bereich(lauf_id: str, eid: str, m: pl.Manifest, art: str, **kw) -> None:
+    """Hinweis und Knopf „Mit anderem Prompt neu“ für ein blockiertes Bild."""
+    if pl.andere_prompt_fassung_moeglich(m, eid):
+        st.caption(
+            HINWEIS_ANDERER_PROMPT.format(
+                naechste=m.karten[eid].prompt_fassung + 1, maximal=MAX_PROMPT_FASSUNG
+            )
+        )
+        if st.button("Mit anderem Prompt neu", key=f"anders_{art}_{eid}"):
+            pl.naechste_prompt_fassung(ordner_von(lauf_id), eid)
+            starte(lauf_id, art, **kw)
+    else:
+        st.caption(HINWEIS_AUSGESCHOEPFT)
+
+
 def probe_noetig(m: pl.Manifest) -> bool:
     """Probekarten sind offen, solange sie nicht freigegeben sind. Ältere Kartensätze, die
     schon weitere Karten haben, überspringen den Schritt."""
@@ -373,9 +401,9 @@ def seite_probe(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
                 st.caption("Wird erzeugt …")
             else:
                 st.warning(k.grund or "Noch nicht erzeugt")
-            blockiert = web.bild_blockiert(k.grund)
-            if blockiert:
-                st.caption(web.BLOCKIERT_HINWEIS)
+            blockiert = pl.bild_blockiert(m, eid)
+            if blockiert and not laeuft:
+                blockiert_bereich(lauf_id, eid, m, "probe", nur_karten=tuple(probe))
             a, b, _ = st.columns([1, 1, 3])
             if a.button("Bild neu", key=f"pbn_{eid}", disabled=laeuft or blockiert):
                 starte(lauf_id, "probe", bilder_neu=(eid,), nur_karten=tuple(probe))
@@ -405,13 +433,13 @@ def karte_bearbeiten(
     ordner = ordner_von(lauf_id)
     with st.popover("Ändern", use_container_width=True, disabled=laeuft):
         a, b = st.columns(2)
-        blockiert = web.bild_blockiert(karte.grund)
+        blockiert = pl.bild_blockiert(m, eid)
         if a.button("Bild neu", key=f"bn_{eid}", disabled=blockiert):
             starte(lauf_id, "karten", bilder_neu=(eid,))
         if b.button("Text neu", key=f"tn_{eid}"):
             starte(lauf_id, "karten", texte_neu=(eid,))
         if blockiert:
-            st.caption(web.BLOCKIERT_HINWEIS)
+            blockiert_bereich(lauf_id, eid, m, "karten")
 
         texte = pl.lies_text(ordner, karte)
         with st.form(f"text_{eid}"):
@@ -458,8 +486,9 @@ def seite_karten(lauf_id: str, m: pl.Manifest, laeuft: bool) -> None:
                 st.write(f"**{gefuehle.nach_id(eid).adjektiv}** (Person {k.person}): {k.grund}")
             st.caption(
                 "Blockierte oder fehlgeschlagene Bilder werden nie automatisch wiederholt. "
-                "Fehlgeschlagene Bilder kannst du über „Ändern → Bild neu“ erneut anfragen; "
-                "blockierte nicht, weil derselbe Prompt wieder blockiert würde."
+                "Fehlgeschlagene Bilder kannst du über „Ändern → Bild neu“ erneut anfragen. "
+                "Blockierte Bilder fragst du über „Ändern → Mit anderem Prompt neu“ mit einer "
+                "anders formulierten Fassung an; derselbe Prompt wird nie erneut gesendet."
             )
     if fertig < len(m.karten) and not laeuft:
         if st.button("Fehlende Karten erzeugen", type="primary"):

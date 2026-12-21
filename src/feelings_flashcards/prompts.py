@@ -35,9 +35,46 @@ def build_reference_prompt(style: Style, person: Person) -> str:
     )
 
 
-def build_emotion_prompt(style: Style, person: Person, emotion: Emotion) -> str:
-    """Prompt für ein Gefühlsbild; die Referenzfigur der Person kommt als Referenzbild mit."""
+# Andere Fassungen des Gefühlsbild-Prompts für ein Bild, das Google blockiert hat. Ein
+# blockierter Prompt wird nie noch einmal gesendet; stattdessen kommt die nächste Fassung.
+MAX_PROMPT_FASSUNG = 2
+
+
+def _kurze_pose(pose: str, teile: int = 2) -> str:
+    """Die ersten Merkmale der Pose, z. B. "shy expression, eyes looking down"."""
+    return ", ".join(t.strip() for t in pose.split(",")[:teile] if t.strip())
+
+
+def build_emotion_prompt(style: Style, person: Person, emotion: Emotion, fassung: int = 0) -> str:
+    """Prompt für ein Gefühlsbild; die Referenzfigur der Person kommt als Referenzbild mit.
+
+    fassung 0 ist der normale Prompt; 1 und 2 sind anders aufgebaute Fassungen für den Fall,
+    dass Google ein Bild blockiert (betonen eine eigene Figur, 2 beschreibt die Pose knapper).
+    """
     beschreibung = person_beschreibung(person)
+    if not 0 <= fassung <= MAX_PROMPT_FASSUNG:
+        raise ValueError(f"Unbekannte Prompt-Fassung {fassung}.")
+    if fassung == 1:
+        return (
+            f"Illustration of an original character: the {beschreibung} from the reference "
+            f"image, with the same face, hair, clothes and colors. The character is an original "
+            f"design and does not resemble any existing film, game or franchise character. "
+            f"Feeling shown through face and posture: {emotion.pose}. "
+            f"Rendering: {style.prompt}. "
+            f"Framing: head to knees, centered. "
+            f"Background: {style.hintergrund} "
+            f"No text, no watermark. Avoid: {style.negativ}."
+        )
+    if fassung == 2:
+        return (
+            f"An original illustrated character, the {beschreibung} from the reference image "
+            f"(same face, hair and clothes), clearly showing one feeling: "
+            f"{_kurze_pose(emotion.pose)}. "
+            f"Rendering: {style.prompt}. "
+            f"Head to knees, centered. "
+            f"Background: {style.hintergrund} "
+            f"Avoid: {style.negativ}, text, watermark."
+        )
     return (
         f"Draw the exact same character as in the reference image, a {beschreibung}: same "
         f"face, same hairstyle, same clothes, same colors, same illustration style. "
