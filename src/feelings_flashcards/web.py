@@ -98,8 +98,8 @@ class Dienste:
 
 
 def echte_dienste() -> Dienste:
-    from .providers.bild import erstelle_bild_provider
     from .providers.text import erstelle_text_provider
+    from .providers.vertex_gemini import VertexGeminiProvider
     from .settings import load_settings
 
     if probemodus():
@@ -107,7 +107,7 @@ def echte_dienste() -> Dienste:
     s = load_settings()
     druck = lade_print_settings()
     return Dienste(
-        erstelle_bild_provider(s),
+        VertexGeminiProvider(s.image_model, s.project_id, s.location),
         TextGenerator(
             erstelle_text_provider(s.text_model, s.project_id, s.location), settings=druck
         ),  # fmt: skip
