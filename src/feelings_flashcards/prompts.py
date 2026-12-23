@@ -97,7 +97,7 @@ GESCHLECHT_TEXT = {
 
 @dataclass(frozen=True)
 class Kontext:
-    """Optionale Angaben je Lauf: Hobbys und Umfeld für passendere Beispiele."""
+    """Optionale Angaben zur Person: Hobbys und Umfeld für passendere Beispiele."""
 
     hobbys: tuple[str, ...] = ()
     umfeld: str | None = None

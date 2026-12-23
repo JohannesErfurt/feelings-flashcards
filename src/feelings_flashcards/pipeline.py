@@ -80,6 +80,8 @@ class PersonEintrag(BaseModel):
     altersstufe: str
     foto_hash: str
     zuschnitt_hash: str
+    hobbys: list[str] = Field(default_factory=list)
+    umfeld: str | None = None
     referenz_variante: int = 0
     referenz_schluessel: str | None = None
     referenz_freigegeben: str | None = None  # Schlüssel der freigegebenen Referenz
@@ -478,6 +480,15 @@ class Pipeline:
     def _stufe_von(self, nr: int) -> Altersstufe:
         return altersstufe_fuer(self.run.personen[nr - 1].alter, self.stufen)
 
+    def _kontext_von(self, nr: int) -> Kontext:
+        """Hobbys und Umfeld der Person; ohne eigene Angabe gilt die Vorgabe des Laufs."""
+        person = self.run.personen[nr - 1]
+        umfeld = person.umfeld or self.run.umfeld
+        return Kontext(
+            hobbys=tuple(person.hobbys or self.run.hobbys),
+            umfeld=umfeld.value if umfeld else None,
+        )
+
     def _baue_manifest(
         self,
         alt: Manifest | None,
@@ -507,6 +518,7 @@ class Pipeline:
         for nr, person in enumerate(self.run.personen, 1):
             _, foto_hash, zuschnitt_hash = zuschnitte[nr]
             vorher = alte_personen.get(nr)
+            kontext = self._kontext_von(nr)
             m.personen.append(
                 PersonEintrag(
                     nr=nr,
@@ -515,6 +527,8 @@ class Pipeline:
                     altersstufe=self._stufe_von(nr).name,
                     foto_hash=foto_hash,
                     zuschnitt_hash=zuschnitt_hash,
+                    hobbys=list(kontext.hobbys),
+                    umfeld=kontext.umfeld,
                     referenz_variante=vorher.referenz_variante if vorher else 0,
                     referenz_freigegeben=vorher.referenz_freigegeben if vorher else None,
                 )
@@ -670,12 +684,12 @@ class Pipeline:
 
     def _stufe_texte(self) -> None:
         assert self.manifest is not None
-        kontext = Kontext(hobbys=tuple(self.run.hobbys), umfeld=self.manifest.umfeld)
         karten = self._karten()
         for i, (eid, karte) in enumerate(karten, 1):
             self._fortschritt("Texte", i, len(karten), eid)
             person = self.run.personen[karte.person - 1]
             stufe = self._stufe_von(karte.person)
+            kontext = self._kontext_von(karte.person)
             emotion = self.emotion_set.nach_id(eid)
             prompt = build_text_prompt(person, stufe, emotion, kontext)
             key = schluessel("text", prompt, self.texte.provider.modell, karte.text_variante)

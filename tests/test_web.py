@@ -32,11 +32,10 @@ def ausgabe(tmp_path, monkeypatch):
 def _lauf(ausgabe, anzahl=2, lauf_id="web-test"):
     web.speichere_eingabe(
         ausgabe / lauf_id,
-        [web.PersonEingabe(_jpeg((100 + 30 * i, 120, 100)), f"p{i}.jpg", 5 + 20 * i, "weiblich")
+        [web.PersonEingabe(_jpeg((100 + 30 * i, 120, 100)), f"p{i}.jpg", 5 + 20 * i, "weiblich",
+                           [["Bauklötze"], ["Kochen", "Laufen"]][i % 2], ["kita", None][i % 2])
          for i in range(anzahl)],
         "aquarell",
-        ["Fußball"],
-        "familie",
     )  # fmt: skip
     opt = web.Optionen(pause_s=0)
     auftraege = web.Auftraege(dienste=web.probe_dienste, erkenner=ein_gesicht, ausgabe=ausgabe)
@@ -59,7 +58,10 @@ def _fertiger_lauf(ausgabe, anzahl=2):
 def test_eingabe_wird_mit_fotokopien_gespeichert(ausgabe):
     lauf_id, _, _ = _lauf(ausgabe)
     run = web.lade_run(ausgabe / lauf_id)
-    assert [p.alter for p in run.personen] == [5, 25] and run.umfeld == "familie"
+    assert [p.alter for p in run.personen] == [5, 25]
+    assert [p.hobbys for p in run.personen] == [["Bauklötze"], ["Kochen", "Laufen"]]
+    assert [p.umfeld for p in run.personen] == ["kita", None]
+    assert run.hobbys == [] and run.umfeld is None  # keine gemeinsame Vorgabe
     assert all(p.foto.parent == ausgabe / lauf_id / "eingabe" for p in run.personen)
     assert all(p.foto.exists() for p in run.personen)
 
@@ -172,6 +174,17 @@ def test_person_hinzufuegen_zeigt_verteilung(ausgabe):
     next(b for b in at.button if b.label == "+ Person hinzufügen").click().run()
     assert any("Person 2: 16 Karten" in m.value for m in at.markdown)
     assert [n.label for n in at.number_input][:2] == ["Alter", "Alter"]
+
+
+def test_hobbys_und_umfeld_je_person(ausgabe):
+    at = _app().run()
+    next(b for b in at.button if b.label == "+ Person hinzufügen").click().run()
+    hobbys = [t for t in at.text_input if t.label.startswith("Hobbys")]
+    umfeld = [s for s in at.selectbox if s.label.startswith("Umfeld")]
+    assert len(hobbys) == 2 and len(umfeld) == 2
+    hobbys[0].set_value("Bauklötze").run()
+    hobbys = [t.value for t in at.text_input if t.label.startswith("Hobbys")]
+    assert not at.exception and hobbys == ["Bauklötze", ""]
 
 
 def test_altersstufe_wird_neben_dem_alter_angezeigt(ausgabe):

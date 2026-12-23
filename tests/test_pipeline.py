@@ -210,6 +210,51 @@ def test_regenerate_unbekannte_id(tmp_path):
         Umgebung(tmp_path).lauf(regenerieren=["gibtsnicht"])
 
 
+# --- Hobbys und Umfeld je Person ---------------------------------------------------
+
+
+def _mit_angaben(u, *angaben):
+    """Setzt Hobbys und Umfeld je Person (Dicts in Personenreihenfolge)."""
+    daten = u.run.model_dump()
+    for person, werte in zip(daten["personen"], angaben, strict=True):
+        person.update(werte)
+    u.run = Run.model_validate(daten)
+
+
+def test_hobbys_und_umfeld_gelten_nur_fuer_die_eigene_person(tmp_path):
+    u = Umgebung(tmp_path, alter=(4, 38))
+    _mit_angaben(
+        u, {"hobbys": ["Bauklötze"], "umfeld": "kita"}, {"hobbys": ["Kochen"], "umfeld": "arbeit"}
+    )
+    assert u.lauf().fertig
+    kind = [p for p in u.text.aufrufe if "4-year-old" in p]
+    erwachsen = [p for p in u.text.aufrufe if "38-year-old" in p]
+    assert len(kind) == len(erwachsen) == 16
+    assert all("Bauklötze" in p and "Umfeld: Kita" in p and "Kochen" not in p for p in kind)
+    assert all("Kochen" in p and "Umfeld: Arbeit" in p and "Bauklötze" not in p for p in erwachsen)
+    p1, p2 = lade_manifest(u.ordner).personen
+    assert (p1.hobbys, p1.umfeld) == (["Bauklötze"], "kita")
+    assert (p2.hobbys, p2.umfeld) == (["Kochen"], "arbeit")
+
+
+def test_geaenderte_hobbys_erzeugen_nur_texte_dieser_person_neu(tmp_path):
+    u = Umgebung(tmp_path, alter=(4, 38))
+    assert u.lauf().fertig
+    _mit_angaben(u, {}, {"hobbys": ["Kochen"]})
+    assert u.lauf().fertig
+    assert u.bild.aufrufe == [] and len(u.text.aufrufe) == 16
+    assert all("38-year-old" in p for p in u.text.aufrufe)
+
+
+def test_vorgabe_des_laufs_gilt_fuer_personen_ohne_eigene_angabe(tmp_path):
+    u = Umgebung(tmp_path, alter=(4, 38), hobbys=["Lego"], umfeld="familie")
+    _mit_angaben(u, {}, {"hobbys": ["Kochen"], "umfeld": "arbeit"})
+    assert u.lauf().fertig
+    p1, p2 = lade_manifest(u.ordner).personen
+    assert (p1.hobbys, p1.umfeld) == (["Lego"], "familie")
+    assert (p2.hobbys, p2.umfeld) == (["Kochen"], "arbeit")
+
+
 # --- T4.3 Fehlerregeln -------------------------------------------------------------
 
 

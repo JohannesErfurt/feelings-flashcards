@@ -161,7 +161,9 @@ def _fotopruefung(daten: bytes, name: str, nr: int) -> str:
 
 
 def person_zeile(nr: int, key: int) -> web.PersonEingabe | None:
-    """Eine Person: Foto, Alter, Geschlecht. Liefert die Eingabe, wenn sie vollständig ist."""
+    """Eine Person: Foto, Alter, Geschlecht, optional Hobbys und Umfeld.
+
+    Liefert die Eingabe, wenn sie vollständig ist."""
     with st.container(border=True):
         kopf, entfernen = st.columns([6, 1])
         kopf.subheader(f"Person {nr}")
@@ -188,6 +190,17 @@ def person_zeile(nr: int, key: int) -> web.PersonEingabe | None:
                 default="weiblich",
                 key=f"geschlecht_{key}",
             )
+            hobbys = st.text_input(
+                "Hobbys oder Lieblingsdinge (optional, mit Komma getrennt)",
+                key=f"hobbys_{key}",
+                help="Für passendere Beispielsätze auf den Karten dieser Person.",
+            )
+            umfeld = st.selectbox(
+                "Umfeld (optional)",
+                list(UMFELDER),
+                format_func=UMFELDER.get,
+                key=f"umfeld_{key}",
+            )
         if datei is None:
             links.caption("Noch kein Foto")
             return None
@@ -202,7 +215,14 @@ def person_zeile(nr: int, key: int) -> web.PersonEingabe | None:
         rechts.success("Foto übernommen.")
         if not geschlecht:
             return None
-        return web.PersonEingabe(daten, datei.name, int(alter), geschlecht)
+        return web.PersonEingabe(
+            daten,
+            datei.name,
+            int(alter),
+            geschlecht,
+            [h.strip() for h in hobbys.split(",") if h.strip()],
+            umfeld or None,
+        )
 
 
 def stilwahl() -> str:
@@ -241,9 +261,6 @@ def seite_eingabe(hinweise: list[str]) -> None:
         st.rerun()
 
     stil = stilwahl()
-    st.subheader("Optional: für passendere Beispiele")
-    hobbys = st.text_input("Hobbys oder Lieblingsdinge (mit Komma getrennt)")
-    umfeld = st.selectbox("Umfeld", list(UMFELDER), format_func=UMFELDER.get)
 
     n = len(eingaben)
     st.subheader("Verteilung")
@@ -265,13 +282,7 @@ def seite_eingabe(hinweise: list[str]) -> None:
         disabled=not (vollstaendig and einwilligung) or bool(hinweise),
     ):
         lauf_id = web.neue_lauf_id()
-        web.speichere_eingabe(
-            ordner_von(lauf_id),
-            [e for e in eingaben if e],
-            stil,
-            [h.strip() for h in hobbys.split(",") if h.strip()],
-            umfeld or None,
-        )
+        web.speichere_eingabe(ordner_von(lauf_id), [e for e in eingaben if e], stil)
         st.session_state.lauf_id = lauf_id
         starte(lauf_id, "referenzen")
 

@@ -174,14 +174,14 @@ class PersonEingabe:
     dateiname: str
     alter: int
     geschlecht: str
+    hobbys: list[str] = field(default_factory=list)
+    umfeld: str | None = None
 
 
 def speichere_eingabe(
     ordner: Path,
     personen: list[PersonEingabe],
     stil: str,
-    hobbys: list[str] | None = None,
-    umfeld: str | None = None,
 ) -> Run:
     """Legt den Laufordner an, speichert Kopien der Fotos und die Angaben (eingabe.json)."""
     eingabe = ordner / EINGABE_ORDNER
@@ -191,8 +191,16 @@ def speichere_eingabe(
         endung = Path(p.dateiname).suffix.lower() or ".jpg"
         ziel = eingabe / f"person_{nr}{endung}"
         ziel.write_bytes(p.daten)
-        eintraege.append({"foto": ziel, "alter": p.alter, "geschlecht": p.geschlecht})
-    run = Run(personen=eintraege, stil=stil, hobbys=hobbys or [], umfeld=umfeld or None)
+        eintraege.append(
+            {
+                "foto": ziel,
+                "alter": p.alter,
+                "geschlecht": p.geschlecht,
+                "hobbys": p.hobbys,
+                "umfeld": p.umfeld,
+            }
+        )
+    run = Run(personen=eintraege, stil=stil)
     speichere_run(ordner, run)
     return run
 

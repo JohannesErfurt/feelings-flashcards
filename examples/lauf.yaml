@@ -5,16 +5,21 @@ personen:
   - foto: ../spike_fotos/Character_kind7_ki.png
     alter: 7
     geschlecht: weiblich      # maennlich | weiblich | divers
+    # Optional je Person: für passendere Beispiele auf ihren Rückseiten
+    hobbys: [Fußball, Lego]
+    umfeld: schule            # kita | schule | familie | arbeit
   - foto: ../spike_fotos/Character_johannes.jpg
     alter: 38
     geschlecht: maennlich
+    hobbys: [Laufen, Kochen]
+    umfeld: arbeit
 
 stil: 3d                      # Datei unter config/styles/: aquarell, vektor, comic, 3d
 gefuehle_set: standard_32
 
-# Optional: für passendere Beispiele auf den Rückseiten
-hobbys: [Fußball, Lego]
-umfeld: familie               # kita | schule | familie | arbeit
+# Optional: gemeinsame Vorgabe für alle Personen ohne eigene Angabe
+# hobbys: [Spazieren]
+# umfeld: familie
 
 # Optional: einzelne Karten einer anderen Person geben (Gefühls-ID: Personennummer)
 zuweisungen:

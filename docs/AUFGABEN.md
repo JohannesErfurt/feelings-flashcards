@@ -27,7 +27,7 @@ Abhängig von: –
 Abhängig von: T0.1
 - [x] Pydantic-Modelle für `Person`, `Altersstufe`, `Emotion`, `EmotionSet`, `Style`, `Run`, `PrintSettings`.
 - [x] `Person` hat Pflichtfelder `foto`, `alter` (ganze Zahl ≥ 2), `geschlecht` (`maennlich` / `weiblich` / `divers`); es gibt kein Namensfeld. Personen werden über eine laufende Nummer (Person 1 … 8) identifiziert.
-- [x] `Run` enthält 1 bis 8 Personen, einen Stil, ein Gefühls-Set und optionale Angaben (Hobbys, Umfeld).
+- [x] `Run` enthält 1 bis 8 Personen, einen Stil, ein Gefühls-Set und optionale Angaben (Hobbys, Umfeld; seit 23.12.2026 je Person).
 - [x] `EmotionSet` muss genau 32 Gefühle mit eindeutigen IDs enthalten, sonst Fehler.
 - [x] Ungültige Datei führt zu einer Fehlermeldung mit Dateiname und fehlerhaftem Feld, nicht zu einem Stacktrace.
 - [x] Tests decken je ein gültiges und mindestens vier ungültige Beispiele ab (Alter 1, unbekanntes Geschlecht, 31 Gefühle, 9 Personen).
@@ -228,7 +228,7 @@ Abhängig von: T4.5, T4.6, T0.3
 Abhängig von: T4.5
 - [x] Personenliste, in der man 1 bis 8 Personen hinzufügen und entfernen kann; je Person Foto-Upload, Alter, Geschlecht. Personen erscheinen als „Person 1“, „Person 2“ … mit Vorschaubild.
 - [x] Die abgeleitete Altersstufe wird neben dem Alter angezeigt.
-- [x] Auswahl des Stils mit Beispielbild je Stil; optionale Felder für Hobbys und Umfeld.
+- [x] Auswahl des Stils mit Beispielbild je Stil; optionale Felder für Hobbys und Umfeld (seit 23.12.2026 je Person).
   Beispielbilder für alle vier Stile in `assets/stile/` (KI-Figur, kein echtes Foto); „Comic“ am 21.12.2026 aus dem 3D-Beispiel als Referenz erzeugt.
 - [x] Einwilligung („Die abgebildeten Personen bzw. Erziehungsberechtigten sind einverstanden“) muss bestätigt werden, bevor etwas an Vertex geht.
 - [x] Prüffehler aus T4.1 erscheinen als Meldung an der betroffenen Person.

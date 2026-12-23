@@ -34,6 +34,13 @@ class Geschlecht(StrEnum):
     DIVERS = "divers"
 
 
+class Umfeld(StrEnum):
+    KITA = "kita"
+    SCHULE = "schule"
+    FAMILIE = "familie"
+    ARBEIT = "arbeit"
+
+
 class Person(_Strikt):
     """Eine abgebildete Person. Es gibt bewusst kein Namensfeld; identifiziert wird
     sie über ihre Position im Lauf (Person 1 … 8)."""
@@ -41,6 +48,9 @@ class Person(_Strikt):
     foto: Path
     alter: int
     geschlecht: Geschlecht
+    # Optional, für passendere Beispielsätze auf den Karten dieser Person
+    hobbys: list[str] = Field(default_factory=list)
+    umfeld: Umfeld | None = None
 
     @field_validator("alter")
     @classmethod
@@ -144,19 +154,13 @@ class Style(_Strikt):
         return " ".join(wert.split())
 
 
-class Umfeld(StrEnum):
-    KITA = "kita"
-    SCHULE = "schule"
-    FAMILIE = "familie"
-    ARBEIT = "arbeit"
-
-
 class Run(_Strikt):
     """Ein Lauf: 1 bis 8 Personen, ein Stil, ein Gefühls-Set, optionale Angaben."""
 
     personen: list[Person] = Field(min_length=MIN_PERSONEN, max_length=MAX_PERSONEN)
     stil: str = "3d"  # Standard: 3D animated, wenn nichts gewählt ist
     gefuehle_set: str = "standard_32"
+    # Vorgabe für Personen ohne eigene Angabe (Hobbys und Umfeld je für sich)
     hobbys: list[str] = Field(default_factory=list)
     umfeld: Umfeld | None = None
     # Manuelle Umzuweisung einzelner Karten: {gefühl_id: person_nr (1 … n)}

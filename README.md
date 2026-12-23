@@ -33,9 +33,9 @@ Kurzbefehle mit `make` (GNU make): `make dev` startet die Oberfläche, `make pro
 Probemodus, `make install` richtet `.venv` ein, `make test`, `make lint` und `make check` prüfen
 den Code. `make` allein zeigt alle Ziele.
 
-In der Oberfläche: Personen mit Foto, Alter und Geschlecht anlegen, Stil wählen, Einwilligung
-bestätigen → Referenzfiguren freigeben → Karten ansehen, einzeln nachbessern (Bild oder Text neu,
-Text bearbeiten, anderer Person zuweisen) → PDF herunterladen.
+In der Oberfläche: Personen mit Foto, Alter, Geschlecht und optional Hobbys und Umfeld anlegen,
+Stil wählen, Einwilligung bestätigen → Referenzfiguren freigeben → Karten ansehen, einzeln
+nachbessern (Bild oder Text neu, Text bearbeiten, anderer Person zuweisen) → PDF herunterladen.
 
 `flashcards web --probe` startet einen Probemodus mit Platzhalterbildern, der nichts an Google
 sendet (zum Ausprobieren der Oberfläche). Für Entwicklung: `pip install -e .[dev]`, Prüfung des
@@ -69,8 +69,8 @@ Einmalig, mit einem Google-Konto, das ein Cloud-Projekt mit Abrechnung hat:
 Kartensatz braucht je Person eine Referenzfigur plus 32 Bilder.
 
 ## Einen Kartensatz über die Kommandozeile erzeugen
-1. Lauf beschreiben, siehe [examples/lauf.yaml](examples/lauf.yaml) (Fotos, Alter, Geschlecht,
-   Stil, optional Hobbys, Umfeld und Umzuweisungen).
+1. Lauf beschreiben, siehe [examples/lauf.yaml](examples/lauf.yaml) (je Person Foto, Alter,
+   Geschlecht und optional Hobbys und Umfeld; dazu Stil und optional Umzuweisungen).
 2. `flashcards create examples/lauf.yaml`
 3. Je Person wird die Referenzfigur gezeigt: freigeben, neu erzeugen oder abbrechen
    (`--yes` gibt ohne Rückfrage frei).

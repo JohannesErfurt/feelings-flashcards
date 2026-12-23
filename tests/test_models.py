@@ -28,6 +28,13 @@ def test_gueltiger_lauf(tmp_path):
     assert lauf.gefuehle_set == "standard_32"
 
 
+def test_hobbys_und_umfeld_je_person(tmp_path):
+    personen = [_person(hobbys=["Lego"], umfeld="kita"), _person(alter=38)]
+    lauf = lade_run(_schreibe(tmp_path / "lauf.yaml", _run(personen=personen)))
+    assert lauf.personen[0].hobbys == ["Lego"] and lauf.personen[0].umfeld == "kita"
+    assert lauf.personen[1].hobbys == [] and lauf.personen[1].umfeld is None
+
+
 def test_gueltiges_gefuehls_set():
     gefuehle = lade_emotion_set()
     assert len(gefuehle.gefuehle) == 32
@@ -38,6 +45,7 @@ def test_gueltiges_gefuehls_set():
     [
         (_run(personen=[_person(alter=1)]), "personen.0.alter"),
         (_run(personen=[_person(geschlecht="unbekannt")]), "personen.0.geschlecht"),
+        (_run(personen=[_person(umfeld="mond")]), "personen.0.umfeld"),
         (_run(personen=[_person(name="Anna")]), "personen.0.name"),
         (_run(personen=[_person() for _ in range(9)]), "personen"),
         (_run(personen=[]), "personen"),

@@ -134,7 +134,7 @@ Eingabe je Person in der Web-UI:
 
 **Kein Name (Entscheidung vom 06.12.2026):** Ein Name wird vorerst nicht erfasst. Die Rückseiten sind für alle Altersstufen in der Ich-Form geschrieben („Ich bin wütend, wenn mein Turm umgeworfen wird.“). In der Oberfläche heißen die Personen „Person 1“, „Person 2“ … und werden mit einem Vorschaubild ihres Fotos angezeigt. Das Datenmodell lässt Platz, um später ein optionales Namensfeld zu ergänzen.
 
-Zusätzlich je Lauf optional: Hobbys/Lieblingsdinge und Umfeld (Kita, Schule, Familie, Arbeit) für passendere Beispiele.
+Zusätzlich je Person optional (bis 23.12.2026 je Lauf): Hobbys/Lieblingsdinge und Umfeld (Kita, Schule, Familie, Arbeit) für passendere Beispiele.
 
 **Altersstufen** (`config/altersstufen.yaml`):
 
